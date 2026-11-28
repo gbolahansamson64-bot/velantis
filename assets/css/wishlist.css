@@ -1,0 +1,69 @@
+/* =====================================================================
+   WISHLIST PAGE (wishlist.html + wishlist.js)
+   Uses the same shell as the orders page (orders.css is loaded first: account sidebar, page title row, desktop back button, empty box).
+   This file only adds the watch cards and the small desktop cart button.
+   Desktop: 3 cards per row. Tablet / phone: 3 then 2 per row, with the normal header, footer and bottom nav.
+   Quick tuning: --gold / --card / --ln come from orders.css (.or).
+   ===================================================================== */
+.wl-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-6px 0 18px}
+.wl-count{font-size:15px;color:var(--mute)}
+.wl-all{flex:none}
+.wl-bar[hidden]{display:none}
+
+/* desktop top row: back button on the left, cart button on the right */
+@media(min-width:961px){
+ .or-bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+}
+.wl-cartbtn{display:none}
+@media(min-width:961px){
+ .or .wl-cartbtn{position:relative;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px 0 16px;border:1px solid var(--ln);border-radius:999px;background:var(--card);box-shadow:0 6px 16px -10px rgba(60,36,12,.45);font-size:16px;color:var(--ink);transition:border-color .2s,color .2s}
+ .wl-cartbtn svg{width:22px;height:22px}
+ .wl-cartbtn:hover{border-color:var(--gold);color:var(--gold)}
+ .wl-cartbtn b{display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--gold);color:#fff;font:600 12px var(--sans)}
+}
+
+/* cards */
+.wl-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6vw,22px)}
+.wl-card{position:relative;display:flex;flex-direction:column;height:100%;overflow:hidden;background:var(--card);border:1px solid var(--ln);border-radius:22px;box-shadow:0 10px 30px rgba(120,85,40,.07);transition:transform .3s,box-shadow .3s,opacity .3s}
+.wl-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(120,85,40,.14)}
+.wl-card.out{opacity:0;transform:scale(.94);pointer-events:none}
+.wl-pic{position:relative;aspect-ratio:1/1.05;overflow:hidden;background:radial-gradient(circle at 50% 38%,#fff6e2,#efe0c2)}
+.wl-pic img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.wl-card:hover .wl-pic img{transform:scale(1.05)}
+.wl-pic.nopic::after{content:"";position:absolute;inset:30%;border-radius:50%;border:10px solid #d9c49b;opacity:.6}
+.wl-tag{position:absolute;left:12px;top:12px;z-index:2;padding:5px 12px;border-radius:999px;background:rgba(28,16,11,.88);color:#f6ead2;font-size:12px;letter-spacing:.04em}
+.or .wl-rm{position:absolute;right:10px;top:10px;z-index:2;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:rgba(255,250,242,.92);color:#b8453a;box-shadow:0 6px 16px -8px rgba(60,36,12,.5);transition:transform .2s,background .2s}
+.wl-rm svg{width:22px;height:22px;fill:currentColor;stroke:currentColor}
+.or .wl-rm:hover{background:#fff;transform:scale(1.08)}
+.wl-rm:active{transform:scale(.92)}
+.wl-info{display:flex;flex:1;flex-direction:column;padding:16px 18px 18px}
+.wl-brand{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8a5f14}
+.wl-name{margin-top:4px;font-size:clamp(21px,1.7vw,25px);font-weight:600;line-height:1.15;overflow-wrap:anywhere}
+.wl-desc{margin-top:4px;font-size:13.5px;color:var(--mute)}
+.wl-price{margin-top:10px;font:600 20px var(--sans);color:var(--ink)}
+.or .wl-add{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:46px;margin-top:auto;border:1px solid rgba(214,176,116,.55)!important;border-radius:999px;background:linear-gradient(180deg,#34221a,#120a06)!important;color:#f6ead2;font:500 14.5px var(--sans);transition:transform .2s,border-color .2s,opacity .2s}
+.wl-info .wl-price+.wl-add{margin-top:14px}
+.wl-add svg{width:18px;height:18px}
+.wl-add:hover{border-color:#e6c98f!important;transform:translateY(-1px)}
+.wl-add:disabled{cursor:default;opacity:.85;transform:none}
+.wl-add .spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(246,234,210,.3);border-top-color:#f6ead2;animation:wlspin .7s linear infinite}
+.wl-add.done{background:#2f6b3f!important;border-color:#2f6b3f!important}
+@keyframes wlspin{to{transform:rotate(360deg)}}
+.wl-rm:focus-visible,.wl-add:focus-visible,.wl-cartbtn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+@media(max-width:960px){
+ .or .wl-all{height:42px;padding:0 18px;font-size:14px}
+}
+@media(max-width:780px){
+ .wl-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .wl-card{border-radius:18px}
+ .wl-pic{aspect-ratio:1/1.1}
+ .wl-info{padding:12px 12px 14px}
+ .wl-name{font-size:19px}
+ .wl-desc{font-size:12.5px}
+ .wl-price{font-size:17px;margin-top:8px}
+ .wl-add{height:42px;font-size:13.5px}
+ .wl-rm{width:38px;height:38px;right:8px;top:8px}
+ .wl-tag{left:8px;top:8px;font-size:11px;padding:4px 10px}
+}
+@media(prefers-reduced-motion:reduce){.wl-card,.wl-pic img{transition:none}.wl-add .spin{animation-duration:1.6s}}
