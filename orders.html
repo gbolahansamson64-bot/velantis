@@ -22,6 +22,8 @@
 <script src="/assets/js/header.js"></script>
 
 <main class="or" id="top">
+ <!-- DESKTOP ONLY: no site header or footer here, just a button back to the page the customer came from (hidden on tablet + phone) -->
+ <div class="or-bar"><a class="or-bk" id="orBk" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg><span>Back</span></a></div>
  <div class="or-grid">
 
   <!-- DESKTOP / TABLET SIDEBAR (hidden on phones: the phone's account page + bottom nav do this job) -->
@@ -32,10 +34,10 @@
     <p id="orMail"></p>
    </section>
    <nav class="or-nav">
-    <a href="login.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profile</a>
-    <a href="orders.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>My Orders</a>
-    <a href="wishlist.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.5A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/></svg>Wishlist</a>
-    <button type="button" id="orOut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5a1 1 0 00-1 1v14a1 1 0 001 1h5M15 8l4 4-4 4M19 12H9"/></svg>Logout</button>
+    <a href="orders.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a1 1 0 011 1v16a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1zM9 8h6M9 12h6M9 16h4"/></svg>My Orders<svg class="or-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a>
+    <a href="wishlist.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.5A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/></svg>Wishlist<svg class="or-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a>
+    <a href="#footer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M19 20c0 1-2 2-5 2"/></svg>Help &amp; Support<svg class="or-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a>
+    <button type="button" id="orOut" class="or-out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5a1 1 0 00-1 1v14a1 1 0 001 1h5M15 8l4 4-4 4M19 12H9"/></svg>Log Out<svg class="or-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
    </nav>
    <a class="or-promo" href="shop.html">
     <img src="/assets/images/luxury-gold-watch-800.webp" alt="" width="400" height="400" loading="lazy" decoding="async">

@@ -4,17 +4,32 @@
    TO GO LIVE: put the real Flutterwave / Paystack call inside pay() where marked. It must call finish(gateway) once payment succeeds.
    Quick tuning: CURRENCY = money symbol, SHIPPING = delivery fee (0 = free).
    ===================================================================== */
+/* The cart storage normally comes from header.js. Checkout has no site header, so the same cart reader/writer is defined here (header.js uses the same one when it is present). */
+window.VelantisCart=window.VelantisCart||(()=>{
+ const BASE='velantis_cart';
+ const who=()=>{try{const u=JSON.parse(localStorage.getItem('velantis_user')||'null');return u&&typeof u==='object'?String(u.email||u.name||'').trim().toLowerCase():''}catch(e){return''}};
+ const key=()=>{const id=who();return id?BASE+':'+id:BASE};
+ const read=()=>{try{const c=JSON.parse(localStorage.getItem(key())||'[]');return Array.isArray(c)?c.filter(i=>i&&i.id!=null&&i.b&&i.q>0&&i.p>=0):[]}catch(e){return[]}};
+ const write=l=>{try{localStorage.setItem(key(),JSON.stringify(l))}catch(e){}};
+ return{BASE,key,read,write};
+})();
 (()=>{
- const $=id=>document.getElementById(id),CURRENCY='₦',SHIPPING=0,DRAFT='velantis_checkout';
+ const $=id=>document.getElementById(id),CURRENCY='₦',SHIPPING=0,DRAFT='velantis_checkout';/* saved details are kept per signed-in account: DRAFT+':'+email */
  const fmt=n=>CURRENCY+Math.round(n).toLocaleString('en-US');
  const cart=()=>window.VelantisCart?window.VelantisCart.read():[];
  const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')||{}}catch(e){return{}}};
  let items=cart(),sub=0,total=0,paying=false,completed=false;const form=$('ckForm');
  const calc=()=>{sub=items.reduce((s,i)=>s+i.p*i.q,0);total=sub+SHIPPING};calc();
 
- /* open the cart panel from the header (the "Cart" step and "Return to Cart") */
- const openCart=()=>{const c=document.querySelector('.cart');if(c)c.click();else location.href='shop.html'};
- $('ckStepCart').addEventListener('click',openCart);
+ /* BACK TO CART: the cart is a slide-out panel on the shop/home pages, so go back to the page the customer came from (or the shop) and open it there (header.js reads this flag) */
+ const toCart=()=>{
+  try{sessionStorage.setItem('velantis_open_cart','1')}catch(e){}
+  let to='shop.html';
+  try{const r=new URL(document.referrer);if(r.origin===location.origin&&/^\/?((index|shop)(\.html)?)?\/?$/.test(r.pathname))to=r.pathname+r.search}catch(e){}
+  location.href=to;
+ };
+ $('ckBackCart').addEventListener('click',toCart);
+ $('ckStepCart').addEventListener('click',toCart);
  $('ckBack').addEventListener('click',()=>{location.href='shop.html'}); /* "Return to Shop" goes back to the shop page */
 
  if(!items.length){$('ckGrid').hidden=true;$('ckSteps').hidden=true;$('ckEmpty').hidden=false;return}
@@ -36,7 +51,12 @@
  paint();
 
  /* prefill: last checkout details first, then the signed-in account */
- const u=get('velantis_user'),d=get(DRAFT);
+ const u=get('velantis_user');
+ /* saved checkout details belong to ONE account (same idea as the cart and the orders). Visitors who are not signed in get nothing saved and nothing pre-filled,
+    so one person's name, phone and address never show up for the next person on the same device. The old shared save is deleted. */
+ const acct=String(u.email||u.name||'').trim().toLowerCase(),DKEY=acct?DRAFT+':'+acct:'';
+ try{localStorage.removeItem(DRAFT)}catch(e){}
+ const d=DKEY?get(DKEY):{};
  const set=(id,v)=>{if(v)$(id).value=v};
  set('ckName',d.name||u.name);set('ckEmail',d.email||u.email);set('ckPhone',d.phone);set('ckState',d.state);set('ckAddress',d.address);
 
@@ -64,10 +84,10 @@
   const now=new Date(),pad=(n,l)=>String(n).padStart(l||2,'0');
   const ref='VL-'+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+'-'+pad(list.length+1,3); /* e.g. VL-20261127-001 (a backend should issue the real number) */
   const f={name:$('ckName').value.trim(),email:$('ckEmail').value.trim(),phone:$('ckPhone').value.trim(),state:$('ckState').value,address:$('ckAddress').value.trim(),note:$('ckNote').value.trim()};
-  try{localStorage.setItem(DRAFT,JSON.stringify(f));localStorage.setItem('velantis_last_order',JSON.stringify({ref,gateway,total,items,details:f,date:new Date().toISOString()}));list.push({ref,date:now.toISOString(),status:'processing',gateway,sub,shipping:SHIPPING,total,items,details:f});localStorage.setItem(okey,JSON.stringify(list))}catch(e){}
+  try{if(DKEY){localStorage.setItem(DKEY,JSON.stringify(f));localStorage.setItem('velantis_last_order:'+acct,JSON.stringify({ref,gateway,total,items,details:f,date:new Date().toISOString()}))}list.push({ref,date:now.toISOString(),status:'processing',gateway,sub,shipping:SHIPPING,total,items,details:f});localStorage.setItem(okey,JSON.stringify(list))}catch(e){}
   if(window.VelantisCart)window.VelantisCart.write([]);
   const cc=$('cartCount');if(cc)cc.textContent='0'; /* the bag badge in the header */
-  $('ckGrid').hidden=true;$('ckDone').hidden=false;
+  $('ckGrid').hidden=true;$('ckDone').hidden=false;$('ckBackCart').hidden=true; /* the cart is empty now, nothing to go back to */
   $('ckDoneName').textContent=f.name.split(' ')[0];$('ckRef').textContent=ref;$('ckDoneMail').textContent=f.email;
   const li=$('ckSteps').querySelectorAll('li');
   li.forEach((l,k)=>{l.classList.remove('cur');l.removeAttribute('aria-current');if(k<3)l.classList.add('done');if(k===3)l.classList.add('cur')});
@@ -93,8 +113,8 @@
   const w=window.VelantisCart.write; /* header.js saves the cart through this, so listen here */
   window.VelantisCart.write=function(){const r=w.apply(this,arguments);setTimeout(sync,0);return r};
  }
- window.addEventListener('storage',e=>{if(!e.key||e.key==='velantis_user'||e.key.indexOf('velantis_cart')===0)sync()});
- window.addEventListener('pageshow',e=>{if(e.persisted)sync()});
+ window.addEventListener('storage',e=>{if(e.key==='velantis_user'&&!paying&&!completed){location.reload();return}if(!e.key||e.key.indexOf('velantis_cart')===0)sync()});
+ window.addEventListener('pageshow',e=>{if(e.persisted&&!paying&&!completed)location.reload()}); /* Back button restored an old page: reload so it shows the current account's details */
  form.addEventListener('submit',e=>{
   e.preventDefault();$('ckFail').classList.remove('on');
   let first=null;

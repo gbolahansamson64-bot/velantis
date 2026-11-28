@@ -21,6 +21,16 @@
  $('orHi').textContent='Hi, '+name;$('orMail').textContent=user.email||'';
  const av=$('orAv');av.textContent=name.charAt(0).toUpperCase();
  if(user.picture&&/^(https?:|data:image\/|\/)/.test(user.picture)){const im=new Image();im.alt='';im.onload=()=>av.appendChild(im);im.src=user.picture}
+ /* DESKTOP: the back button returns to the page the customer came from (same site only; never the sign in page or this page), otherwise the home page */
+ const bk=$('orBk');
+ if(bk)bk.addEventListener('click',e=>{
+  e.preventDefault();
+  let ok=false;try{const r=new URL(document.referrer);ok=!!document.referrer&&r.origin===location.origin&&!/\/(login|orders)(\.html)?\/?$/.test(r.pathname)}catch(x){}
+  if(ok&&history.length>1)history.back();else location.href='index.html';
+ });
+ /* the footer is hidden on desktop, so "Help & Support" in the sidebar opens the live chat instead of scrolling to the footer */
+ const help=document.querySelector('.or-nav a[href="#footer"]');
+ if(help)help.addEventListener('click',e=>{if(window.VelantisChat&&window.VelantisChat.open){e.preventDefault();window.VelantisChat.open()}});
  $('orOut').addEventListener('click',async()=>{
   try{if(window.VelantisAuth&&window.VelantisAuth.signOut)await window.VelantisAuth.signOut()}catch(e){}
   try{localStorage.removeItem(KEY)}catch(e){}

@@ -468,6 +468,11 @@ window.VelantisCart=window.VelantisCart||(()=>{
    e.preventDefault();isOpen()?close():open();
   });
   render();
+  /* "Back to cart" on the checkout page sends the customer here with this flag: open the cart panel */
+  try{if(sessionStorage.getItem('velantis_open_cart')){sessionStorage.removeItem('velantis_open_cart');
+   /* open it right now, while the page is still loading, with the slide-in animation switched off for this one open, so the cart is already there when the page first shows */
+   const st=document.createElement('style');st.textContent='.ct,.ct-ov,.ct-panel{transition:none!important}';document.head.appendChild(st);
+   open();setTimeout(()=>st.remove(),400)}}catch(e){}
   /* another tab signed in/out or changed the cart, or the Back button restored an old page: load the right cart again */
   const reload=()=>{items=window.VelantisCart.read();render()};
   window.addEventListener('storage',e=>{if(!e.key||e.key==='velantis_user'||e.key.indexOf(window.VelantisCart.BASE)===0)reload()});
