@@ -194,7 +194,7 @@ box-shadow:0 24px 70px rgba(20,10,0,.4);transform-origin:bottom right;transform:
 /* messages */\
 .chat{flex:1;display:none;flex-direction:column;min-height:0}.chat.on{display:flex}\
 .gate.off{display:none}\
-.msgs{flex:1;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:18px 16px 8px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}\
+.msgs{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;padding:18px 16px 8px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}\
 .msgs::-webkit-scrollbar{width:6px}.msgs::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}\
 .row{display:flex;gap:9px;align-items:flex-end;max-width:100%}\
 .row.me{justify-content:flex-end}\
@@ -253,6 +253,29 @@ textarea::placeholder{color:#a8977f}\
 .vline{position:relative;width:100%;height:4px;border-radius:4px;background:rgba(28,26,23,.2)}\
 .vfill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:4px;background:var(--ink)}\
 .vt{font-size:12px;font-variant-numeric:tabular-nums;min-width:32px;text-align:right}\
+/* reply to a message */\
+.row{position:relative;touch-action:pan-y}\
+.qt{background:rgba(28,26,23,.07);border-left:3px solid var(--gold);border-radius:8px;padding:5px 8px;margin-bottom:6px;cursor:pointer;white-space:normal}\
+.row.me .qt{border-left-color:#5a3f1a}\
+.bub.im .qt{margin:6px 6px 0}\
+.qn{font-size:12px;font-weight:600;color:#7a5a2a}\
+.qs{font-size:13px;opacity:.8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}\
+.row.hl .bub{animation:hl 1.4s ease}\
+@keyframes hl{0%,55%{box-shadow:0 0 0 3px rgba(214,176,116,.95)}100%{box-shadow:0 0 0 3px rgba(214,176,116,0)}}\
+.rp{display:none;align-items:center;gap:8px;background:var(--cream2);border-left:3px solid var(--gold);border-radius:8px;padding:6px 6px 6px 10px;margin:4px 0 0}\
+.rp.on{display:flex}\
+.rpt{flex:1;min-width:0}\
+.rpn{font-size:12px;font-weight:600;color:#7a5a2a}\
+.rps{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\
+.rpx{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:var(--mut)}\
+.rpx:hover{color:#c33}.rpx svg{width:12px;height:12px}\
+.rbtn{display:none}\
+.swi{display:none;position:absolute;top:50%;width:30px;height:30px;margin-top:-15px;border-radius:50%;background:var(--cream2);color:var(--gold);align-items:center;justify-content:center;opacity:var(--p,0);transform:scale(calc(.5 + var(--p,0) * .5));pointer-events:none}\
+.swi svg{width:16px;height:16px}\
+.row.sw .swi{display:flex}\
+.row.swr .swi{left:calc(var(--sx,0px) * -1 + 8px)}\
+.row.swl .swi{right:calc(var(--sx,0px) + 8px)}\
+@media (hover:hover) and (pointer:fine){.rbtn{display:flex;align-self:center;width:28px;height:28px;flex:none;border-radius:50%;align-items:center;justify-content:center;color:var(--mut);background:var(--cream2);opacity:0;transition:opacity .15s}.row:hover .rbtn,.rbtn:focus-visible{opacity:1}.rbtn:hover{color:var(--gold)}.rbtn svg{width:15px;height:15px}}\
 .emo{position:absolute;left:14px;right:14px;bottom:calc(100% - 2px);display:none;grid-template-columns:repeat(8,1fr);gap:2px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 10px 26px rgba(20,10,0,.18)}\
 .emo.on{display:grid}.emo button{font-size:21px;padding:6px 0;border-radius:8px}.emo button:hover{background:var(--cream2)}\
 .pw{font-size:11px;text-align:center;color:var(--mut);padding:0 0 8px;background:var(--cream)}\
@@ -297,6 +320,7 @@ textarea{font-size:16px}\
   I.mic = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
   I.play = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.8l-10-6.5A1 1 0 0 0 8 5.5z"/></svg>';
   I.pause = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>';
+  I.reply = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v3"/></svg>';
   I.trash = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>';
 
   /* ---------- build UI ---------- */
@@ -370,7 +394,11 @@ textarea{font-size:16px}\
   pvi.appendChild(pvImg); pvi.appendChild(pvX); pv.appendChild(pvi);
   var pendImg = null; // image chosen but not sent yet
   var fr = el('div', 'fr'); fr.appendChild(ta); fr.appendChild(bClip); fr.appendChild(bEmo);
-  field.appendChild(pv); field.appendChild(fr); field.appendChild(file);
+  var rp = el('div', 'rp'), rpt = el('div', 'rpt'), rpn = el('div', 'rpn'), rps = el('div', 'rps'), rpx = el('button', 'rpx', I.x);
+  rpx.type = 'button'; rpx.setAttribute('aria-label', 'Cancel reply');
+  rpt.appendChild(rpn); rpt.appendChild(rps); rp.appendChild(rpt); rp.appendChild(rpx);
+  var replyTo = null; // the message the next thing sent is a reply to
+  field.appendChild(rp); field.appendChild(pv); field.appendChild(fr); field.appendChild(file);
   // full-size viewer: opens when a picture in the chat is clicked
   var lb = el('div', 'lb'), lbImg = el('img'), lbX = el('button', '', I.x);
   lbX.type = 'button'; lbX.setAttribute('aria-label', 'Close image'); lbImg.alt = 'Full size image';
@@ -421,12 +449,21 @@ textarea{font-size:16px}\
     var r = el('div', 'row ' + (me ? 'me' : 'them'));
     if (!me) r.appendChild(avatar(true));
     var b = el('div', 'bub' + (m.img ? ' im' : '') + (m.audio ? ' va' : ''));
+    if (m.reply && m.reply.cid) b.appendChild(qtBuild(m.reply));
     if (m.audio) { var vb = vnBuild(m); vnPaint(vb, m); b.appendChild(vb); }
     if (m.img) { var im = el('img'); im.src = m.img; im.alt = 'Attached image'; b.appendChild(im); }
     if (m.text) { if (m.img) { var cap = el('div', 'cap'); cap.appendChild(document.createTextNode(m.text)); b.appendChild(cap); } else b.appendChild(document.createTextNode(m.text)); }
     var meta = el('div', 'meta'); meta.appendChild(document.createTextNode(fmt(m.ts)));
     if (me) meta.insertAdjacentHTML('beforeend', m.pending ? I.one : I.two);
-    b.appendChild(meta); r.appendChild(b);
+    b.appendChild(meta);
+    if (m.cid) {
+      r.dataset.cid = m.cid;
+      var rb = el('button', 'rbtn', I.reply); rb.type = 'button'; rb.setAttribute('aria-label', 'Reply'); rb.title = 'Reply';
+      if (me) r.appendChild(rb); // desktop hover button sits beside the bubble
+      r.appendChild(b);
+      if (!me) r.appendChild(rb);
+      r.appendChild(el('span', 'swi', I.reply)); // phone: shows while swiping
+    } else r.appendChild(b);
     return r;
   }
 
@@ -519,6 +556,7 @@ textarea{font-size:16px}\
     var m = { cid: rid(), from: 'user', text: text, ts: Date.now(), name: session.name };
     if (img) m.img = img;
     if (aud) { m.audio = aud.src; m.dur = aud.dur; }
+    if (replyTo) { m.reply = replyTo; clearReply(); }
     m.pending = true; addMsg(m);
     var payload = Object.assign({}, m); delete payload.pending;
     T.send(session, payload).then(function () { m.pending = false; scheduleRender(); demoReply(text, !!img, !!aud); })
@@ -548,6 +586,43 @@ textarea{font-size:16px}\
       addMsg(reply);
       if (T.mode === 'local') Local.send(session, reply); // saved for page reloads / other tabs; the page ignores it when it comes back because the id is the same
     }, 1900);
+  }
+
+  /* ---------- reply to a message ---------- */
+  function replySnap(m) {
+    return { cid: m.cid, from: m.from === 'user' ? 'user' : 'agent', name: m.name || '', kind: m.audio ? 'audio' : (m.img ? 'img' : 'text'), text: (m.text || '').replace(/\s+/g, ' ').trim().slice(0, 120) };
+  }
+  function rpText(r) {
+    if (r.kind === 'audio') return '\uD83C\uDFA4 Voice note';
+    if (r.kind === 'img') return '\uD83D\uDCF7 ' + (r.text || 'Photo');
+    return r.text || '';
+  }
+  function qtBuild(r) {
+    var q = el('div', 'qt'), n = el('div', 'qn'), t = el('div', 'qs');
+    q.dataset.cid = r.cid; n.textContent = r.from === 'user' ? 'You' : 'Support'; t.textContent = rpText(r);
+    q.appendChild(n); q.appendChild(t);
+    return q;
+  }
+  function setReply(m) {
+    if (!m || !m.cid || rc) return;
+    replyTo = replySnap(m);
+    rpn.textContent = replyTo.from === 'user' ? 'You' : 'Support'; rps.textContent = rpText(replyTo);
+    var at = nearEnd(); rp.classList.add('on'); if (at) jumpEnd();
+    ta.readOnly = false; ta.focus();
+  }
+  function clearReply() { replyTo = null; rp.classList.remove('on'); }
+  // tapping a quote scrolls to the original message and flashes it
+  function jumpTo(cid) {
+    var rows = msgsEl.querySelectorAll('.row');
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].dataset.cid !== cid) continue;
+      (function (r) {
+        var top = msgsEl.scrollTop + r.getBoundingClientRect().top - msgsEl.getBoundingClientRect().top - (msgsEl.clientHeight - r.offsetHeight) / 2;
+        msgsEl.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+        r.classList.add('hl'); setTimeout(function () { r.classList.remove('hl'); }, 1500);
+      })(rows[i]);
+      return;
+    }
   }
 
   /* image preview inside the message box (with a small cancel button) */
@@ -816,6 +891,52 @@ textarea{font-size:16px}\
     else { var sep = CFG.loginUrl.indexOf('?') > -1 ? '&' : '?'; location.href = CFG.loginUrl + sep + 'redirect=' + encodeURIComponent(location.pathname + location.search); }
   });
   bSend.addEventListener('click', submit);
+  rpx.addEventListener('click', function () { clearReply(); if (!touchLike()) ta.focus(); });
+  // desktop: the Reply button beside a message; both: tap a quote to jump to the original
+  msgsEl.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.rbtn');
+    if (b) { var rw = b.closest('.row'); if (rw) setReply(msgs[rw.dataset.cid]); return; }
+    var q = e.target.closest && e.target.closest('.qt'); if (q) jumpTo(q.dataset.cid);
+  });
+  // phone: swipe a message sideways to reply (either direction). Vertical scrolling is untouched: the rows only handle sideways movement.
+  var sw = null, SW_GO = 56, SW_MAX = 72;
+  function swReset(row, animate) {
+    if (!row) return;
+    row.style.transition = animate ? 'transform .2s ease' : '';
+    row.style.transform = ''; row.style.removeProperty('--sx'); row.style.removeProperty('--p');
+    row.classList.remove('swr', 'swl');
+    setTimeout(function () { row.style.transition = ''; row.classList.remove('sw'); }, animate ? 220 : 0);
+  }
+  msgsEl.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'touch' || sw) return;
+    var r = e.target.closest && e.target.closest('.row'); if (!r || !r.dataset.cid || !msgs[r.dataset.cid]) return;
+    if (e.target.closest('.vtrack, .vp')) return; // dragging the voice-note bar is for seeking
+    sw = { id: e.pointerId, row: r, x0: e.clientX, y0: e.clientY, on: false, hit: false, dir: 1 };
+  });
+  msgsEl.addEventListener('pointermove', function (e) {
+    if (!sw || e.pointerId !== sw.id) return;
+    var dx = e.clientX - sw.x0, dy = e.clientY - sw.y0;
+    if (!sw.on) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; } // the person is scrolling
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      sw.on = true; sw.dir = dx > 0 ? 1 : -1;
+      sw.row.classList.add('sw', sw.dir > 0 ? 'swr' : 'swl'); sw.row.style.transition = 'none';
+    }
+    var mag = dx * sw.dir > 0 ? Math.min(Math.abs(dx), SW_MAX) : 0;
+    sw.row.style.setProperty('--sx', (mag * sw.dir) + 'px'); sw.row.style.setProperty('--p', Math.min(1, mag / SW_GO));
+    sw.row.style.transform = 'translateX(' + (mag * sw.dir) + 'px)';
+    if (mag >= SW_GO && !sw.hit) { sw.hit = true; try { if (navigator.vibrate) navigator.vibrate(12); } catch (err) {} }
+    else if (mag < SW_GO) sw.hit = false;
+  });
+  function swEnd(e, ok) {
+    if (!sw || e.pointerId !== sw.id) return;
+    var s2 = sw; sw = null;
+    if (!s2.on) return;
+    swReset(s2.row, true);
+    if (ok && s2.hit) setReply(msgs[s2.row.dataset.cid]);
+  }
+  msgsEl.addEventListener('pointerup', function (e) { swEnd(e, true); });
+  msgsEl.addEventListener('pointercancel', function (e) { swEnd(e, false); });
   bMic.addEventListener('click', startRec);
   bMic.addEventListener('mousedown', function (e) { e.preventDefault(); });
   bRecX.addEventListener('click', function () { endRec(false); });
