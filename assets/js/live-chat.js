@@ -12,6 +12,8 @@
  *   data-firebase-url="https://YOUR-PROJECT-default-rtdb.firebaseio.com"
  *                                      turns on REAL live messaging (see notes)
  *   data-logo="assets/images/logo.png" optional logo for the avatar
+ *   data-voice="off"                   hides the voice-note (mic) button; voice notes already in a chat can still be played
+ *   data-voice-max="30"                longest voice note in seconds (default 30, allowed 5-120)
  *
  * Without data-firebase-url the widget runs in DEMO mode: messages are kept in the
  * visitor's browser and a friendly auto-reply answers common questions.
@@ -29,6 +31,8 @@
     userKey: ds.userKey || 'velantis_user',
     firebaseUrl: (ds.firebaseUrl || '').replace(/\/$/, ''),
     logo: ds.logo || '',
+    voice: ds.voice || 'on',
+    voiceMax: parseInt(ds.voiceMax, 10) || 30,
     demoReplies: true
   }, window.VELANTIS_CHAT || {});
   CFG.firebaseUrl = (CFG.firebaseUrl || '').replace(/\/$/, '');
@@ -92,7 +96,7 @@
     mode: 'firebase',
     send: function (s, m) {
       var b = CFG.firebaseUrl;
-      var meta = { name: s.name, email: s.email || '', type: s.type, last: m.text || '[image]', ts: m.ts, from: m.from };
+      var meta = { name: s.name, email: s.email || '', type: s.type, last: m.text || (m.audio ? '[voice note]' : '[image]'), ts: m.ts, from: m.from };
       fetch(b + '/inbox/' + s.id + '.json', { method: 'PATCH', body: JSON.stringify(meta) }).catch(function () {});
       return fetch(b + '/chats/' + s.id + '/messages.json', { method: 'POST', body: JSON.stringify(m) })
         .then(function (r) { if (!r.ok) throw new Error('send failed'); });
@@ -197,7 +201,15 @@ box-shadow:0 24px 70px rgba(20,10,0,.4);transform-origin:bottom right;transform:
 .bub{max-width:78%;padding:11px 14px;border-radius:16px;line-height:1.45;word-wrap:break-word;overflow-wrap:anywhere;white-space:pre-wrap}\
 .row.them .bub{background:var(--cream2);border-bottom-left-radius:5px}\
 .row.me .bub{background:linear-gradient(135deg,#dcb878,#b99160);color:#1a0f0a;border-bottom-right-radius:5px}\
-.bub img{display:block;max-width:100%;max-height:220px;border-radius:10px;margin:-2px 0 4px}\
+.bub.im{padding:0;overflow:hidden;width:230px}\
+.bub img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;margin:0;cursor:zoom-in}\
+.bub .cap{padding:9px 14px 0}\
+.bub.im .meta{padding:0 12px 8px}\
+.lb{position:fixed;inset:0;z-index:2147483600;background:rgba(10,6,2,.88);display:none;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}\
+.lb.on{display:flex}\
+.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.5)}\
+.lb button{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:flex;align-items:center;justify-content:center}\
+.lb button:hover{background:rgba(255,255,255,.28)}.lb button svg{width:18px;height:18px}\
 .meta{display:flex;align-items:center;gap:4px;margin-top:5px;font-size:11px;color:var(--mut);white-space:normal}\
 .row.me .meta{justify-content:flex-end;color:rgba(26,15,10,.62)}\
 .tick{width:15px;height:15px}\
@@ -208,15 +220,39 @@ box-shadow:0 24px 70px rgba(20,10,0,.4);transform-origin:bottom right;transform:
 .tb{background:var(--cream2);padding:10px 13px;border-radius:16px;border-bottom-left-radius:5px}\
 /* composer */\
 .comp{position:relative;display:flex;align-items:flex-end;gap:10px;padding:10px 14px max(14px,env(safe-area-inset-bottom));background:var(--cream);flex:none}\
-.field{flex:1;display:flex;align-items:flex-end;background:#fff;border:1px solid var(--line);border-radius:16px;padding:4px 6px 4px 14px;transition:border-color .15s,box-shadow .15s}\
+.field{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;background:#fff;border:1px solid var(--line);border-radius:16px;padding:4px 6px 4px 14px;transition:border-color .15s,box-shadow .15s}\
 .field:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(168,134,85,.18)}\
-textarea{flex:1;border:0;outline:0;resize:none;background:transparent;font:inherit;font-size:15px;color:var(--txt);padding:10px 0;max-height:110px;line-height:1.35}\
+textarea{flex:1;min-width:0;border:0;outline:0;resize:none;background:transparent;font:inherit;font-size:15px;color:var(--txt);padding:10px 0;max-height:110px;line-height:1.35}\
 textarea::placeholder{color:#a8977f}\
+.fr{display:flex;align-items:flex-end;width:100%}\
+.pv{display:none;padding:8px 0 4px}\
+.pv.on{display:block}\
+.pvi{position:relative;display:block;width:84px;height:84px}\
+.pvi img{display:block;width:100%;height:100%;border-radius:10px;border:1px solid var(--line);object-fit:cover}\
+.pvx{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(20,10,0,.3)}\
+.pvx:hover{background:#a33}.pvx svg{width:10px;height:10px}\
 .ib{width:36px;height:40px;display:flex;align-items:center;justify-content:center;color:#7b756b;border-radius:10px;flex:none}\
 .ib:hover{color:var(--gold)}.ib svg{width:21px;height:21px}\
 .send{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#dcb878,#a88655);color:#1a0f0a;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 6px 14px rgba(168,134,85,.35);transition:transform .15s,opacity .15s}\
 .send:hover{transform:translateY(-1px)}.send:active{transform:scale(.95)}.send:disabled{opacity:.5;cursor:default;transform:none}\
 .send svg{width:21px;height:21px}\
+.hid{display:none!important}\
+/* voice notes */\
+.rec{flex:1;min-width:0;display:none;align-items:center;gap:10px;height:48px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:0 6px 0 14px}\
+.comp.recing .field{display:none}.comp.recing .rec{display:flex}\
+.rdot{display:block;width:10px;height:10px;border-radius:50%;background:#d33;flex:none;animation:rp 1s infinite}\
+@keyframes rp{0%,100%{opacity:1}50%{opacity:.25}}\
+.rt{font-variant-numeric:tabular-nums;font-weight:500}\
+.rl{flex:1;min-width:0;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\
+.rec .ib:hover{color:#c33}\
+.bub.va{width:230px}\
+.vn{display:flex;align-items:center;gap:10px}\
+.vp{width:36px;height:36px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:var(--ink);color:var(--gold2)}\
+.vp svg{width:16px;height:16px}\
+.vtrack{flex:1;min-width:0;height:22px;display:flex;align-items:center;cursor:pointer}\
+.vline{position:relative;width:100%;height:4px;border-radius:4px;background:rgba(28,26,23,.2)}\
+.vfill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:4px;background:var(--ink)}\
+.vt{font-size:12px;font-variant-numeric:tabular-nums;min-width:32px;text-align:right}\
 .emo{position:absolute;left:14px;right:14px;bottom:calc(100% - 2px);display:none;grid-template-columns:repeat(8,1fr);gap:2px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 10px 26px rgba(20,10,0,.18)}\
 .emo.on{display:grid}.emo button{font-size:21px;padding:6px 0;border-radius:8px}.emo button:hover{background:var(--cream2)}\
 .pw{font-size:11px;text-align:center;color:var(--mut);padding:0 0 8px;background:var(--cream)}\
@@ -257,6 +293,11 @@ textarea{font-size:16px}\
     one: '<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
     two: '<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12.5L7 17l9-10M10.5 15.5l1.5 1.5 9.5-10"/></svg>'
   };
+
+  I.mic = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  I.play = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.8l-10-6.5A1 1 0 0 0 8 5.5z"/></svg>';
+  I.pause = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>';
+  I.trash = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>';
 
   /* ---------- build UI ---------- */
   var host = el('div'); host.id = 'velantis-livechat';
@@ -324,9 +365,24 @@ textarea{font-size:16px}\
   var bClip = el('button', 'ib', I.clip); bClip.type = 'button'; bClip.setAttribute('aria-label', 'Attach an image');
   var bEmo = el('button', 'ib', I.smile); bEmo.type = 'button'; bEmo.setAttribute('aria-label', 'Add emoji');
   var file = el('input'); file.type = 'file'; file.accept = 'image/*'; file.hidden = true;
-  field.appendChild(ta); field.appendChild(bClip); field.appendChild(bEmo); field.appendChild(file);
+  var pv = el('div', 'pv'), pvi = el('div', 'pvi'), pvImg = el('img'), pvX = el('button', 'pvx', I.x);
+  pvImg.alt = 'Image to send'; pvX.type = 'button'; pvX.setAttribute('aria-label', 'Remove image');
+  pvi.appendChild(pvImg); pvi.appendChild(pvX); pv.appendChild(pvi);
+  var pendImg = null; // image chosen but not sent yet
+  var fr = el('div', 'fr'); fr.appendChild(ta); fr.appendChild(bClip); fr.appendChild(bEmo);
+  field.appendChild(pv); field.appendChild(fr); field.appendChild(file);
+  // full-size viewer: opens when a picture in the chat is clicked
+  var lb = el('div', 'lb'), lbImg = el('img'), lbX = el('button', '', I.x);
+  lbX.type = 'button'; lbX.setAttribute('aria-label', 'Close image'); lbImg.alt = 'Full size image';
+  lb.appendChild(lbImg); lb.appendChild(lbX); w.appendChild(lb);
+  function openLb(src) { lbImg.src = src; lb.classList.add('on'); }
+  function closeLb() { lb.classList.remove('on'); lbImg.removeAttribute('src'); }
   var bSend = el('button', 'send', I.send); bSend.type = 'button'; bSend.setAttribute('aria-label', 'Send message');
-  comp.appendChild(emo); comp.appendChild(field); comp.appendChild(bSend);
+  var bMic = el('button', 'send', I.mic); bMic.type = 'button'; bMic.setAttribute('aria-label', 'Record a voice note');
+  var rec = el('div', 'rec'), rTime = el('span', 'rt', '0:00'), bRecX = el('button', 'ib', I.trash);
+  bRecX.type = 'button'; bRecX.setAttribute('aria-label', 'Cancel recording');
+  rec.appendChild(el('i', 'rdot')); rec.appendChild(rTime); rec.appendChild(el('span', 'rl', 'Recording...')); rec.appendChild(bRecX);
+  comp.appendChild(emo); comp.appendChild(field); comp.appendChild(rec); comp.appendChild(bMic); comp.appendChild(bSend);
   chat.appendChild(msgsEl); chat.appendChild(typing); chat.appendChild(comp);
   panel.appendChild(chat);
   w.appendChild(panel);
@@ -364,9 +420,10 @@ textarea{font-size:16px}\
     var me = m.from === 'user';
     var r = el('div', 'row ' + (me ? 'me' : 'them'));
     if (!me) r.appendChild(avatar(true));
-    var b = el('div', 'bub');
+    var b = el('div', 'bub' + (m.img ? ' im' : '') + (m.audio ? ' va' : ''));
+    if (m.audio) { var vb = vnBuild(m); vnPaint(vb, m); b.appendChild(vb); }
     if (m.img) { var im = el('img'); im.src = m.img; im.alt = 'Attached image'; b.appendChild(im); }
-    if (m.text) b.appendChild(document.createTextNode(m.text));
+    if (m.text) { if (m.img) { var cap = el('div', 'cap'); cap.appendChild(document.createTextNode(m.text)); b.appendChild(cap); } else b.appendChild(document.createTextNode(m.text)); }
     var meta = el('div', 'meta'); meta.appendChild(document.createTextNode(fmt(m.ts)));
     if (me) meta.insertAdjacentHTML('beforeend', m.pending ? I.one : I.two);
     b.appendChild(meta); r.appendChild(b);
@@ -400,6 +457,7 @@ textarea{font-size:16px}\
   /* ---------- session flow ---------- */
   function showChat() {
     gate.classList.add('off'); chat.classList.add('on');
+    if (rc && !micOK()) endRec(false); syncBtns(); // mic only for signed-in members
     if (!stop) { stop = T.listen(session, addMsg); }
     render();
     LS.set(seenKey(), String(Date.now())); LS.del(WELCOME_KEY); badge.classList.remove('on'); fab.classList.remove('loop');
@@ -446,6 +504,7 @@ textarea{font-size:16px}\
     Array.prototype.forEach.call(msgsEl.querySelectorAll('img'), function (im) { if (!im.complete) im.addEventListener('load', function () { if (Date.now() < until) jumpEnd(); }, { once: true }); });
   }
   function closePanel() {
+    if (rc) endRec(false); Object.keys(auds).forEach(function (k) { auds[k].pause(); });
     opened = false; panel.classList.remove('open'); fab.classList.remove('open'); fab.setAttribute('aria-expanded', 'false'); fab.setAttribute('aria-label', 'Open live chat'); emo.classList.remove('on');
     scrim.classList.remove('on'); unlockPage();
     if (session) LS.set(seenKey(), String(Date.now()));
@@ -453,25 +512,27 @@ textarea{font-size:16px}\
   }
 
   /* ---------- sending ---------- */
-  function send(text, img) {
-    text = (text || '').trim(); if (!text && !img) return;
+  function send(text, img, aud) {
+    text = (text || '').trim(); if (!text && !img && !aud) return;
     if (!session) return;
     forceEnd = true; // the person just sent something: show it (jump to the newest message)
     var m = { cid: rid(), from: 'user', text: text, ts: Date.now(), name: session.name };
     if (img) m.img = img;
+    if (aud) { m.audio = aud.src; m.dur = aud.dur; }
     m.pending = true; addMsg(m);
     var payload = Object.assign({}, m); delete payload.pending;
-    T.send(session, payload).then(function () { m.pending = false; scheduleRender(); demoReply(text, !!img); })
+    T.send(session, payload).then(function () { m.pending = false; scheduleRender(); demoReply(text, !!img, !!aud); })
       .catch(function () { m.pending = false; addMsg({ cid: rid(), from: 'agent', ts: Date.now(), text: 'Message could not be sent. Please check your connection and try again.' }); });
   }
   function submit() {
-    var v = ta.value; if (!v.trim()) return;
-    ta.value = ''; autosize(); emo.classList.remove('on'); send(v); if (!ta.readOnly) ta.focus();
+    if (rc) { endRec(true); return; } // recording: Send finishes it and sends the voice note
+    var v = ta.value, img = pendImg; if (!v.trim() && !img) return;
+    clearImg(); ta.value = ''; autosize(); emo.classList.remove('on'); send(v, img); if (!ta.readOnly) ta.focus();
   }
-  function autosize() { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 110) + 'px'; }
+  function autosize() { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 110) + 'px'; syncBtns(); }
 
   /* demo auto-replies (only when no live backend is configured) */
-  function demoReply(text, hasImg) {
+  function demoReply(text, hasImg, hasAud) {
     if (T.mode !== 'local' || !CFG.demoReplies) return;
     var t = text.toLowerCase(), a;
     if (/deliver|ship|abuja|lagos|nigeria|location/.test(t)) a = 'Yes! We deliver to Abuja and across Nigeria. \uD83D\uDE9A';
@@ -479,7 +540,7 @@ textarea{font-size:16px}\
     else if (/pay|price|cost|discount|transfer|card/.test(t)) a = 'Payments are secure. A team member will confirm pricing and payment options with you shortly.';
     else if (/auth|genuine|original|warrant/.test(t)) a = 'Every VELANTIS timepiece is 100% authentic and comes with a warranty.';
     else if (/hi|hello|hey/.test(t)) a = 'Hello! \uD83D\uDC4B How can we help you today?';
-    else a = hasImg ? 'Thanks for the image! We will take a look.' : 'Thanks for your message! A member of our team will reply shortly.';
+    else a = hasAud ? 'Thanks for the voice note! We will listen and reply shortly.' : hasImg ? 'Thanks for the image! We will take a look.' : 'Thanks for your message! A member of our team will reply shortly.';
     setTimeout(function () { var at = nearEnd(); typing.classList.add('on'); if (at) jumpEnd(); }, 500);
     setTimeout(function () {
       // ONE reply object with ONE id. It used to be added twice with two different ids (once to the screen, once through the storage channel that talks back to the page), which showed every reply twice.
@@ -487,6 +548,17 @@ textarea{font-size:16px}\
       addMsg(reply);
       if (T.mode === 'local') Local.send(session, reply); // saved for page reloads / other tabs; the page ignores it when it comes back because the id is the same
     }, 1900);
+  }
+
+  /* image preview inside the message box (with a small cancel button) */
+  function showImg(dataUrl) {
+    var at = nearEnd();
+    pendImg = dataUrl; pvImg.src = dataUrl; pv.classList.add('on'); ta.placeholder = 'Add a caption...'; syncBtns();
+    if (at) jumpEnd();
+    ta.readOnly = false; ta.focus(); // ready to type a caption straight away
+  }
+  function clearImg() {
+    pendImg = null; pvImg.removeAttribute('src'); pv.classList.remove('on'); ta.placeholder = 'Type a message...'; file.value = ''; syncBtns();
   }
 
   /* image attach: downscale to keep messages small */
@@ -499,11 +571,98 @@ textarea{font-size:16px}\
         var max = 800, s = Math.min(1, max / Math.max(im.width, im.height));
         var c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
         c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-        send(ta.value, c.toDataURL('image/jpeg', 0.72)); ta.value = ''; autosize();
+        showImg(c.toDataURL('image/jpeg', 0.72)); // preview in the message box; it is only sent when Send is pressed
       };
       im.src = rd.result;
     };
     rd.readAsDataURL(f);
+  }
+
+  /* ---------- voice notes ---------- */
+  var VN_MAX = Math.max(5, Math.min(120, CFG.voiceMax || 30)); // seconds; recording stops and sends itself at this length
+  var voiceOn = !(CFG.voice === false || /^(off|false|0|no)$/i.test(String(CFG.voice)));
+  var micHW = voiceOn && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  // Voice notes are for signed-in members only: guests never get the mic button.
+  function micOK() { return micHW && !!session && session.type === 'user'; }
+  var rc = null, rcBusy = false, auds = {};
+  function fmtDur(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  // The mic takes the Send button's place while the box is empty; Send comes back as soon as there is text or an image (or while recording).
+  function syncBtns() {
+    var has = !!(ta.value.trim() || pendImg), on = !!rc;
+    comp.classList.toggle('recing', on);
+    bMic.classList.toggle('hid', !micOK() || has || on);
+    bSend.classList.toggle('hid', micOK() && !has && !on);
+  }
+  function pickMime() {
+    var c = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm'];
+    for (var i = 0; i < c.length; i++) { try { if (MediaRecorder.isTypeSupported(c[i])) return c[i]; } catch (e) {} }
+    return '';
+  }
+  function micError(e) {
+    var n = e && e.name, t = 'Voice notes are not available on this device.';
+    if (n === 'NotAllowedError' || n === 'SecurityError') t = 'Microphone access is blocked. Please allow the microphone in your browser settings and try again.';
+    else if (n === 'NotFoundError') t = 'No microphone was found on this device.';
+    addMsg({ cid: rid(), from: 'agent', ts: Date.now(), text: t });
+  }
+  function startRec() {
+    if (rc || rcBusy || !micOK()) return;
+    ta.blur(); emo.classList.remove('on'); rcBusy = true;
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      rcBusy = false;
+      var mime = pickMime(), mr, opts = { audioBitsPerSecond: 24000 };
+      if (mime) opts.mimeType = mime;
+      try { mr = new MediaRecorder(stream, opts); }
+      catch (e) { try { mr = new MediaRecorder(stream); } catch (e2) { stream.getTracks().forEach(function (t) { t.stop(); }); micError(e2); return; } }
+      var r = { mr: mr, stream: stream, chunks: [], t0: Date.now(), send: false, stopping: false, timer: null };
+      rc = r;
+      mr.ondataavailable = function (e) { if (e.data && e.data.size) r.chunks.push(e.data); };
+      mr.onstop = function () {
+        clearInterval(r.timer); r.stream.getTracks().forEach(function (t) { t.stop(); });
+        var ms = Date.now() - r.t0;
+        if (rc === r) rc = null; syncBtns();
+        if (!r.send || ms < 800 || !r.chunks.length) return; // cancelled, or just an accidental tap
+        var blob = new Blob(r.chunks, { type: mr.mimeType || mime || 'audio/webm' }), dur = Math.max(1, Math.round(ms / 1000));
+        var rd = new FileReader(); rd.onload = function () { send('', null, { src: rd.result, dur: dur }); }; rd.readAsDataURL(blob);
+      };
+      mr.start();
+      rTime.textContent = '0:00'; syncBtns();
+      r.timer = setInterval(function () { var sec = Math.floor((Date.now() - r.t0) / 1000); rTime.textContent = fmtDur(sec); if (sec >= VN_MAX) endRec(true); }, 250);
+    }).catch(function (e) { rcBusy = false; micError(e); });
+  }
+  function endRec(doSend) {
+    if (!rc || rc.stopping) return;
+    var r = rc; r.stopping = true; r.send = doSend; clearInterval(r.timer);
+    try { r.mr.stop(); } catch (e) { r.stream.getTracks().forEach(function (t) { t.stop(); }); rc = null; syncBtns(); }
+  }
+
+  /* playing voice notes in the chat */
+  function vnBuild(m) {
+    var box = el('div', 'vn'); box.dataset.cid = m.cid;
+    var p = el('button', 'vp', I.play); p.type = 'button'; p.setAttribute('aria-label', 'Play voice note');
+    var ln = el('div', 'vline'); ln.appendChild(el('div', 'vfill'));
+    var tr = el('div', 'vtrack'); tr.appendChild(ln);
+    box.appendChild(p); box.appendChild(tr); box.appendChild(el('span', 'vt', fmtDur(m.dur)));
+    return box;
+  }
+  function vnPaint(box, m) {
+    var a = auds[m.cid], dur = m.dur || (a && isFinite(a.duration) ? a.duration : 0), cur = a ? a.currentTime : 0, playing = !!(a && !a.paused && !a.ended);
+    box.querySelector('.vp').innerHTML = playing ? I.pause : I.play;
+    box.querySelector('.vfill').style.width = (dur ? Math.min(100, cur / dur * 100) : 0) + '%';
+    box.querySelector('.vt').textContent = fmtDur(cur > 0 ? cur : dur);
+  }
+  function vnRefresh(cid) {
+    var boxes = msgsEl.querySelectorAll('.vn');
+    for (var i = 0; i < boxes.length; i++) if (boxes[i].dataset.cid === cid && msgs[cid]) vnPaint(boxes[i], msgs[cid]);
+  }
+  function getAud(cid) {
+    var a = auds[cid]; if (a) return a;
+    a = auds[cid] = new Audio(msgs[cid].audio); a.preload = 'auto';
+    ['play', 'pause', 'timeupdate', 'ended', 'loadedmetadata'].forEach(function (ev) { a.addEventListener(ev, function () { if (ev === 'ended') a.currentTime = 0; vnRefresh(cid); }); });
+    return a;
+  }
+  function vnPlay(a, cid) {
+    Object.keys(auds).forEach(function (k) { if (k !== cid && !auds[k].paused) auds[k].pause(); }); // one at a time
+    var pr = a.play(); if (pr && pr.catch) pr.catch(function () {});
   }
 
   /* mobile keyboard: keep panel exactly as tall as the visible viewport */
@@ -645,6 +804,8 @@ textarea{font-size:16px}\
   fab.addEventListener('contextmenu', function (e) { if (press) e.preventDefault(); }); // phones show a menu on long-press; not while holding the button
   window.addEventListener('resize', function () { if (!(press && press.active)) applyPos(); });
 
+  syncBtns();
+
   /* ---------- events ---------- */
   fab.addEventListener('click', function (e) { if (e.detail > 1) return; /* 2nd click of a double-click */ if (suppressClick) { suppressClick = false; return; } if (opened) closePanel(); else openPanel(); });
   bClose.addEventListener('click', closePanel);
@@ -655,6 +816,25 @@ textarea{font-size:16px}\
     else { var sep = CFG.loginUrl.indexOf('?') > -1 ? '&' : '?'; location.href = CFG.loginUrl + sep + 'redirect=' + encodeURIComponent(location.pathname + location.search); }
   });
   bSend.addEventListener('click', submit);
+  bMic.addEventListener('click', startRec);
+  bMic.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  bRecX.addEventListener('click', function () { endRec(false); });
+  msgsEl.addEventListener('click', function (e) {
+    var box = e.target.closest && e.target.closest('.vn'); if (!box) return;
+    var cid = box.dataset.cid, m = msgs[cid]; if (!m || !m.audio) return;
+    var tr = e.target.closest('.vtrack'), a = getAud(cid);
+    if (tr) { // click the bar to jump to that spot
+      var rc2 = tr.getBoundingClientRect(), dur = m.dur || (isFinite(a.duration) ? a.duration : 0);
+      if (dur && rc2.width) { try { a.currentTime = Math.max(0, Math.min(1, (e.clientX - rc2.left) / rc2.width)) * dur; } catch (err) {} }
+      if (a.paused) vnPlay(a, cid); else vnRefresh(cid);
+    } else if (e.target.closest('.vp')) { if (a.paused) vnPlay(a, cid); else a.pause(); }
+  });
+  pvX.addEventListener('click', function () { clearImg(); if (!touchLike()) ta.focus(); });
+  // tapping the preview area / empty part of the box puts the cursor in the text box
+  field.addEventListener('click', function (e) { if (e.target === ta || e.target.closest('button')) return; ta.readOnly = false; ta.focus(); });
+  // click a picture in the chat to view it full size
+  msgsEl.addEventListener('click', function (e) { var t = e.target; if (t.tagName === 'IMG' && t.closest('.bub') && t.src) openLb(t.src); });
+  lb.addEventListener('click', closeLb);
   bBack.addEventListener('click', closePanel);
   // the keyboard opens/closes a moment after focus changes, so re-measure the visible screen a few times
   function settle() { [0, 120, 300, 600].forEach(function (ms) { setTimeout(syncViewport, ms); }); }
@@ -680,7 +860,7 @@ textarea{font-size:16px}\
   emo.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; ta.value += b.textContent; if (!touchLike()) ta.focus(); autosize(); });
   bClip.addEventListener('click', function () { file.click(); });
   file.addEventListener('change', function () { attach(file.files[0]); file.value = ''; });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && opened) closePanel(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (lb.classList.contains('on')) closeLb(); else if (opened) closePanel(); } });
   window.addEventListener('storage', function (e) { if (e.key === CFG.userKey || e.key === 'vlc_session') { var was = session && session.id; session = resolveSession(); if (opened && (session ? session.id : null) !== was) { if (stop) { stop(); stop = null; } msgs = {}; if (session) showChat(); else { gate.classList.remove('off'); chat.classList.remove('on'); } } } });
 
   /* ---------- mount ---------- */
