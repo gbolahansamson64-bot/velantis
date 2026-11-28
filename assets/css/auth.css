@@ -163,3 +163,8 @@ a.ac-stat:hover{opacity:.75}
 @media(prefers-reduced-motion:reduce){
  .ac-row,.ac-go,.ac-stat{transition:none}
 }
+/* ---------- desktop only (961px and up): no site header and no footer on the sign in / create account page. Phones and tablets keep them. ---------- */
+@media(min-width:961px){
+ .bar,.ft{display:none}
+ .auth,.auth.is-account{min-height:100vh;align-items:center;padding-top:clamp(32px,4vw,56px);padding-bottom:clamp(32px,4vw,56px)}
+}

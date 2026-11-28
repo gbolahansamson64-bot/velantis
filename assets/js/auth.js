@@ -57,11 +57,14 @@
   try{const u=new URL(document.referrer);if(document.referrer&&u.origin===location.origin&&!/\/login(\.html)?$/.test(u.pathname))ref=u.pathname+u.search+u.hash}catch(e){}
   let red='';
   try{const r=new URLSearchParams(location.search).get('redirect');if(r&&/^\/(?!\/)/.test(r)&&!/[\\\r\n]/.test(r))red=r}catch(e){}
+  const NAV=window.VelantisNav; /* shared page trail from header.js: every back button uses the same list, so they never loop */
   prevs.forEach(prev=>{
-   prev.setAttribute('href',red||ref||'index.html');
+   prev.setAttribute('href',red||(NAV?NAV.prev('index.html'):ref)||'index.html');
    prev.addEventListener('click',e=>{
-    if(red||!ref||history.length<2)return; /* normal link to redirect / home */
-    e.preventDefault();history.back(); /* same page they left, scroll position kept */
+    if(red)return; /* a page was asked for (?redirect=): normal link */
+    if(NAV){e.preventDefault();NAV.back('index.html');return}
+    if(!ref||history.length<2)return; /* old fallback: normal link to home */
+    e.preventDefault();history.back();
    });
   });
  }

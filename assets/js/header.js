@@ -17,6 +17,39 @@
    Pages without a hero simply don't set them and nothing breaks.
    ===================================================================== */
 
+/* ---------- PAGE TRAIL + BACK BUTTONS (shared by every page that loads this file) ----------
+   Every "back" button on the site (sign in, orders, wishlist, reviews...) uses this ONE list of pages the visitor walked through, kept in sessionStorage.
+   Rule that stops the buttons fighting each other: if a page is already in the list, the list is cut back to it instead of adding it again,
+   so Orders -> Account -> Orders -> Account can never loop. VelantisNav.back(fallback) goes to the page before this one (or the fallback), and the
+   scroll position of that page is put back. VelantisNav.prev(fallback) just returns that page's address (used to set the link's href). */
+window.VelantisNav=window.VelantisNav||(()=>{
+ const K='velantis_trail',S='velantis_trail_scroll';
+ const read=()=>{try{const t=JSON.parse(sessionStorage.getItem(K)||'[]');return Array.isArray(t)?t.filter(e=>e&&typeof e.u==='string'):[]}catch(e){return[]}};
+ const write=t=>{try{sessionStorage.setItem(K,JSON.stringify(t.slice(-30)))}catch(e){}};
+ const here=(()=>{let p=location.pathname.replace(/^\/+/,'');if(!p)p='index.html';else if(!/\.[a-z0-9]+$/i.test(p))p+='.html';return p+location.search})();
+ let t=read();
+ const at=t.findIndex(e=>e.u===here);
+ if(at>=0)t=t.slice(0,at+1); /* already in the list: we are back at it, forget everything after it */
+ else t.push({u:here,y:0});
+ write(t);
+ /* remember how far this page was scrolled when the visitor leaves it */
+ const save=()=>{const l=read(),i=l.findIndex(e=>e.u===here);if(i>=0){l[i].y=Math.round(window.scrollY||0);write(l)}};
+ window.addEventListener('pagehide',save);
+ /* arrived through a back button: put the page back where it was */
+ try{
+  const m=JSON.parse(sessionStorage.getItem(S)||'null');sessionStorage.removeItem(S);
+  if(m&&m.u===here&&m.y>0){
+   const go=()=>{try{window.scrollTo(0,m.y)}catch(e){}};
+   document.addEventListener('DOMContentLoaded',go,{once:true});window.addEventListener('load',()=>{go();setTimeout(go,250)},{once:true});
+  }
+ }catch(e){}
+ const prev=fb=>{const l=read(),i=l.findIndex(e=>e.u===here);return i>0?l[i-1]:(fb?{u:fb,y:0}:null)};
+ return{
+  prev:fb=>{const e=prev(fb);return e?e.u:(fb||'')},
+  back:fb=>{const e=prev(fb||'index.html');save();try{sessionStorage.setItem(S,JSON.stringify(e))}catch(x){}location.assign(e.u)}
+ };
+})();
+
 /* ---------- WISHLIST STORAGE (shared by header.js, script.js, shop.js and auth.js) ----------
    Each signed-in customer has their OWN saved list, kept under "velantis_shop_favs:<their email>", so a new account always starts empty
    and never sees the watches another account saved. Visitors who are not signed in use the plain "velantis_shop_favs" list.
@@ -59,7 +92,7 @@ window.VelantisCart=window.VelantisCart||(()=>{
    <img src="/assets/images/velantis.svg" alt="Velantis Luxury Watches" width="280" height="140" decoding="async">
   </a>
   <nav class="links" aria-label="Main">
-   <a href="index.html"${onHome?' aria-current="page"':''}>Home</a><a href="${S}"${page==='shop'?' aria-current="page"':''}>Shop</a><a href="${B}#legacy">About</a><a href="#footer">Contact</a>
+   <a href="index.html"${onHome?' aria-current="page"':''}>Home</a><a href="${S}"${page==='shop'?' aria-current="page"':''}>Shop</a><a href="about.html"${page==='about'?' aria-current="page"':''}>About</a><a href="#footer">Contact</a>
   </nav>
   <div class="tools">
    <button id="searchBtn" aria-label="Search" aria-expanded="false" aria-controls="sx"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
@@ -80,7 +113,7 @@ window.VelantisCart=window.VelantisCart||(()=>{
    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
   </div>
   <ul class="menu" id="menu" hidden>
-   <li><a href="index.html">Home</a></li><li><a href="${S}">Shop</a></li><li><a href="${B}#legacy">About</a></li><li><a href="#footer">Contact</a></li>
+   <li><a href="index.html">Home</a></li><li><a href="${S}">Shop</a></li><li><a href="about.html">About</a></li><li><a href="#footer">Contact</a></li>
   </ul>
  </header>`;
 

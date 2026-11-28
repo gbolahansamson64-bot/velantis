@@ -12,6 +12,9 @@
  *   data-firebase-url="https://YOUR-PROJECT-default-rtdb.firebaseio.com"
  *                                      turns on REAL live messaging (see notes)
  *   data-logo="assets/images/logo.png" optional logo for the avatar
+ *   data-guest-hours="24"             guests: hide the whole chat after this many hours (default 24; 0 = never)
+ *   data-member-days="90"             members: hide messages older than this many days (default 90; 0 = never)
+ *   data-media-days="30"              members: remove photos and voice notes after this many days, keeping the text (default 30; 0 = never)
  *   data-voice="off"                   hides the voice-note (mic) button; voice notes already in a chat can still be played
  *   data-voice-max="30"                longest voice note in seconds (default 30, allowed 5-120)
  *
@@ -23,6 +26,7 @@
   if (window.__velantisChat) return;
   window.__velantisChat = true;
 
+  function num(v, d) { var n = parseInt(v, 10); return isNaN(n) ? d : n; }
   var script = document.currentScript || {};
   var ds = script.dataset || {};
   var CFG = Object.assign({
@@ -32,6 +36,9 @@
     firebaseUrl: (ds.firebaseUrl || '').replace(/\/$/, ''),
     logo: ds.logo || '',
     voice: ds.voice || 'on',
+    guestHours: num(ds.guestHours, 24),
+    memberDays: num(ds.memberDays, 90),
+    mediaDays: num(ds.mediaDays, 30),
     voiceMax: parseInt(ds.voiceMax, 10) || 30,
     demoReplies: true
   }, window.VELANTIS_CHAT || {});
@@ -70,12 +77,32 @@
   }
   var session = resolveSession();
 
+  /* ---------- how long messages are kept ---------- */
+  // Guests: everything is hidden after guestHours. Members: messages are hidden after memberDays, and photos / voice notes are removed after mediaDays (the text stays).
+  // Returns false when a message should not be shown; may strip the photo / voice note from the message object.
+  function keep(m) {
+    if (!m || !m.ts || !session) return true;
+    var age = Date.now() - m.ts, H = 3600000, D = 86400000;
+    if (session.type !== 'user') return !(+CFG.guestHours > 0 && age > CFG.guestHours * H);
+    if (+CFG.memberDays > 0 && age > CFG.memberDays * D) return false;
+    if (+CFG.mediaDays > 0 && age > CFG.mediaDays * D && (m.img || m.audio)) {
+      delete m.img; delete m.audio; delete m.dur;
+      if (!m.text) return false; // a photo or voice note with nothing else is simply gone
+    }
+    return true;
+  }
+
   /* ---------- transports ---------- */
   // Each transport: send(session,msg) -> Promise, listen(session,cb) -> stop fn
   var Local = {
     mode: 'local',
     key: function (id) { return 'vlc_msgs_' + id; },
-    read: function (id) { return json(LS.get(this.key(id))) || []; },
+    read: function (id) {
+      var list = json(LS.get(this.key(id))) || [], changed = false;
+      list = list.filter(function (m) { var had = !!(m && (m.img || m.audio)), ok = keep(m); if (!ok || (had && !(m.img || m.audio))) changed = true; return ok; });
+      if (changed) LS.set(this.key(id), JSON.stringify(list)); // demo mode: really delete them from the browser
+      return list;
+    },
     send: function (s, m) {
       var list = this.read(s.id); list.push(m);
       LS.set(this.key(s.id), JSON.stringify(list.slice(-200)));
@@ -425,6 +452,7 @@ textarea{font-size:16px}\
 
   function addMsg(m) {
     if (!m || !m.cid || msgs[m.cid]) { if (m && msgs[m.cid] && m.pending === false) msgs[m.cid].pending = false; return; }
+    if (!keep(m)) return;
     msgs[m.cid] = m;
     if (m.from === 'agent') {
       typing.classList.remove('on');
@@ -476,7 +504,7 @@ textarea{font-size:16px}\
 
   var forceEnd = false;
   function render() {
-    var list = Object.keys(msgs).map(function (k) { return msgs[k]; }).sort(function (a, b) { return a.ts - b.ts; });
+    var list = Object.keys(msgs).map(function (k) { return msgs[k]; }).filter(keep).sort(function (a, b) { return a.ts - b.ts; });
     var prevTop = msgsEl.scrollTop, nearBottom = nearEnd();
     msgsEl.textContent = '';
     var g = greeting(); if (list.length) g.ts = Math.min(g.ts, list[0].ts - 1);

@@ -110,8 +110,8 @@
  });
  /* back link: if the visitor came from the shop, go back there so the shop keeps its scroll position */
  $('#rvBack').addEventListener('click',e=>{
-  let same=false;try{same=!!document.referrer&&new URL(document.referrer).origin===location.origin&&/shop/.test(document.referrer)}catch(x){}
-  if(same&&history.length>1){e.preventDefault();history.back()}
+  const N=window.VelantisNav,pv=N?N.prev(''):''; /* came from the shop? then go back there (same scroll spot), otherwise the normal link to the shop */
+  if(N&&/^shop\.html/.test(pv)){e.preventDefault();N.back('shop.html')}
  });
 
  /* ---------- WRITE A REVIEW (FAKE: nothing is saved or sent) ---------- */
@@ -183,4 +183,3 @@
  })();
  render();
 })();
-

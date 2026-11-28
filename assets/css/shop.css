@@ -448,8 +448,8 @@ html.qv-lock{overflow:hidden;overscroll-behavior:none;scrollbar-gutter:stable}
 
 /* CUSTOMER REVIEWS LINKS: the stars + count on cards and in the pop-up are links to reviews.html. Cards: raised above the card's invisible open button (same trick as .sh-add). */
 .sh-rate{position:relative;z-index:3;width:fit-content;text-decoration:none;cursor:pointer}
-.sh-rate span:last-child{color:#1a62d6;text-decoration:underline;text-underline-offset:2px;transition:color .2s} /* link blue + underlined so it clearly looks clickable */
-.sh-rate:hover span:last-child{color:#0f46a6}
+.sh-rate span:last-child{color:#6b9be0;text-decoration:underline;text-underline-offset:2px;transition:color .2s} /* link blue + underlined so it clearly looks clickable */
+.sh-rate:hover span:last-child{color:#3f78cf}
 .sh-rate:focus-visible,.qv-rate:focus-visible,.qv-rvlink:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
 .qv-rate{width:fit-content;text-decoration:none;cursor:pointer}
 .qv-rate span,.qv-rate span b{color:#1a62d6;transition:color .2s}

@@ -32,9 +32,15 @@
  /* DESKTOP back button: the page the customer came from (same site only, never the sign in or this page), otherwise the home page */
  $('wlBk').addEventListener('click',e=>{
   e.preventDefault();
-  let ok=false;try{const r=new URL(document.referrer);ok=!!document.referrer&&r.origin===location.origin&&!/\/(login|wishlist)(\.html)?\/?$/.test(r.pathname)}catch(x){}
-  if(ok&&history.length>1)history.back();else location.href='index.html';
+  if(window.VelantisNav)window.VelantisNav.back('index.html');else location.href='index.html'; /* the page before this one, from the shared trail in header.js */
  });
+ /* PHONE + TABLET back arrow: same trail, so it goes to the page the customer really came from (usually the account page) and can never bounce between this page and the account page */
+ const mb=document.querySelector('.or-back');
+ if(mb&&window.VelantisNav){
+  const to=window.VelantisNav.prev('login.html');mb.setAttribute('href',to);
+  if(!/^login\.html/.test(to))mb.setAttribute('aria-label','Go back');
+  mb.addEventListener('click',e=>{e.preventDefault();window.VelantisNav.back('login.html')});
+ }
 
  /* ----- the watches ----- */
  /* SHOP: [id, name, price, strap, colour, badge, picture]  (same numbers as the PRODUCTS list in shop.js) */

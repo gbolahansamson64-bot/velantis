@@ -25,9 +25,15 @@
  const bk=$('orBk');
  if(bk)bk.addEventListener('click',e=>{
   e.preventDefault();
-  let ok=false;try{const r=new URL(document.referrer);ok=!!document.referrer&&r.origin===location.origin&&!/\/(login|orders)(\.html)?\/?$/.test(r.pathname)}catch(x){}
-  if(ok&&history.length>1)history.back();else location.href='index.html';
+  if(window.VelantisNav)window.VelantisNav.back('index.html');else location.href='index.html'; /* the page before this one, from the shared trail in header.js */
  });
+ /* PHONE + TABLET back arrow: same trail, so it goes to the page the customer really came from (usually the account page) and can never bounce between this page and the account page */
+ const mb=document.querySelector('.or-back');
+ if(mb&&window.VelantisNav){
+  const to=window.VelantisNav.prev('login.html');mb.setAttribute('href',to);
+  if(!/^login\.html/.test(to))mb.setAttribute('aria-label','Go back');
+  mb.addEventListener('click',e=>{e.preventDefault();window.VelantisNav.back('login.html')});
+ }
  /* the footer is hidden on desktop, so "Help & Support" in the sidebar opens the live chat instead of scrolling to the footer */
  const help=document.querySelector('.or-nav a[href="#footer"]');
  if(help)help.addEventListener('click',e=>{if(window.VelantisChat&&window.VelantisChat.open){e.preventDefault();window.VelantisChat.open()}});

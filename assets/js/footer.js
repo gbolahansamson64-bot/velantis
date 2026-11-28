@@ -46,7 +46,7 @@
   <nav class="ft-col" aria-label="Help">
    <h2>Help</h2>
    <ul>
-    <li><a href="${B}#legacy">About Us</a></li>
+    <li><a href="about.html">About Us</a></li>
     <li><a href="#">FAQs</a></li>
     <li><a href="#">Shipping</a></li>
     <li><a href="#">Returns &amp; Refunds</a></li>

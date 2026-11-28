@@ -25,7 +25,8 @@ window.VelantisCart=window.VelantisCart||(()=>{
  const toCart=()=>{
   try{sessionStorage.setItem('velantis_open_cart','1')}catch(e){}
   let to='shop.html';
-  try{const r=new URL(document.referrer);if(r.origin===location.origin&&/^\/?((index|shop)(\.html)?)?\/?$/.test(r.pathname))to=r.pathname+r.search}catch(e){}
+  /* the page the customer was on before checkout: the last page of the shared trail (header.js keeps it) */
+  try{const tr=JSON.parse(sessionStorage.getItem('velantis_trail')||'[]'),last=tr.length?String(tr[tr.length-1].u||''):'';if(/^(index|shop)\.html(\?.*)?$/.test(last))to=last}catch(e){}
   location.href=to;
  };
  $('ckBackCart').addEventListener('click',toCart);

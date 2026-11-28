@@ -1,0 +1,190 @@
+/* =====================================================================
+   ABOUT PAGE (about.css). Load it LAST, after style.css, header.css and footer.css.
+   Every class starts with "ab-" so nothing clashes with the other pages. Colours reuse the site gold / cream / espresso.
+   Desktop = two-column story, 4-up value cards. Tablet (960px and under) = fewer columns. Phone (640px and under) = one column.
+   ===================================================================== */
+:root{--ab-top:clamp(92px,7.6vw,116px);--ab-card:#fffaf0;--ab-btn:linear-gradient(135deg,#e6c98f,#c9a572);--ab-dark:#120b07}
+body{background:var(--bg);overflow-x:hidden}
+.ab{padding-top:var(--ab-top);padding-bottom:clamp(8px,2vw,24px)}
+.ab-wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,40px)}
+.ab svg.i{width:20px;height:20px}
+.ab-eyebrow{display:flex;align-items:center;gap:14px;font-size:11px;font-weight:500;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+.ab-eyebrow::after{content:"";width:clamp(36px,6vw,72px);border-top:1px solid currentColor;opacity:.7}
+.ab h1,.ab h2,.ab h3{font-family:var(--serif);font-weight:500;color:var(--ink)}
+.ab h2{font-size:clamp(32px,3.6vw,52px);line-height:1.08;letter-spacing:.005em}
+:where(.ab) p{color:#5a544a}
+.ab-btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:12px;height:50px;padding:0 28px;border-radius:999px;background:var(--ab-btn);color:#1a0f0a;font-size:14px;font-weight:500;letter-spacing:.04em;box-shadow:0 8px 22px rgba(168,134,85,.28);transition:transform .25s,box-shadow .25s,filter .25s}
+.ab-btn:hover{transform:translateY(-2px);filter:brightness(1.05);box-shadow:0 12px 28px rgba(168,134,85,.38)}
+.ab-btn.ghost{background:transparent;color:#f3e6cc;border:1.5px solid rgba(214,176,116,.7);box-shadow:none}
+.ab-btn.ghost:hover{background:rgba(214,176,116,.16);box-shadow:none}
+.ab-btn.line{background:transparent;color:var(--ink);border:1.5px solid #c9a572;box-shadow:none}
+.ab-btn.line:hover{background:#fff}
+
+/* ---------- breadcrumb ---------- */
+.ab-crumb{display:flex;align-items:center;gap:8px;margin:0 2px 14px;font-size:13px;color:var(--mute)}
+.ab-crumb a{color:var(--mute);transition:color .2s}.ab-crumb a:hover{color:#7f5420}
+.ab-crumb i{font-style:normal;opacity:.6}
+.ab-crumb span{color:var(--ink)}
+
+/* ---------- hero (dark photo card, same family as the home page lifestyle banner) ---------- */
+.ab-hero{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;min-height:clamp(420px,40vw,560px);border-radius:26px;background:var(--ab-dark);border:1px solid rgba(214,176,116,.35);box-shadow:0 22px 50px rgba(40,25,8,.28)}
+.ab-hero>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:74% 50%;animation:abZoom 22s ease-in-out infinite alternate}
+.ab-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(14,8,4,.92) 0%,rgba(14,8,4,.78) 34%,rgba(14,8,4,.25) 66%,rgba(14,8,4,.05) 100%)}
+.ab-hero-copy{padding:clamp(30px,5vw,80px);max-width:740px}
+.ab-hero .ab-eyebrow{color:#c8a96f}
+.ab-hero h1{margin-top:20px;font-size:clamp(40px,4.7vw,68px);line-height:1.06;font-weight:500;color:#fff;letter-spacing:.01em}
+.ab-hero h1 em{display:block;font-style:normal;color:#e0be84}
+.ab-hero p{margin-top:20px;max-width:34em;font-size:clamp(15px,1.25vw,18px);font-weight:300;line-height:1.7;color:#efe6d6}
+.ab-hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+@keyframes abZoom{from{transform:scale(1)}to{transform:scale(1.07)}}
+
+/* ---------- facts strip ---------- */
+.ab-facts{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:clamp(-46px,-3.4vw,-30px) clamp(12px,3vw,48px) 0;position:relative;z-index:2;border-radius:20px;border:1px solid rgba(168,134,85,.45);background:linear-gradient(180deg,#fff9ec,#f6ecd7);box-shadow:0 18px 40px rgba(60,40,10,.14)}
+.ab-facts li{display:grid;justify-items:center;gap:2px;padding:clamp(18px,2vw,28px) 10px;text-align:center}
+.ab-facts li+li{border-left:1px solid rgba(168,134,85,.3)}
+.ab-facts b{font-family:var(--serif);font-size:clamp(26px,2.8vw,40px);font-weight:600;line-height:1.1;color:#8a6a38}
+.ab-facts span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+
+/* ---------- story ---------- */
+.ab-sec{padding-top:clamp(56px,7vw,110px)}
+.ab-story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,5vw,84px);align-items:center}
+.ab-photo{position:relative}
+.ab-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3.3;object-fit:cover;object-position:97% 50%;border-radius:24px;border:1px solid rgba(168,134,85,.4);box-shadow:0 22px 46px rgba(60,40,10,.2)}
+.ab-photo::before{content:"";position:absolute;z-index:-1;inset:22px -18px -18px 22px;border-radius:24px;border:1px solid rgba(168,134,85,.5);background:linear-gradient(135deg,rgba(230,201,143,.28),rgba(230,201,143,0))}
+.ab-badge{position:absolute;left:clamp(12px,2vw,24px);bottom:clamp(12px,2vw,24px);display:grid;gap:0;padding:12px 20px;border-radius:16px;background:rgba(18,11,7,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(214,176,116,.5);color:#f3e6cc}
+.ab-badge small{font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:#c8a96f}
+.ab-badge b{font-family:var(--serif);font-size:26px;font-weight:600;line-height:1.15}
+.ab-txt h2{margin:16px 0 20px}
+.ab-txt p{font-size:16px;line-height:1.8}
+.ab-txt p+p{margin-top:16px}
+.ab-sign{display:flex;align-items:center;gap:14px;margin-top:26px;font-family:var(--serif);font-size:22px;font-style:italic;color:#8a6a38}
+.ab-sign::before{content:"";width:44px;border-top:1px solid #a88655}
+
+/* ---------- values ---------- */
+.ab-head{max-width:640px;margin:0 auto clamp(28px,3.6vw,52px);text-align:center}
+.ab-head .ab-eyebrow{justify-content:center}
+.ab-head .ab-eyebrow::before{content:"";width:clamp(36px,6vw,72px);border-top:1px solid currentColor;opacity:.7}
+.ab-head h2{margin:16px 0 14px}
+.ab-head p{font-size:16px;line-height:1.7}
+.ab-vals{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.5vw,22px)}
+.ab-val{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:clamp(22px,2.2vw,32px);border-radius:20px;background:#fff;border:1px solid var(--line);transition:transform .3s,border-color .3s,box-shadow .3s}
+.ab-val:hover{transform:translateY(-5px);border-color:var(--gold);box-shadow:0 16px 32px rgba(60,40,10,.12)}
+.ab-ic{display:grid;place-items:center;width:56px;height:56px;margin-bottom:8px;border-radius:50%;background:var(--sand);border:1px solid var(--line);color:var(--gold)}
+.ab-ic svg.i{width:27px;height:27px;stroke-width:1.4}
+.ab-val h3{font-size:clamp(23px,2vw,28px);line-height:1.15}
+.ab-val p{font-size:14.5px;line-height:1.7}
+
+/* ---------- promise band (dark) ---------- */
+.ab-band{position:relative;overflow:hidden;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(26px,5vw,80px);align-items:center;padding:clamp(32px,5.4vw,84px);border-radius:26px;background:radial-gradient(ellipse 60% 90% at 90% 0%,rgba(214,170,82,.2),transparent 70%),var(--ab-dark);border:1px solid rgba(214,176,116,.35);box-shadow:0 22px 50px rgba(40,25,8,.28)}
+.ab-band .ab-eyebrow{color:#c8a96f}
+.ab-band h2{margin:16px 0 0;color:#fff}
+.ab-band h2 em{font-style:normal;color:#e0be84}
+.ab-band>div>p{margin-top:18px;max-width:34em;font-size:16px;font-weight:300;line-height:1.75;color:#e7dcc8}
+.ab-list{list-style:none;display:grid;gap:14px}
+.ab-list li{display:flex;align-items:flex-start;gap:16px;padding:18px 20px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(214,176,116,.28)}
+.ab-list .ab-tick{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--ab-btn);color:#1a0f0a}
+.ab-list .ab-tick svg.i{width:18px;height:18px;stroke-width:2}
+.ab-list b{display:block;font-size:15.5px;font-weight:500;color:#f6ecd8}
+.ab-list span{display:block;margin-top:2px;font-size:13.5px;line-height:1.6;color:#cfc3ac}
+
+/* ---------- closing call to action ---------- */
+.ab-cta{display:grid;justify-items:center;gap:6px;text-align:center;padding:clamp(34px,5vw,72px) clamp(20px,4vw,60px);border-radius:26px;border:1px solid rgba(168,134,85,.45);background:radial-gradient(ellipse 46% 80% at 12% 0%,rgba(214,170,82,.2),transparent 70%),linear-gradient(180deg,#f6efe2,#efe5d1)}
+.ab-cta h2{margin:14px 0 12px;max-width:16em}
+.ab-cta p{max-width:34em;font-size:16px;line-height:1.7}
+.ab-cta-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:26px}
+
+/* ---------- scroll reveal (only active when about.html's small script adds .ab-js, so nothing is ever hidden without JavaScript) ---------- */
+.ab-js .ab-rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.ab-js .ab-rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.ab-hero>img{animation:none}.ab-js .ab-rv{opacity:1;transform:none;transition:none}.ab-val,.ab-btn{transition:none}}
+
+/* ---------- tablet ---------- */
+@media(max-width:960px){
+ .ab{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+ .ab-hero{min-height:440px;border-radius:22px}
+ .ab-hero::before{background:linear-gradient(90deg,rgba(14,8,4,.92) 0%,rgba(14,8,4,.74) 55%,rgba(14,8,4,.3) 100%)}
+ .ab-story{grid-template-columns:1fr;gap:44px}
+ .ab-photo{max-width:640px;margin-right:18px}
+ .ab-vals{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ab-band{grid-template-columns:1fr}
+}
+/* ---------- phone ---------- */
+@media(max-width:640px){
+ .ab-crumb{font-size:12px;margin-bottom:10px}
+ .ab-hero{min-height:480px;align-items:flex-end;border-radius:20px}
+ .ab-hero>img{object-position:78% 50%}
+ .ab-hero::before{background:linear-gradient(180deg,rgba(14,8,4,.2) 0%,rgba(14,8,4,.72) 30%,rgba(14,8,4,.94) 60%,rgba(14,8,4,.97) 100%)}
+ .ab-hero-copy{padding:28px 22px 30px}
+ .ab-hero h1{font-size:clamp(36px,10.6vw,46px)}
+ .ab-hero-cta .ab-btn{flex:1 1 140px;white-space:nowrap;padding:0 18px}
+ .ab-btn{height:48px;padding:0 22px}
+ .ab-eyebrow{font-size:10px;letter-spacing:.26em;gap:10px}
+ .ab-facts{grid-template-columns:1fr 1fr;margin:-26px 12px 0}
+ .ab-facts li:nth-child(3){border-left:0}
+ .ab-facts li:nth-child(n+3){border-top:1px solid rgba(168,134,85,.3)}
+ .ab-facts span{font-size:10.5px;letter-spacing:.1em}
+ .ab-sec{padding-top:56px}
+ .ab-photo{margin-right:12px}
+ .ab-photo::before{inset:14px -12px -12px 14px}
+ .ab-txt p{font-size:15.5px}
+ .ab-vals{grid-template-columns:1fr;gap:12px}
+ .ab-val{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:16px;row-gap:4px;padding:20px}
+ .ab-val .ab-ic{margin:0}
+ .ab-val h3{flex:1;min-width:0}
+ .ab-val p{flex:1 0 100%;margin-top:4px}
+ .ab-band{border-radius:20px;padding:30px 20px}
+ .ab-list li{padding:16px}
+ .ab-cta{border-radius:20px}
+ .ab-cta-btns{width:100%}
+ .ab-cta-btns .ab-btn{flex:1 1 100%}
+}
+/* ---------- desktop only (961px and up): wider content, shorter banner. Phones and tablets are not affected ---------- */
+@media(min-width:961px){
+ .ab-wrap{max-width:1480px}
+ .ab-hero{min-height:clamp(340px,29vw,450px)}
+}
+
+/* ---------- story photo, all views: no offset frame behind it, smaller, centred in its column ---------- */
+.ab-photo{width:100%;max-width:min(100%,500px);margin:0 auto}
+.ab-photo::before{display:none}
+.ab-photo img{aspect-ratio:4/3.2;object-position:96% 50%}
+@media(max-width:640px){.ab-photo{max-width:96%;margin:0 auto}}
+
+/* ---------- phone only: top banner spreads closer to the screen edges ---------- */
+@media(max-width:640px){
+ .ab-hero{margin-left:-9px;margin-right:-9px}
+}
+
+/* ---------- phone only: picture sits in the top part of the banner so the whole watch shows, text sits below it ---------- */
+@media(max-width:640px){
+ .ab-hero{min-height:600px}
+ .ab-hero>img{bottom:auto;height:54%;object-position:97% 50%}
+ .ab-hero::before{background:linear-gradient(180deg,rgba(14,8,4,.1) 0%,rgba(14,8,4,.08) 30%,rgba(14,8,4,.8) 50%,rgba(14,8,4,.96) 58%,rgba(14,8,4,.97) 100%)}
+}
+
+/* ---------- top banner photo slider (same slider as the home page banner: photos, fade, dots; styles for .life-* live in style.css) ---------- */
+.ab-hero{--life-fade:2.6s;--ab-ov:clamp(30px,3.4vw,46px)} /* --ab-ov = how far the facts strip overlaps the bottom of the banner; the dots sit just above it */
+.ab-hero::before{z-index:3;pointer-events:none} /* the dark text-side fade now sits above the photos */
+.ab-hero .life-bg{inset:0;height:auto;-webkit-mask-image:none;mask-image:none}
+.ab-hero .life-img{object-position:74% 50%;transform-origin:78% 52%}
+.ab-hero-copy{position:relative;z-index:4}
+.ab-hero .life-dots{left:clamp(30px,5vw,80px);transform:none;bottom:calc(var(--ab-ov) + 12px)}
+@media(min-width:961px){
+ .ab-hero-copy{padding:clamp(30px,3.2vw,50px) clamp(30px,5vw,80px) calc(var(--ab-ov) + 46px)}
+}
+/* tablet: photo on the right, text on the left; dots centred at the bottom like the home page */
+@media(max-width:960px){
+ .ab-hero .life-img{object-position:100% 50%}
+ .ab-hero .life-dots{left:50%;transform:translateX(-50%)}
+ .ab-hero-copy{padding-bottom:calc(var(--ab-ov) + 48px)}
+}
+/* phone + tablet (same as the home page banner): picture on top (fades out into the dark), text starts underneath it, so the text never covers the watch.
+   Tune 270px (picture height) and 205px (where the text starts) together. */
+@media(max-width:640px){.ab-hero{--ab-ov:26px}}
+@media(max-width:960px){
+ .ab-hero{min-height:0;align-items:flex-start}
+ .ab-hero .life-bg{bottom:auto;height:270px;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 100%);mask-image:linear-gradient(180deg,#000 55%,transparent 100%)}
+ .ab-hero .life-img{object-position:100% 50%}
+ .ab-hero::before{background:linear-gradient(180deg,rgba(14,8,4,.12) 0,rgba(14,8,4,.04) 140px,rgba(14,8,4,.7) 250px,rgba(14,8,4,.96) 300px,rgba(14,8,4,.97) 100%)}
+ .ab-hero-copy{padding-top:205px}
+}
