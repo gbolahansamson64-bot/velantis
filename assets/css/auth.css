@@ -238,3 +238,62 @@ body{
  .auth.is-account{min-height:0;align-items:flex-start;
   padding:calc((var(--mbh,96px) + 22px)/var(--pz,1)) clamp(16px,4.6vw,28px) 28px}
 }
+
+/* no flash: when the page is marked .is-account before first paint (see the small script under <main> in login.html), show the account view and hide the form straight away */
+.auth.is-account>#auCard{display:none}
+.auth.is-account>#acView{display:block}
+
+/* =====================================================================
+   PROFILE PHOTO (account page): add / change / remove buttons, the little camera on the avatar, and the photo editor window
+   ===================================================================== */
+.ac-av{cursor:pointer}
+.ac-cam{position:absolute;left:-2px;bottom:2px;display:grid;place-items:center;box-sizing:border-box;width:30px;height:30px;border-radius:50%;background:var(--au-gold);border:3px solid var(--au-card);transition:transform .2s}
+.ac-av:hover .ac-cam{transform:scale(1.1)}
+.ac-cam svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ac-photo{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.ac-pbtn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--au-line);background:rgba(255,255,255,.6);color:var(--au-ink);font:500 13px/1 var(--sans);letter-spacing:.02em;cursor:pointer;transition:background .2s,border-color .2s,transform .15s}
+.ac-pbtn:hover{border-color:var(--au-gold);background:#fff}
+.ac-pbtn:active{transform:scale(.97)}
+.ac-pbtn:focus-visible{outline:2px solid var(--au-gold);outline-offset:2px}
+.ac-pbtn[hidden]{display:none}
+.ac-pbtn svg{flex:none;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ac-pbtn-del{color:#a63d33}
+.ac-pbtn-del:hover{border-color:#a63d33}
+.ac-pmsg{margin-top:10px;font-size:13px;line-height:1.4;color:var(--au-mute)}
+.ac-pmsg.is-error{color:#a63d33}
+.ac-pmsg[hidden]{display:none}
+
+html.av-lock{overflow:hidden}
+.av-modal{position:fixed;inset:0;z-index:2147483630;display:grid;place-items:center;padding:16px;background:rgba(20,12,6,.64);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:avFade .2s ease both}
+.av-modal[hidden]{display:none}
+.av-box{width:100%;max-width:380px;max-height:calc(100dvh - 32px);overflow:auto;padding:26px 22px 20px;border-radius:24px;background:linear-gradient(180deg,#fdf8ee,#fbf5ea);border:1px solid rgba(168,134,85,.28);box-shadow:0 30px 70px -20px rgba(0,0,0,.6);color:var(--au-ink);animation:avPop .3s cubic-bezier(.2,.8,.2,1) both}
+.av-h{font-family:var(--serif);font-weight:500;font-size:32px;line-height:1.05;text-align:center;color:var(--au-ink)}
+.av-hint{margin-top:6px;text-align:center;font-size:13px;color:var(--au-mute)}
+.av-stage{position:relative;width:100%;max-width:300px;aspect-ratio:1/1;margin:18px auto 0;border-radius:18px;overflow:hidden;background:#fff;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.av-stage.is-drag{cursor:grabbing}
+.av-stage:focus-visible{outline:2px solid var(--au-gold);outline-offset:3px}
+.av-stage canvas{display:block;width:100%;height:100%}
+.av-ring{position:absolute;inset:0;border-radius:50%;pointer-events:none;box-shadow:0 0 0 400px rgba(18,10,6,.6),inset 0 0 0 2px rgba(214,176,116,.95)}
+.av-tools{display:flex;align-items:center;gap:10px;max-width:300px;margin:18px auto 0}
+.av-zi{flex:none;width:20px;height:20px;fill:none;stroke:var(--au-mute);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.av-tools input[type=range]{flex:1;min-width:0;accent-color:var(--au-gold);cursor:pointer}
+.av-rot{flex:none;display:grid;place-items:center;width:40px;height:40px;margin-left:4px;border-radius:50%;border:1px solid var(--au-line);background:#fff;color:var(--au-ink);cursor:pointer;transition:border-color .2s,transform .15s}
+.av-rot:hover{border-color:var(--au-gold)}
+.av-rot:active{transform:scale(.92)}
+.av-rot:focus-visible{outline:2px solid var(--au-gold);outline-offset:2px}
+.av-rot svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.av-err{margin-top:14px;text-align:center;font-size:13px;line-height:1.4;color:#a63d33}
+.av-err[hidden]{display:none}
+.av-actions{display:flex;gap:10px;margin-top:20px}
+.av-btn{flex:1;height:48px;border-radius:999px;border:1px solid var(--au-ink);background:var(--au-ink);color:#fff;font:500 14px/1 var(--sans);letter-spacing:.03em;cursor:pointer;transition:transform .15s,opacity .2s}
+.av-btn:hover{opacity:.9}
+.av-btn:active{transform:scale(.97)}
+.av-btn:focus-visible{outline:2px solid var(--au-gold);outline-offset:3px}
+.av-btn:disabled{opacity:.55;cursor:default}
+.av-ghost{background:transparent;color:var(--au-ink);border-color:var(--au-line)}
+@keyframes avFade{from{opacity:0}}
+@keyframes avPop{from{opacity:0;transform:translateY(14px) scale(.97)}}
+@media(prefers-reduced-motion:reduce){
+ .av-modal,.av-box{animation:none}
+ .ac-cam,.ac-pbtn,.av-btn,.av-rot{transition:none}
+}

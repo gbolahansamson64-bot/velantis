@@ -198,9 +198,9 @@ box-shadow:0 24px 70px rgba(20,10,0,.4);transform-origin:bottom right;transform:
 @media (min-width:521px){.panel.left{right:auto;left:max(20px,env(safe-area-inset-left));transform-origin:bottom left}}\
 .scrim{display:none}.hb-back{display:none}\
 .head{display:flex;align-items:center;gap:12px;padding:14px 16px;background:linear-gradient(135deg,#2b221b,#14100c);color:#f1eadf;border-bottom:1px solid rgba(214,176,116,.35);flex:none}\
-.av{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#2e2014,#14100c);border:1.5px solid rgba(214,176,116,.7);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden;color:var(--gold2);font-family:var(--serif);font-size:22px;font-weight:700}\
+.av{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#2e2014,#14100c);border:0;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden;color:var(--gold2);font-family:var(--serif);font-size:22px;font-weight:700}\
 .av img{width:100%;height:100%;object-fit:cover}\
-.av.sm{width:30px;height:30px;font-size:15px;border-width:1px}\
+.av.sm{width:30px;height:30px;font-size:15px}\
 .ht{flex:1;min-width:0}\
 .ht b{display:block;font-family:var(--serif);font-size:21px;font-weight:600;letter-spacing:.04em;line-height:1.1;color:#e6c98f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\
 .ht span{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#fff;opacity:.95}\

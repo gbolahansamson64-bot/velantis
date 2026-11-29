@@ -1,0 +1,80 @@
+/* =====================================================================
+   SITE REVIEWS (site-reviews.css): "Add review" button, guest message, account page review box.
+   Colours follow the site: cream #faf8f3, champagne gold #a88655 / #d6b074, espresso #1c100b, Cormorant Garamond titles, Jost body.
+   Logic: /assets/js/site-reviews.js
+   ===================================================================== */
+
+/* "Add review" button (homepage, under the reviews heading) */
+.sr-cta{margin-top:22px}
+.sr-add{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 22px 0 12px;border-radius:999px;border:1px solid #d6b074;background:#1c100b;color:#f6ead2;
+ font:500 12px/1 var(--sans,'Jost',system-ui,sans-serif);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;box-shadow:0 8px 20px rgba(28,16,11,.22);transition:transform .25s,box-shadow .25s,background .25s}
+.sr-add i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#d6b074;color:#1c100b}
+.sr-add svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.sr-add:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(28,16,11,.3);background:#2a1a12}
+.sr-add:focus-visible{outline:2px solid #a88655;outline-offset:3px}
+.rv-stars svg.rv-off{opacity:.28;filter:grayscale(1)}
+
+/* shared buttons */
+.sr-btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 24px;border-radius:999px;border:1px solid #1c100b;background:#1c100b;color:#f6ead2;
+ font:500 12px/1 var(--sans,'Jost',system-ui,sans-serif);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .2s,color .2s,opacity .2s}
+.sr-btn:hover{background:#2a1a12}
+.sr-btn:disabled{opacity:.55;cursor:default}
+.sr-btn:focus-visible{outline:2px solid #a88655;outline-offset:3px}
+.sr-ghost{background:transparent;color:#1c100b;border-color:#c9a870}
+.sr-ghost:hover{background:#f6ecd9}
+
+/* guest message */
+.sr-dlg{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:rgba(28,16,11,.55);animation:srFade .25s ease}
+.sr-dlg-card{position:relative;box-sizing:border-box;width:min(420px,100%);padding:34px 28px 28px;border-radius:22px;background:#faf8f3;border:1px solid rgba(214,176,116,.7);text-align:center;box-shadow:0 24px 60px rgba(28,16,11,.35);animation:srRise .3s cubic-bezier(.2,.8,.2,1)}
+.sr-lock{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 14px;border-radius:50%;background:#1c100b;border:2px solid #d6b074}
+.sr-lock svg{width:26px;height:26px;fill:none;stroke:#f6ead2;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sr-dlg h3{margin:0;font:500 28px/1.1 var(--serif,'Cormorant Garamond',Georgia,serif);color:#1c1a17}
+.sr-dlg p{margin:12px 0 0;font-size:14px;line-height:1.6;color:#4b3f33}
+.sr-dlg-act{display:grid;gap:10px;margin-top:22px}
+.sr-x{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;background:none;color:#4b3f33;cursor:pointer}
+.sr-x:hover{background:#f1e7d3}
+.sr-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+@keyframes srFade{from{opacity:0}to{opacity:1}}
+@keyframes srRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* review page (write-review.html) + review box. Rules start with .sr-card so they beat orders.css (.or a / .or button) */
+.sr-card{margin-top:18px;padding:20px 18px 18px;border:1px solid var(--au-line,#e6dfd2);border-radius:14px;background:rgba(255,255,255,.5);scroll-margin-top:90px}
+.sr-card h2{margin:0;font:500 26px/1.1 var(--serif,'Cormorant Garamond',Georgia,serif);color:var(--au-ink,#1c1a17)}
+.sr-sub{margin:6px 0 0;font-size:13px;line-height:1.55;color:#6f6252}
+.sr-card form{margin-top:14px}
+.sr-rate{border:0;margin:0;padding:0}
+.sr-rate legend,.sr-f>span{display:block;padding:0;margin-bottom:6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#4b3f33}
+.sr-f>span i{font-style:normal;text-transform:none;letter-spacing:0;color:#8a7d6c}
+.sr-stars{display:flex;gap:4px}
+.sr-star{display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:10px;background:none;cursor:pointer;transition:transform .15s,background .2s}
+.sr-star svg{width:30px;height:30px;fill:none;stroke:#bfae92;stroke-width:1.5;stroke-linejoin:round;transition:fill .15s,stroke .15s}
+.sr-star.on svg{fill:#e2ad3b;stroke:#b57a14}
+.sr-star:hover{transform:scale(1.1);background:#f6ecd9}
+.sr-star:focus-visible{outline:2px solid #a88655;outline-offset:1px}
+.sr-f{display:block;margin-top:14px;position:relative}
+.sr-f input,.sr-f textarea{box-sizing:border-box;width:100%;padding:12px 14px;border:1px solid #dccfb8;border-radius:12px;background:#fff;font:400 15px/1.5 var(--sans,'Jost',system-ui,sans-serif);color:#1c1a17;resize:vertical}
+.sr-f textarea{min-height:104px}
+.sr-f input:focus,.sr-f textarea:focus{outline:none;border-color:#a88655;box-shadow:0 0 0 3px rgba(168,134,85,.2)}
+.sr-f small{display:block;margin-top:4px;text-align:right;font-size:11px;color:#8a7d6c}
+.sr-msg{min-height:18px;margin:10px 0 0;font-size:13px;line-height:1.4;color:#2f7a4b}
+.sr-msg.is-bad{color:#b8453a}
+.sr-act{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:6px}
+.sr-view{margin-left:auto;font-size:13px;color:#a88655;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:380px){.sr-star{width:38px;height:38px}.sr-btn{padding:0 18px}}
+@media(prefers-reduced-motion:reduce){.sr-dlg,.sr-dlg-card{animation:none}.sr-add,.sr-star,.sr-btn{transition:none}}
+
+/* write-review.html: the box sits in the orders-style layout */
+.sr-page .sr-card{max-width:680px;margin-top:0;padding:clamp(20px,3vw,34px);border-radius:22px;background:#fffaf2;border:1px solid #eadfca;box-shadow:0 10px 30px rgba(120,85,40,.07)}
+.sr-page .sr-card h2{font-size:clamp(26px,2.6vw,32px)}
+.sr-card .sr-btn{border:1px solid #1c100b;background:#1c100b;color:#f6ead2;padding:0 24px}
+.sr-card .sr-btn:hover{background:#2a1a12}
+.sr-card .sr-ghost{background:transparent;color:#1c100b;border-color:#c9a870}
+.sr-card .sr-ghost:hover{background:#f6ecd9}
+.sr-card .sr-view{color:#a88655}
+.sr-card .sr-star{background:none;border:0;padding:0}
+.sr-card .sr-star:hover{background:#f6ecd9}
+
+/* approval status shown above the form once a review exists */
+.sr-card .sr-status{margin:14px 0 0;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.5}
+.sr-card .sr-status.is-wait{background:#fbf1dc;border:1px solid #ecd49c;color:#6b4a12}
+.sr-card .sr-status.is-ok{background:#eaf5ec;border:1px solid #bddcc4;color:#235a36}

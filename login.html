@@ -33,6 +33,8 @@
 <script>(function(){var u=null;try{u=JSON.parse(localStorage.getItem('velantis_user')||'null')}catch(e){}if(u&&(u.name||u.email))document.write('<script src="/assets/js/header.js"><\/script>')})()</script>
 
 <main class="auth" id="top">
+<!-- Stops the sign in form flashing for signed-in people: marks the page as the account page before anything is painted (auth.css hides the form / shows the account view for .is-account). auth.js keeps it in sync afterwards. -->
+<script>(function(){try{var u=JSON.parse(localStorage.getItem('velantis_user')||'null');if(u&&typeof u==='object'&&(u.name||u.email))document.getElementById('top').classList.add('is-account')}catch(e){}})()</script>
  <section class="au-card" id="auCard" aria-labelledby="auTitle">
 
   <!-- Back button: takes people back to the page they came from (wired in auth.js) -->
@@ -102,13 +104,21 @@
   <a class="au-prev au-prev-txt" id="acPrev" href="index.html" aria-label="Go back to the page you came from"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg><span>Back</span></a>
 
   <div class="ac-head">
-   <div class="ac-av" aria-hidden="true"><span id="acInit"></span><i class="ac-dot"></i></div>
+   <div class="ac-av" id="acAv" aria-hidden="true"><span id="acInit"></span><i class="ac-dot"></i><i class="ac-cam"><svg viewBox="0 0 24 24"><path d="M4 8.5A1.5 1.5 0 015.5 7H8l1.2-2h5.6L16 7h2.5A1.5 1.5 0 0120 8.5v9a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 17.5z"/><circle cx="12" cy="13" r="3.2"/></svg></i></div>
    <div class="ac-who">
     <p class="ac-hello">Welcome back,</p>
     <h1 class="ac-name" id="acName"></h1>
     <p class="ac-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Your account is in good standing</p>
    </div>
   </div>
+
+  <!-- PROFILE PHOTO: add / change opens the photo editor (avModal, below); remove puts the default picture back. Wired in auth.js -->
+  <div class="ac-photo">
+   <button type="button" class="ac-pbtn" id="acPhotoBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 015.5 7H8l1.2-2h5.6L16 7h2.5A1.5 1.5 0 0120 8.5v9a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 17.5z"/><circle cx="12" cy="13" r="3.2"/></svg><span id="acPhotoTxt">Add photo</span></button>
+   <button type="button" class="ac-pbtn ac-pbtn-del" id="acPhotoDel" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10.5 11v5M13.5 11v5"/></svg><span>Remove</span></button>
+  </div>
+  <p class="ac-pmsg" id="acPhotoMsg" role="status" aria-live="polite" hidden></p>
+  <input type="file" id="avFile" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
 
   <div class="ac-stats">
    <a class="ac-stat" href="orders.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg><b id="acOrders">0</b><span>Total Orders</span></a>
@@ -124,12 +134,36 @@
   <nav class="ac-list" aria-label="Account menu">
    <a class="ac-row" href="orders.html"><svg class="ac-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>My Orders</span><svg class="ac-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a>
    <a class="ac-row" href="wishlist.html"><svg class="ac-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.5A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/></svg><span>My Wishlist</span><svg class="ac-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a>
+   <a class="ac-row" href="write-review.html"><svg class="ac-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg><span>Write a Review</span><svg class="ac-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a>
    <a class="ac-row" href="#footer"><svg class="ac-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M19 20c0 1-2 2-5 2"/></svg><span>Help &amp; Support</span><svg class="ac-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a>
    <button type="button" class="ac-row ac-out" id="acOut"><svg class="ac-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5a1 1 0 00-1 1v14a1 1 0 001 1h5M15 8l4 4-4 4M19 12H9"/></svg><span>Log Out</span><svg class="ac-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
   </nav>
 
  </section>
 </main>
+
+<!-- PHOTO EDITOR (opens from the account page): drag the picture to move it, slider / mouse wheel to zoom, button to rotate. The round ring shows what will be saved. Wired in auth.js -->
+<div class="av-modal" id="avModal" role="dialog" aria-modal="true" aria-labelledby="avHead" hidden>
+ <div class="av-box">
+  <h2 class="av-h" id="avHead">Edit your photo</h2>
+  <p class="av-hint">Drag to move it. Use the slider to zoom.</p>
+  <div class="av-stage" id="avStage" tabindex="0" aria-label="Photo preview. Use the arrow keys to move the picture.">
+   <canvas id="avCanvas" width="600" height="600"></canvas>
+   <div class="av-ring"></div>
+  </div>
+  <div class="av-tools">
+   <svg class="av-zi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="5.5"/><path d="M20 20l-4-4M8.5 11h5"/></svg>
+   <input type="range" id="avZoom" min="1" max="3" step="0.01" value="1" aria-label="Zoom">
+   <svg class="av-zi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="5.5"/><path d="M20 20l-4-4M8.5 11h5M11 8.5v5"/></svg>
+   <button type="button" class="av-rot" id="avRot" aria-label="Rotate picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 11-2.5-5.8M20 4v5h-5"/></svg></button>
+  </div>
+  <p class="av-err" id="avErr" role="alert" hidden></p>
+  <div class="av-actions">
+   <button type="button" class="av-btn av-ghost" id="avCancel">Cancel</button>
+   <button type="button" class="av-btn" id="avSave">Save photo</button>
+  </div>
+ </div>
+</div>
 
 <!-- FOOTER: built by /assets/js/footer.js. Only added when someone is signed in. -->
 <script>(function(){var u=null;try{u=JSON.parse(localStorage.getItem('velantis_user')||'null')}catch(e){}if(u&&(u.name||u.email))document.write('<script src="/assets/js/footer.js"><\/script>')})()</script>

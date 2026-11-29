@@ -1,0 +1,61 @@
+/* =====================================================================
+   PROFILE PHOTO - DESKTOP SIDEBAR (profile-photo.css, goes with profile-photo.js)
+   Used by orders.html and wishlist.html. Load it AFTER orders.css.
+   Quick tuning: the colours at the top of .pp-modal (--pp-gold, --pp-ink, --pp-line, --pp-mute, --pp-dark).
+   ===================================================================== */
+
+/* the round picture in the sidebar card: uploaded photo on top of the letter, and a "change" overlay on hover */
+.or-av.pp-on{cursor:pointer}
+.or-av img.pp-pic{z-index:1}
+.pp-ov{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:rgba(28,16,11,.5);color:#fff;opacity:0;transition:opacity .2s}
+.pp-ov svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.or-av:hover .pp-ov{opacity:1}
+
+/* add / change / remove buttons under the email */
+.pp-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.or .pp-btn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 15px;border:1px solid var(--ln);border-radius:999px;background:rgba(255,255,255,.65);color:var(--ink);font-size:12.5px;font-weight:500;line-height:1;font-family:inherit;letter-spacing:.02em;cursor:pointer;transition:background .2s,border-color .2s,transform .15s}
+.or .pp-btn:hover{border-color:var(--gold);background:#fff}
+.or .pp-btn:active{transform:scale(.97)}
+.or .pp-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.or .pp-btn svg{flex:none;width:16px;height:16px}
+.or .pp-del{color:#a63d33}
+.or .pp-del:hover{border-color:#a63d33}
+.pp-msg{margin-top:10px;font-size:12.5px;line-height:1.4;color:var(--mute)}
+.or .pp-msg.is-error{color:#a63d33}
+
+/* the editor window */
+html.pp-lock{overflow:hidden}
+.pp-modal{--pp-gold:#b07d22;--pp-ink:#2b1d10;--pp-line:#eadfca;--pp-mute:#7b6c58;--pp-dark:#1c100b;
+ position:fixed;inset:0;z-index:2147483630;display:grid;place-items:center;padding:16px;background:rgba(20,12,6,.64);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:ppFade .2s ease both}
+.pp-modal[hidden]{display:none}
+.pp-box{width:100%;max-width:400px;max-height:calc(100vh - 32px);overflow:auto;padding:28px 24px 22px;border-radius:24px;background:linear-gradient(180deg,#fffdf7,#fffaf2);border:1px solid rgba(168,134,85,.28);box-shadow:0 30px 70px -20px rgba(0,0,0,.6);color:var(--pp-ink);animation:ppPop .3s cubic-bezier(.2,.8,.2,1) both}
+.pp-h{font-family:var(--serif,'Cormorant Garamond','Cormorant Fallback',serif);font-weight:600;font-size:32px;line-height:1.05;text-align:center;color:var(--pp-ink)}
+.pp-hint{margin-top:6px;text-align:center;font-size:13px;color:var(--pp-mute)}
+.pp-stage{position:relative;width:100%;max-width:300px;aspect-ratio:1/1;margin:18px auto 0;border-radius:18px;overflow:hidden;background:#fff;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.pp-stage.is-drag{cursor:grabbing}
+.pp-stage:focus-visible{outline:2px solid var(--pp-gold);outline-offset:3px}
+.pp-stage canvas{display:block;width:100%;height:100%}
+.pp-ring{position:absolute;inset:0;border-radius:50%;pointer-events:none;box-shadow:0 0 0 400px rgba(18,10,6,.6),inset 0 0 0 2px rgba(214,176,116,.95)}
+.pp-tools{display:flex;align-items:center;gap:10px;max-width:300px;margin:18px auto 0}
+.pp-zi{flex:none;width:20px;height:20px;fill:none;stroke:var(--pp-mute);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.pp-tools input[type=range]{flex:1;min-width:0;accent-color:var(--pp-gold);cursor:pointer}
+.pp-rot{flex:none;display:grid;place-items:center;width:40px;height:40px;margin-left:4px;padding:0;border-radius:50%;border:1px solid var(--pp-line);background:#fff;color:var(--pp-ink);cursor:pointer;transition:border-color .2s,transform .15s}
+.pp-rot:hover{border-color:var(--pp-gold)}
+.pp-rot:active{transform:scale(.92)}
+.pp-rot:focus-visible{outline:2px solid var(--pp-gold);outline-offset:2px}
+.pp-rot svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pp-err{margin-top:14px;text-align:center;font-size:13px;line-height:1.4;color:#a63d33}
+.pp-err[hidden]{display:none}
+.pp-row{display:flex;gap:10px;margin-top:20px}
+.pp-go{flex:1;height:48px;padding:0;border-radius:999px;border:1px solid var(--pp-dark);background:var(--pp-dark);color:#fff;font-size:14px;font-weight:500;line-height:1;font-family:inherit;letter-spacing:.03em;cursor:pointer;transition:transform .15s,opacity .2s}
+.pp-go:hover{opacity:.9}
+.pp-go:active{transform:scale(.97)}
+.pp-go:focus-visible{outline:2px solid var(--pp-gold);outline-offset:3px}
+.pp-go:disabled{opacity:.55;cursor:default}
+.pp-ghost{background:transparent;color:var(--pp-ink);border-color:var(--pp-line)}
+@keyframes ppFade{from{opacity:0}}
+@keyframes ppPop{from{opacity:0;transform:translateY(14px) scale(.97)}}
+@media(prefers-reduced-motion:reduce){
+ .pp-modal,.pp-box{animation:none}
+ .pp-ov,.or .pp-btn,.pp-go,.pp-rot{transition:none}
+}

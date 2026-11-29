@@ -47,6 +47,7 @@
 <link rel="stylesheet" href="/assets/css/smooth-scroll.css">
 <!-- LOADING SCREEN: shows only on a fresh visit or a reload (not when moving between pages). Remove these two lines on a page that should never show it. -->
 <link rel="stylesheet" href="/assets/css/loader.css">
+<link rel="stylesheet" href="/assets/css/site-reviews.css">
 <script src="/assets/js/loader.js"></script>
 </head>
 <body>
@@ -240,7 +241,9 @@
 
 <!-- CUSTOMER REVIEWS: 7 reviews in a sliding row. Each review is one <article class="rv-card"> block; copy one to add another. -->
 <section id="reviews"><div class="wrap"><div class="rv-box">
- <div class="rv-copy"><p class="rv-eyebrow">What our customers say</p><h2>Real Reviews.<br>Real People.</h2><p class="rv-lede">Trusted by watch lovers across Nigeria.</p></div>
+ <div class="rv-copy"><p class="rv-eyebrow">What our customers say</p><h2>Real Reviews.<br>Real People.</h2><p class="rv-lede">Trusted by watch lovers across Nigeria.</p>
+  <!-- ADD REVIEW: signed-in customers go to their account page to write it; guests get a "registered customers only" message. Logic: site-reviews.js -->
+  <div class="sr-cta"><button type="button" class="sr-add" id="srAdd"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><span>Add review</span></button></div></div>
  <div class="rv-slider">
   <button type="button" class="rv-arrow l" id="rvPrev" aria-label="Previous reviews"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div class="rv-track" id="rvTrack" tabindex="0" role="region" aria-label="Customer reviews">
@@ -299,6 +302,7 @@
 
 <script src="/assets/js/smooth-scroll.js"></script>
 <script src="/assets/js/script.js"></script>
+<script src="/assets/js/site-reviews.js"></script>
 <script src="/assets/js/live-chat.js" data-logo="/assets/images/velantis-chat-profile.webp"></script>
 </body>
 </html>

@@ -313,6 +313,17 @@ window.VelantisCart=window.VelantisCart||(()=>{
   if(!acc||!btn||!hi||!nm)return;
   const read=()=>{try{const u=JSON.parse(localStorage.getItem(KEY)||'null');return u&&typeof u==='object'&&(u.name||u.email)?u:null}catch(e){return null}};
   const nameOf=u=>String(u.name||'').trim()||String(u.email||'').split('@')[0]||'Member';
+  /* PROFILE PHOTO: the picture a customer uploaded on the account page (saved by auth.js under "velantis_avatar:<email>"). Where it exists it replaces the letter circle
+     (bottom nav on phones, the account button + dropdown on desktop). No photo = the letter / icon exactly as before. */
+  const photoOf=u=>{try{const v=localStorage.getItem('velantis_avatar:'+String(u.email||u.name||'').trim().toLowerCase());return v&&/^data:image\/(jpeg|png|webp);base64,/.test(v)?v:''}catch(e){return''}};
+  function setPic(host,url,cls,before){
+   if(!host)return;
+   let im=host.querySelector('img.'+cls);
+   if(!url){if(im)im.remove();host.classList.remove('has-pic');return}
+   if(!im){im=new Image();im.className=cls;im.alt='';im.decoding='async';im.setAttribute('aria-hidden','true');im.onerror=()=>{im.remove();host.classList.remove('has-pic')};host.insertBefore(im,before||host.firstChild)}
+   if(im.getAttribute('src')!==url)im.src=url;
+   host.classList.add('has-pic');
+  }
   /* BOTTOM NAV (phones + tablets): a signed-in customer sees their profile circle (the first letter of their name, same look as the picture on the
      account page) in place of the plain Account icon. Signed out = the normal icon again. */
   function navAv(u){
@@ -321,7 +332,7 @@ window.VelantisCart=window.VelantisCart||(()=>{
    if(!u){if(av)av.remove();a.classList.remove('has-av');a.removeAttribute('aria-label');return}
    const n=nameOf(u);
    if(!av){av=document.createElement('span');av.className='mn-av';av.setAttribute('aria-hidden','true');a.insertBefore(av,a.firstChild)}
-   av.textContent=n.charAt(0).toUpperCase();
+   av.textContent=n.charAt(0).toUpperCase();setPic(av,photoOf(u),'mn-pic');
    a.classList.add('has-av');a.setAttribute('aria-label','Account, signed in as '+n);
   }
   function sync(){
@@ -332,9 +343,11 @@ window.VelantisCart=window.VelantisCart||(()=>{
     const n=nameOf(u);
     hi.textContent='Hi, '+n;nm.textContent='Account';
     $('accWho').textContent=n;$('accAv').textContent=n.charAt(0).toUpperCase();
+    const pic=photoOf(u);setPic($('accAv'),pic,'acc-pic');setPic(btn,pic,'acc-btnpic',btn.querySelector('svg.i'));
     btn.setAttribute('aria-label','Account, signed in as '+n);
    }else{
     hi.textContent='Welcome';nm.textContent='Sign in / Register';
+    setPic($('accAv'),'','acc-pic');setPic(btn,'','acc-btnpic');
     btn.setAttribute('aria-label','Account');
    }
   }
@@ -345,7 +358,8 @@ window.VelantisCart=window.VelantisCart||(()=>{
    location.reload(); /* reload so the wishlist hearts and counts switch back to the signed-out list */
    if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   });
-  window.addEventListener('storage',e=>{if(!e.key||e.key===KEY)sync()});
+  window.addEventListener('storage',e=>{if(!e.key||e.key===KEY||e.key.indexOf('velantis_avatar:')===0)sync()});
+  window.addEventListener('velantis:photo',sync); /* auth.js fires this right after a photo is added / changed / removed on the account page */
   window.addEventListener('pageshow',sync);
   sync();
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>navAv(read())); /* the bottom nav sits lower in the page, so it may not exist yet on the first sync() */
@@ -526,7 +540,7 @@ window.VelantisCart=window.VelantisCart||(()=>{
  document.addEventListener('click',e=>{
   const a=e.target.closest('.mnav a[href]');
   if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target==='_blank')return;
-  if(a.dataset.k==='about'||a.dataset.k==='contact')return; /* About + Contact: no loading ring */
+  if(a.dataset.k==='contact')return; /* Contact only scrolls to the footer: no loading ring (About now gets one like Home + Shop) */
   const h=a.getAttribute('href');if(!h||h.charAt(0)==='#')return;
   let u;try{u=new URL(a.href,location.href)}catch(x){return}
   if(u.origin===location.origin&&norm(u.pathname)===norm(location.pathname))return;

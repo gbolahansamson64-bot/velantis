@@ -59,7 +59,7 @@
   <div class="ft-col ft-contact">
    <h2>Contact</h2>
    <ul>
-    <li><span>Email:</span> <a href="mailto:hello@velantis.com">hello@velantis.com</a></li>
+    <li><span>Email:</span> <a href="mailto:velantis7@gmail.com">velantis7@gmail.com</a></li>
     <li><span>Phone:</span> <a href="tel:+2348000000000">+234 800 000 0000</a></li>
     <li><span>Delivery:</span> Nationwide, across Nigeria</li>
    </ul>
