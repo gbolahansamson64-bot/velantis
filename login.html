@@ -29,8 +29,8 @@
 </head>
 <body data-page="login">
 
-<!-- HEADER: built by /assets/js/header.js -->
-<script src="/assets/js/header.js"></script>
+<!-- HEADER: built by /assets/js/header.js. Only added when someone is signed in (the account page); the sign in / create account form stays clean without it. -->
+<script>(function(){var u=null;try{u=JSON.parse(localStorage.getItem('velantis_user')||'null')}catch(e){}if(u&&(u.name||u.email))document.write('<script src="/assets/js/header.js"><\/script>')})()</script>
 
 <main class="auth" id="top">
  <section class="au-card" id="auCard" aria-labelledby="auTitle">
@@ -131,8 +131,8 @@
  </section>
 </main>
 
-<!-- FOOTER: built by /assets/js/footer.js -->
-<script src="/assets/js/footer.js"></script>
+<!-- FOOTER: built by /assets/js/footer.js. Only added when someone is signed in. -->
+<script>(function(){var u=null;try{u=JSON.parse(localStorage.getItem('velantis_user')||'null')}catch(e){}if(u&&(u.name||u.email))document.write('<script src="/assets/js/footer.js"><\/script>')})()</script>
 
 <!-- APP-STYLE BOTTOM NAV (phone + tablet only), same as the other pages with Account marked as the current page -->
 <nav class="mnav" id="mnav" aria-label="App navigation">
@@ -145,7 +145,8 @@
 
 <script src="/assets/js/auth.js"></script>
 <script src="/assets/js/loader.js"></script>
-<script src="/assets/js/live-chat.js" data-logo="/assets/images/velantis-chat-profile.webp"></script>
+<!-- LIVE CHAT: only added when someone is signed in, on phones and tablets (960px and under). -->
+<script>(function(){var u=null;try{u=JSON.parse(localStorage.getItem('velantis_user')||'null')}catch(e){}if(u&&(u.name||u.email)&&window.matchMedia('(max-width:960px)').matches)document.write('<script src="/assets/js/live-chat.js" data-logo="/assets/images/velantis-chat-profile.webp"><\/script>')})()</script>
 <script src="/assets/js/smooth-scroll.js"></script>
 </body>
 </html>

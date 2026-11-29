@@ -188,3 +188,76 @@ body{background:var(--bg);overflow-x:hidden}
  .ab-hero::before{background:linear-gradient(180deg,rgba(14,8,4,.12) 0,rgba(14,8,4,.04) 140px,rgba(14,8,4,.7) 250px,rgba(14,8,4,.96) 300px,rgba(14,8,4,.97) 100%)}
  .ab-hero-copy{padding-top:205px}
 }
+/* =====================================================================
+   PHONE ONLY (640px and under): scaled-down "zoomed out" sizing.
+   Keep this block LAST in the file. Desktop and tablet are not affected.
+   To zoom out more or less, adjust the font sizes, heights and paddings below.
+   ===================================================================== */
+@media(max-width:640px){
+ .ab{--ab-top:84px}
+ .ab-wrap{padding:0 14px}
+ .ab svg.i{width:18px;height:18px}
+ .ab h2{font-size:clamp(26px,7.4vw,32px)}
+ .ab-eyebrow{font-size:9.5px;letter-spacing:.22em;gap:8px}
+ .ab-btn{height:44px;padding:0 18px;font-size:13px;gap:8px}
+ .ab-crumb{font-size:11.5px;margin-bottom:8px}
+
+ /* top banner */
+ .ab-hero{--ab-ov:22px;border-radius:18px}
+ .ab-hero .life-bg{height:230px}
+ .ab-hero-copy{padding:175px 20px calc(var(--ab-ov) + 44px)}
+ .ab-hero h1{margin-top:14px;font-size:clamp(30px,8.8vw,38px)}
+ .ab-hero p{margin-top:14px;font-size:14px;line-height:1.6}
+ .ab-hero-cta{margin-top:22px;gap:10px}
+ .ab-hero-cta .ab-btn{flex:1 1 120px;padding:0 14px}
+ .ab-hero::before{background:linear-gradient(180deg,rgba(14,8,4,.12) 0,rgba(14,8,4,.04) 120px,rgba(14,8,4,.7) 210px,rgba(14,8,4,.96) 255px,rgba(14,8,4,.97) 100%)}
+
+ /* facts strip */
+ .ab-facts{margin:-22px 12px 0;border-radius:16px}
+ .ab-facts li{padding:14px 8px}
+ .ab-facts b{font-size:22px}
+ .ab-facts span{font-size:9.5px;letter-spacing:.08em}
+
+ /* story */
+ .ab-sec{padding-top:44px}
+ .ab-story{gap:30px}
+ .ab-photo{max-width:88%}
+ .ab-photo img{border-radius:18px}
+ .ab-badge{padding:9px 15px;border-radius:13px}
+ .ab-badge small{font-size:9px}
+ .ab-badge b{font-size:21px}
+ .ab-txt h2{margin:12px 0 14px}
+ .ab-txt p{font-size:14.5px;line-height:1.7}
+ .ab-txt p+p{margin-top:12px}
+ .ab-sign{margin-top:20px;font-size:19px}
+ .ab-sign::before{width:34px}
+
+ /* values */
+ .ab-head{margin-bottom:24px}
+ .ab-head h2{margin:12px 0 10px}
+ .ab-head p{font-size:14.5px;line-height:1.6}
+ .ab-vals{gap:10px}
+ .ab-val{padding:16px;border-radius:16px;column-gap:14px}
+ .ab-ic{width:46px;height:46px}
+ .ab-val .ab-ic{margin:0}
+ .ab-ic svg.i{width:22px;height:22px}
+ .ab-val h3{font-size:21px}
+ .ab-val p{font-size:13.5px;line-height:1.6}
+
+ /* promise band */
+ .ab-band{padding:26px 18px;gap:22px;border-radius:18px}
+ .ab-band h2{margin-top:12px}
+ .ab-band>div>p{margin-top:12px;font-size:14.5px;line-height:1.65}
+ .ab-list{gap:10px}
+ .ab-list li{padding:13px 14px;gap:12px;border-radius:14px}
+ .ab-list .ab-tick{width:30px;height:30px}
+ .ab-list .ab-tick svg.i{width:15px;height:15px}
+ .ab-list b{font-size:14px}
+ .ab-list span{font-size:12.5px;line-height:1.55}
+
+ /* closing call to action */
+ .ab-cta{padding:28px 18px;border-radius:18px}
+ .ab-cta h2{margin:10px 0 8px}
+ .ab-cta p{font-size:14.5px;line-height:1.6}
+ .ab-cta-btns{margin-top:20px;gap:10px}
+}

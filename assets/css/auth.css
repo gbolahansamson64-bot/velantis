@@ -168,3 +168,73 @@ a.ac-stat:hover{opacity:.75}
  .bar,.ft{display:none}
  .auth,.auth.is-account{min-height:100vh;align-items:center;padding-top:clamp(32px,4vw,56px);padding-bottom:clamp(32px,4vw,56px)}
 }
+/* =====================================================================
+   NEW LOOK (mobile + desktop): header, footer and live chat are gone from this page.
+   1) Page background = warm cream-and-gold that matches the site (not plain white).
+   2) The form card itself = pure white.
+   3) Mobile: card is centred in the free space above the bottom nav. Keep this block LAST.
+   ===================================================================== */
+:root{--au-bg1:#f6eedd;--au-bg2:#ecdfc6}
+body{
+ background:
+  radial-gradient(ellipse 90% 55% at 50% 0%,rgba(214,170,82,.22),transparent 70%),
+  radial-gradient(ellipse 80% 55% at 100% 100%,rgba(201,165,114,.20),transparent 70%),
+  radial-gradient(ellipse 70% 50% at 0% 70%,rgba(230,201,143,.16),transparent 70%),
+  linear-gradient(180deg,var(--au-bg1),var(--au-bg2));
+ background-attachment:fixed;background-color:var(--au-bg2)}
+
+/* white form card, white fields */
+.au-card{--au-card:#fff;background:#fff;border:1px solid rgba(168,134,85,.22);
+ box-shadow:0 30px 70px -30px rgba(60,36,12,.40),0 2px 10px rgba(60,36,12,.05)}
+.au-google,.au-in,.au-prev{background:#fff}
+.au-in:focus-within{background:#fff}
+.au-in input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #fff inset}
+.ac-list{background:#fff}
+.ac-row:hover{background:#faf6ee}
+
+/* ---------- phones + tablets: no header above, bottom nav below ---------- */
+@media(max-width:960px){
+ /* this page is zoomed by --pz (style.css), so every size here is divided by --pz to keep the real size right */
+ .auth{min-height:calc(100dvh/var(--pz,1));align-items:center;
+  padding:calc((22px + env(safe-area-inset-top,0px))/var(--pz,1)) clamp(16px,4.6vw,28px) calc((96px + env(safe-area-inset-bottom,0px))/var(--pz,1))}
+ .au-card{max-width:440px;padding:26px 20px 22px;border-radius:24px;box-shadow:0 24px 56px -28px rgba(60,36,12,.42),0 2px 8px rgba(60,36,12,.05)}
+ .au-prev{width:40px;height:40px;margin:-6px 0 4px -6px}
+ .au-title{font-size:clamp(38px,11vw,48px)}
+ .au-sub{margin-top:6px;font-size:14.5px}
+ .au-tabs{margin-top:18px}
+ .au-tab{height:44px}
+ .au-google{height:52px;margin-top:18px}
+ .au-or{margin:16px 0 14px}
+ .au-in{height:52px}
+ .au-in+.au-in{margin-top:12px}
+ .au-forgot-row{margin-top:10px}
+ .au-go{height:54px;margin-top:18px}
+ .au-pane:not(#paneIn) .au-go{margin-top:18px}
+ .au-foot{margin-top:16px}
+
+ /* account page (signed in): stays frameless, starts near the top and scrolls above the bottom nav */
+ .auth.is-account{min-height:calc(100dvh/var(--pz,1));align-items:flex-start;
+  padding:calc((22px + env(safe-area-inset-top,0px))/var(--pz,1)) clamp(16px,4.6vw,28px) calc((100px + env(safe-area-inset-bottom,0px))/var(--pz,1))}
+ .au-card.ac{--au-card:#f1e8d6;max-width:520px;margin:0 auto}
+}
+@media(max-width:380px){
+ .au-card{padding:22px 16px 20px}
+ .au-title{font-size:36px}
+ .au-in,.au-google{height:50px}
+ .au-go{height:52px}
+}
+
+/* ---------- desktop: card centred on the cream background ---------- */
+@media(min-width:961px){
+ .auth,.auth.is-account{min-height:100vh;align-items:center}
+ .au-card{border-radius:28px}
+}
+
+/* =====================================================================
+   SIGNED IN (account page) on phones + tablets: the header, footer and live chat are back (login.html loads them only when signed in),
+   so this page scrolls normally again: content starts under the header and the footer follows. Keep this block LAST.
+   ===================================================================== */
+@media(max-width:960px){
+ .auth.is-account{min-height:0;align-items:flex-start;
+  padding:calc((var(--mbh,96px) + 22px)/var(--pz,1)) clamp(16px,4.6vw,28px) 28px}
+}

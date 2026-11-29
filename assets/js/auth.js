@@ -167,7 +167,7 @@
 
  /* ---------- ACCOUNT PAGE (signed in) ---------- */
  const readUser=()=>{try{const u=JSON.parse(localStorage.getItem(KEY)||'null');return u&&typeof u==='object'&&(u.name||u.email)?u:null}catch(e){return null}};
- const favCount=()=>window.VelantisFavs.read().length; /* this signed-in customer's own saved watches */
+ const favCount=()=>{try{return window.VelantisFavs?window.VelantisFavs.read().length:0}catch(e){return 0}}; /* this signed-in customer's own saved watches */
  const whole=v=>{v=Number(v);return isFinite(v)&&v>0?Math.floor(v):0};
  /* PROFILE PICTURE: shows the customer's own photo in the round avatar. Order: 1) u.picture (your backend / Google sign-in can return
     {picture:'https://...'}), 2) their Gravatar (the public photo tied to an email address; only the email's hash is sent), 3) the letter circle
@@ -210,7 +210,7 @@
   try{localStorage.removeItem(KEY)}catch(e){}
   location.replace(location.pathname+location.search); /* reload: back to the sign in form, header updated too */
  });
- window.addEventListener('storage',e=>{if(!e.key||e.key===KEY||e.key.indexOf(window.VelantisFavs.BASE)===0)render()});
+ window.addEventListener('storage',e=>{if(!e.key||e.key===KEY||(window.VelantisFavs&&e.key.indexOf(window.VelantisFavs.BASE)===0))render()});
  window.addEventListener('pageshow',render);
 
  /* login.html#signup opens the Create Account tab */
