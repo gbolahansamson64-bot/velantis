@@ -32,7 +32,7 @@
   const s=document.createElement('style');s.id='vccStyle';
   s.textContent=`
 .vcc-open #velantis-livechat-btn{display:none!important}
-.vcc{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(20,12,6,.55);animation:vccF .22s ease;font-family:var(--sans,'Jost',system-ui,sans-serif)}
+.vcc{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(20,12,6,.55);animation:vccF .22s ease;font-family:var(--sans,'Jost',system-ui,sans-serif)}
 .vcc-card{position:relative;box-sizing:border-box;width:min(460px,100%);max-height:calc(100dvh - 36px);overflow:auto;padding:30px 22px 22px;border-radius:24px;background:#faf8f3;border:1px solid rgba(214,176,116,.7);box-shadow:0 24px 60px rgba(28,16,11,.38);color:#2b1d10;animation:vccR .3s cubic-bezier(.2,.8,.2,1)}
 .vcc-x{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:none;color:#4b3f33;cursor:pointer}
 .vcc-x:hover{background:#f1e7d3}

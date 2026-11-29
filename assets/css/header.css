@@ -250,7 +250,7 @@ html.sx-open *,html.sx-open *::before,html.sx-open *::after{animation-play-state
    Quick tuning: --ct-w = panel width, --ct-dim = page darkening, --ct-gold = border colour.
    ===================================================================== */
 .ct{font-family:var(--sans);--ct-w:440px;--ct-dim:rgba(20,12,6,.45);--ct-gold:#d4b27c;--ct-ink:#2b221b;--ct-mute:#6f6252;--ct-line:rgba(168,134,85,.32);
- position:fixed;inset:0;z-index:250;visibility:hidden;pointer-events:none;transition:visibility 0s linear .5s}
+ position:fixed;inset:0;z-index:2147483646;visibility:hidden;pointer-events:none;transition:visibility 0s linear .5s} /* above the live chat button (which sits at 2147483000), so the cart covers it */
 .ct.open{visibility:visible;pointer-events:auto;transition-delay:0s}
 .ct-ov{position:absolute;inset:0;background:var(--ct-dim);opacity:0;cursor:pointer;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);transition:opacity .4s ease}
 .ct.open .ct-ov{opacity:1}
