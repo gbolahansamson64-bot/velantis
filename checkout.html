@@ -18,7 +18,7 @@
 <!-- TOP BAR: only a back button (to the cart) and the page title. No site header, footer or live chat on checkout. -->
 <header class="ck-top">
  <button type="button" class="ck-bk" id="ckBackCart" aria-label="Back to cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
- <div class="ck-ttl">Checkout</div>
+ <div class="ck-ttl" id="ckTtl">Checkout</div>
 </header>
 
 <main class="ck" id="top">
@@ -34,8 +34,11 @@
  <div class="ck-grid" id="ckGrid">
   <form class="ck-main" id="ckForm" novalidate>
 
+   <!-- WHO IS CHECKING OUT: filled by checkout.js. Guests see a "Checking out as a guest" notice with sign in links; signed-in customers see a "Signed in as ..." strip. -->
+   <aside class="ck-who" id="ckWho" hidden aria-live="polite"></aside>
+
    <section class="ck-card" aria-labelledby="hBill">
-    <header class="ck-head"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6z" fill="currentColor"/></svg><div><h2 id="hBill">Billing Information</h2><p>Enter your details to continue</p></div></header>
+    <header class="ck-head"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6z" fill="currentColor"/></svg><div><h2 id="hBill">Billing Information</h2><p id="ckBillSub">Enter your details to continue</p></div></header>
     <label class="ck-f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><input id="ckName" name="ckName" type="text" placeholder="Full Name" aria-label="Full Name" autocomplete="name" ><small class="ck-err"></small></label>
     <div class="ck-row"><label class="ck-f"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><input id="ckEmail" name="ckEmail" type="email" placeholder="Email Address" aria-label="Email Address" autocomplete="email" ><small class="ck-err"></small></label><label class="ck-f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 011.7 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8.1 9.9a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z"/></svg><input id="ckPhone" name="ckPhone" type="tel" placeholder="Phone Number" aria-label="Phone Number" autocomplete="tel" inputmode="tel"><small class="ck-err"></small></label></div>
    </section>
@@ -96,10 +99,14 @@
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
   <h1>Thank you, <span id="ckDoneName"></span></h1>
   <p>Your order <b id="ckRef"></b> is confirmed. A receipt is on its way to <b id="ckDoneMail"></b>.</p>
+  <!-- guests: order number reminder + invitation to create an account / customers: link to My Orders (filled by checkout.js) -->
+  <p class="ck-gnote" id="ckGuestNote" hidden>You checked out as a guest, so this order is not linked to an account. Keep your order number safe, and <a href="login.html#signup">create an account</a> to track future orders.</p>
+  <a class="ck-sec" id="ckOrdersLink" href="orders.html" hidden>View My Orders</a>
   <a class="ck-pay" href="shop.html"><span>Continue shopping</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
  </section>
 </main>
 
+<script src="/assets/js/checkout-choice.js"></script>
 <script src="/assets/js/checkout.js"></script>
 </body>
 </html>

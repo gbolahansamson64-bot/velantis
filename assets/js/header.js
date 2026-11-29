@@ -504,6 +504,14 @@ window.VelantisCart=window.VelantisCart||(()=>{
   $('ctGo').addEventListener('click',()=>{
    if(!items.length)return;
    if(/(^|\/)checkout(\.html)?\/?$/.test(location.pathname)||document.body.dataset.page==='checkout'){close();return} /* already on the checkout page: just close the cart and stay here, no reload */
+   /* GUESTS (not signed in) first choose: Checkout as Customer (sign in) or Continue as Guest. The window lives in checkout-choice.js, loaded only when needed. */
+   let signed=false;try{const u=JSON.parse(localStorage.getItem('velantis_user')||'null');signed=!!(u&&typeof u==='object'&&(u.name||u.email))}catch(e){}
+   let chosen=false;try{chosen=sessionStorage.getItem('velantis_guest_ok')==='1'}catch(e){}
+   if(!signed&&!chosen){
+    const go=()=>window.VelantisCheckoutChoice.open();
+    if(window.VelantisCheckoutChoice){go();return}
+    const s=document.createElement('script');s.src='/assets/js/checkout-choice.js';s.onload=go;s.onerror=()=>{location.href='checkout.html'};document.head.appendChild(s);return;
+   }
    location.href='checkout.html'; /* the checkout page reads the same cart */
   });
   $('ctClose').addEventListener('click',close);

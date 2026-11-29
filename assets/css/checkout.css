@@ -171,3 +171,18 @@
  .ck-brands{display:none}
  .ck-opt{padding:14px}
 }
+/* ===== WHO IS CHECKING OUT (guest notice / signed-in strip) + done screen extras ===== */
+.ck-who{display:flex;align-items:flex-start;gap:14px;padding:16px 18px;border-radius:18px;border:1px solid #e3cfa3;background:linear-gradient(180deg,#fbf1dc,#f6e8c9);color:#2b1d10}
+.ck-who.is-user{background:#1c100b;border-color:#d6b074;color:#f6ead2}
+.ck-who-ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#1c100b;color:#d6b074}
+.ck-who.is-user .ck-who-ic{background:#d6b074;color:#1c100b}
+.ck-who-ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ck-who b{display:block;font:600 17px/1.2 var(--sans)}
+.ck-who p{margin:4px 0 0;font-size:13.5px;line-height:1.55;opacity:.9}
+.ck-who-a{padding:0;border:0;background:none;font:inherit;font-weight:600;color:#8a5f16;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ck-who-a:hover{color:#1c100b}
+.ck-who-a:focus-visible{outline:2px solid #a88655;outline-offset:2px}
+.ck-gnote{max-width:34em;margin:14px auto 0;font-size:14px;line-height:1.6;color:#6f6252;text-align:center}
+.ck-gnote a{color:#8a5f16;text-decoration:underline;text-underline-offset:3px}
+.ck-sec{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin:16px 8px 0;padding:0 24px;border-radius:999px;border:1px solid #c9a870;color:#1c100b;text-decoration:none;font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.ck-sec:hover{background:#f6ecd9}

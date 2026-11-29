@@ -13,6 +13,17 @@ window.VelantisCart=window.VelantisCart||(()=>{
  const write=l=>{try{localStorage.setItem(key(),JSON.stringify(l))}catch(e){}};
  return{BASE,key,read,write};
 })();
+/* A guest who chose "Checkout as Customer" and signed in: add the watches they had as a guest to their account cart (once), then empty the guest cart. */
+(()=>{
+ try{
+  const raw=sessionStorage.getItem('velantis_cart_carry');if(!raw)return;
+  const u=JSON.parse(localStorage.getItem('velantis_user')||'null');if(!(u&&typeof u==='object'&&(u.name||u.email)))return; /* still a guest: keep it for later */
+  sessionStorage.removeItem('velantis_cart_carry');
+  const add=JSON.parse(raw),cur=window.VelantisCart.read();
+  if(Array.isArray(add))add.forEach(i=>{if(!i||i.id==null||!(i.q>0))return;const m=cur.find(x=>x.id===i.id&&x.d===i.d&&x.m===i.m);if(m)m.q+=i.q;else cur.push(i)});
+  window.VelantisCart.write(cur);localStorage.removeItem('velantis_cart'); /* the guest cart has moved to the account */
+ }catch(e){}
+})();
 (()=>{
  const $=id=>document.getElementById(id),CURRENCY='₦',SHIPPING=0,DRAFT='velantis_checkout';/* saved details are kept per signed-in account: DRAFT+':'+email */
  const fmt=n=>CURRENCY+Math.round(n).toLocaleString('en-US');
@@ -53,6 +64,34 @@ window.VelantisCart=window.VelantisCart||(()=>{
 
  /* prefill: last checkout details first, then the signed-in account */
  const u=get('velantis_user');
+ /* GUEST vs CUSTOMER: signed-in customers and guests do not get the same checkout.
+    Guest: a "checking out as a guest" notice, nothing saved or pre-filled, the order is NOT added to My Orders. Customer: "Signed in as ..." strip, saved details, order added to My Orders. */
+ const guest=!(u&&(u.email||u.name)),CH=window.VelantisCheckoutChoice,who=$('ckWho');
+ function whoStrip(){
+  if(!who)return;
+  who.hidden=false;who.className='ck-who '+(guest?'is-guest':'is-user');who.textContent='';
+  const ic=document.createElement('span');ic.className='ck-who-ic';ic.setAttribute('aria-hidden','true');
+  ic.innerHTML=guest?'<svg viewBox="0 0 24 24"><path d="M5.4 8.6h13.2l1.1 10.9a1.4 1.4 0 01-1.4 1.5H5.7a1.4 1.4 0 01-1.4-1.5z"/><path d="M9 8.6V7.2a3 3 0 016 0v1.4"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>';
+  const t=document.createElement('div'),b=document.createElement('b'),p=document.createElement('p');
+  if(guest){
+   b.textContent='Checking out as a guest';
+   p.textContent='No account needed. This order will not appear in My Orders and your details are not saved. Want to track it?';
+   const a=document.createElement('button');a.type='button';a.className='ck-who-a';a.textContent='Sign in';
+   const o=document.createElement('button');o.type='button';o.className='ck-who-a';o.textContent='Create an account';
+   a.addEventListener('click',()=>CH&&CH.signIn(false));o.addEventListener('click',()=>CH&&CH.signIn(true));
+   p.append(' ',a,' or ',o,'.');
+  }else{
+   const nm=String(u.name||'').trim()||String(u.email||'').split('@')[0]||'Customer';
+   b.textContent='Signed in as '+nm;
+   p.textContent='Your saved details are filled in and this order will be added to My Orders.';
+  }
+  t.append(b,p);who.append(ic,t);
+  const ttl=$('ckTtl');if(ttl)ttl.textContent=guest?'Guest Checkout':'Checkout';
+  const bs=$('ckBillSub');if(bs&&guest){const h=document.getElementById('hBill');if(h)h.textContent='Guest Details';bs.textContent='We will send your receipt and order number to this email'}
+ }
+ whoStrip();
+ /* a guest who got here without choosing (for example by typing the address) is asked first; closing the window sends them back to the cart */
+ if(guest&&CH&&!CH.isGuestOk())CH.open({onClose:toCart});
  /* saved checkout details belong to ONE account (same idea as the cart and the orders). Visitors who are not signed in get nothing saved and nothing pre-filled,
     so one person's name, phone and address never show up for the next person on the same device. The old shared save is deleted. */
  const acct=String(u.email||u.name||'').trim().toLowerCase(),DKEY=acct?DRAFT+':'+acct:'';
@@ -80,13 +119,15 @@ window.VelantisCart=window.VelantisCart||(()=>{
  function finish(gateway){
   completed=true; /* the cart is about to be emptied on purpose: do not treat that as "cart emptied" */
   /* the order is also added to the customer's order list (shown on orders.html): one list per signed-in account, like the cart */
-  const who=String(u.email||u.name||'').trim().toLowerCase(),okey=who?'velantis_orders:'+who:'velantis_orders';
+  const who=String(u.email||u.name||'').trim().toLowerCase(),okey=who?'velantis_orders:'+who:'velantis_guest_orders'; /* guest orders are kept apart and never show in My Orders (your dashboard can read velantis_guest_orders) */
   let list=[];try{list=JSON.parse(localStorage.getItem(okey)||'[]');if(!Array.isArray(list))list=[]}catch(e){list=[]}
   const now=new Date(),pad=(n,l)=>String(n).padStart(l||2,'0');
   const ref='VL-'+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+'-'+pad(list.length+1,3); /* e.g. VL-20261127-001 (a backend should issue the real number) */
   const f={name:$('ckName').value.trim(),email:$('ckEmail').value.trim(),phone:$('ckPhone').value.trim(),state:$('ckState').value,address:$('ckAddress').value.trim(),note:$('ckNote').value.trim()};
   try{if(DKEY){localStorage.setItem(DKEY,JSON.stringify(f));localStorage.setItem('velantis_last_order:'+acct,JSON.stringify({ref,gateway,total,items,details:f,date:new Date().toISOString()}))}list.push({ref,date:now.toISOString(),status:'processing',gateway,sub,shipping:SHIPPING,total,items,details:f});localStorage.setItem(okey,JSON.stringify(list))}catch(e){}
   if(window.VelantisCart)window.VelantisCart.write([]);
+  try{sessionStorage.removeItem('velantis_guest_ok')}catch(e){} /* the next checkout asks again */
+  const gn=$('ckGuestNote'),ol=$('ckOrdersLink');if(gn)gn.hidden=!guest;if(ol)ol.hidden=guest;
   const cc=$('cartCount');if(cc)cc.textContent='0'; /* the bag badge in the header */
   $('ckGrid').hidden=true;$('ckDone').hidden=false;$('ckBackCart').hidden=true; /* the cart is empty now, nothing to go back to */
   $('ckDoneName').textContent=f.name.split(' ')[0];$('ckRef').textContent=ref;$('ckDoneMail').textContent=f.email;
