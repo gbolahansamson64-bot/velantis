@@ -31,6 +31,7 @@
   if(document.getElementById('vccStyle'))return;
   const s=document.createElement('style');s.id='vccStyle';
   s.textContent=`
+.vcc-open #velantis-livechat-btn{display:none!important}
 .vcc{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(20,12,6,.55);animation:vccF .22s ease;font-family:var(--sans,'Jost',system-ui,sans-serif)}
 .vcc-card{position:relative;box-sizing:border-box;width:min(460px,100%);max-height:calc(100dvh - 36px);overflow:auto;padding:30px 22px 22px;border-radius:24px;background:#faf8f3;border:1px solid rgba(214,176,116,.7);box-shadow:0 24px 60px rgba(28,16,11,.38);color:#2b1d10;animation:vccR .3s cubic-bezier(.2,.8,.2,1)}
 .vcc-x{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:none;color:#4b3f33;cursor:pointer}
@@ -60,7 +61,15 @@
 .vcc-b:focus-visible,.vcc-link:focus-visible,.vcc-x:focus-visible{outline:2px solid #a88655;outline-offset:3px}
 .vcc-new{margin:12px 0 0;text-align:center;font-size:13px;color:rgba(246,234,210,.75)}
 .vcc-link{padding:0;border:0;background:none;color:#e3c186;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-@media(max-width:560px){.vcc{align-items:flex-end;padding:0}.vcc-card{width:100%;border-radius:24px 24px 0 0;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px));animation:vccU .3s cubic-bezier(.2,.8,.2,1)}}
+@media(max-width:560px){.vcc{align-items:flex-end;padding:0}.vcc-card{width:100%;border-radius:22px 22px 0 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom,0px));animation:vccU .3s cubic-bezier(.2,.8,.2,1)}
+.vcc-x{top:8px;right:8px;width:32px;height:32px}.vcc-x svg{width:16px;height:16px}
+.vcc h2{font-size:22px;padding-right:26px}.vcc-sub{margin:4px 0 12px;font-size:12.5px}
+.vcc-opt{padding:13px 14px 12px;border-radius:15px}.vcc-opt+.vcc-opt{margin-top:9px}
+.vcc-row{gap:10px}.vcc-ic{width:34px;height:34px}.vcc-ic svg{width:18px;height:18px}
+.vcc-opt h3{font-size:15px}.vcc-tag{padding:3px 8px;font-size:9px}
+.vcc-list{margin:9px 0 11px;gap:5px;font-size:12.5px}.vcc-list svg{width:14px;height:14px;margin-top:2px}
+.vcc-p{margin:8px 0 11px;font-size:12.5px;line-height:1.45}
+.vcc-b{height:42px;font-size:11px;letter-spacing:.12em}.vcc-new{margin-top:9px;font-size:12px}}
 @keyframes vccF{from{opacity:0}to{opacity:1}}@keyframes vccR{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes vccU{from{transform:translateY(100%)}to{transform:none}}
 @media(prefers-reduced-motion:reduce){.vcc,.vcc-card{animation:none}.vcc-b{transition:none}}`;
   document.head.appendChild(s);
@@ -68,7 +77,7 @@
  function close(chose){
   if(!box)return;
   document.removeEventListener('keydown',key,true);
-  box.remove();box=null;document.documentElement.style.overflow=locked;
+  box.remove();box=null;document.documentElement.style.overflow=locked;document.documentElement.classList.remove('vcc-open');
   const cb=onClose;onClose=null;
   if(!chose&&cb)cb();
   if(opener&&opener.focus&&document.contains(opener))opener.focus({preventScroll:true});
@@ -97,7 +106,7 @@
    +'<section class="vcc-opt"><div class="vcc-row"><span class="vcc-ic">'+IC.bag+'</span><h3>Continue as Guest</h3></div>'
    +'<p class="vcc-p">No account needed. Just add your delivery details and pay. Guest orders can\u2019t be tracked from an account.</p>'
    +'<button type="button" class="vcc-b vcc-ghost" data-a="guest">Continue as Guest</button></section></div>';
-  locked=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';
+  locked=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';document.documentElement.classList.add('vcc-open'); /* hides the live chat button while this window is open, so it cannot cover the text */
   document.body.appendChild(box);
   document.addEventListener('keydown',key,true);
   box.addEventListener('click',e=>{

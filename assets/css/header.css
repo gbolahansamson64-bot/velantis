@@ -335,6 +335,40 @@ html.ct-open,html.ct-open body{overflow:hidden}
  .ct-item{--ct-th-w:72px;--ct-th-h:92px}
 }
 
+/* CART PANEL, COMPACT ON PHONES (640px and under): everything a little smaller so the cart takes less of the screen. Desktop and tablet are untouched.
+   Quick tuning: change the sizes below (title, picture box, buttons) to make it bigger or smaller. */
+@media(max-width:640px){
+ .ct-panel{top:10px;right:10px;bottom:10px;left:10px;border-radius:22px}
+ .ct-head{padding:16px 16px 12px}
+ .ct-head h2{font-size:21px}
+ .ct-n{font-size:12px}
+ .ct-x{width:36px;height:36px}
+ .ct-x svg{width:15px;height:15px}
+ .ct-bar{padding:8px 16px 0}
+ .ct-clear{height:30px;padding:0 12px;font-size:10px}
+ .ct-clear svg{width:13px;height:13px}
+ .ct-body{gap:10px;padding:10px 12px}
+ .ct-item{grid-template-columns:62px minmax(0,1fr);gap:12px;padding:10px;border-radius:18px;--ct-th-w:62px;--ct-th-h:78px}
+ .ct-item .ct-th{border-radius:12px}
+ .ct-b{font-size:9px}
+ .ct-m{font-size:14.5px}
+ .ct-d{font-size:10.5px}
+ .ct-row{margin-top:8px}
+ .ct-q{height:32px}
+ .ct-q button{width:25px;height:25px;font-size:15px}
+ .ct-q span{min-width:20px;font-size:12px}
+ .ct-p{font-size:14px}
+ .ct-rm{width:30px;height:30px}
+ .ct-rm svg{width:15px;height:15px}
+ .ct-foot{padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px))}
+ .ct-sub{font-size:10px}
+ .ct-sub b{font-size:22px}
+ .ct-note{margin:2px 0 10px;font-size:11px}
+ .ct-go{height:48px;gap:10px;font-size:11px;letter-spacing:.18em}
+ .ct-go svg{width:18px;height:18px}
+ .ct-more{margin-top:10px;font-size:10px}
+}
+
 /* fly-to-cart: the copy of the watch that travels to the cart icon, and the little pop of the icon when it arrives */
 .ct-fly{position:fixed;z-index:260;pointer-events:none;will-change:transform,opacity;transform-origin:50% 50%}
 .ct-fly svg{display:block;width:100%;height:100%;filter:drop-shadow(0 12px 16px rgba(40,25,5,.4))}
