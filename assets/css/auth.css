@@ -297,3 +297,65 @@ html.av-lock{overflow:hidden}
  .av-modal,.av-box{animation:none}
  .ac-cam,.ac-pbtn,.av-btn,.av-rot{transition:none}
 }
+
+/* =====================================================================
+   FORGOT PASSWORD VIEW (login.html + auth.js)
+   Opens inside the same white card when "Forgot password?" is tapped (class .is-forgot on #auCard).
+   Same fields, buttons and gold as the sign in form. Step 1 = email form, step 2 (#fpDone) = "check your email".
+   ===================================================================== */
+/* round gold badge at the top (key icon; becomes an envelope with a tick after the email is sent) */
+.fp-badge{display:none;place-items:center;width:72px;height:72px;margin:0 auto 18px;border-radius:50%;color:#7f5420;
+ background:radial-gradient(circle at 30% 25%,#fffaf0,#f3e6cb 78%);border:1px solid rgba(168,134,85,.5);
+ box-shadow:0 0 0 7px rgba(201,165,114,.15),0 16px 28px -16px rgba(90,60,20,.5)}
+.fp-badge svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.fp-badge .fp-sent{display:none}
+.fp-badge.is-sent .fp-sent{display:block}
+.fp-badge.is-sent .fp-key{display:none}
+.fp-badge.is-sent{animation:fpPop .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes fpPop{from{transform:scale(.8);opacity:.4}}
+
+/* while the view is open: hide the tabs, Google button, OR line and both forms; the back button moves to the top-left corner */
+.au-card.is-forgot{position:relative}
+.au-card.is-forgot .au-tabs,
+.au-card.is-forgot .au-google,
+.au-card.is-forgot .au-or,
+.au-card.is-forgot #paneIn,
+.au-card.is-forgot #paneUp{display:none}
+.au-card.is-forgot .fp-badge{display:grid}
+.au-card.is-forgot .au-prev{position:absolute;top:clamp(16px,2.4vw,24px);left:clamp(14px,2.2vw,22px);margin:0}
+.au-card.is-forgot .au-title{font-size:clamp(34px,4.6vw,46px)}
+.au-card.is-forgot .au-sub{max-width:340px;margin:12px auto 0;font-size:clamp(14px,1.2vw,15.5px);line-height:1.55;color:#4b3f31}
+.au-card.is-forgot .au-msg{margin:18px 0 0}
+.au-card.is-forgot #paneForgot{margin-top:24px}
+
+/* step 1: small reassurance line under the button */
+.fp-secure{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:18px;font-size:12.5px;line-height:1.4;color:var(--au-mute);text-align:center}
+.fp-secure svg{flex:none;width:16px;height:16px;fill:none;stroke:var(--au-gold);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#paneForgot .au-foot{margin-top:18px}
+
+/* step 2: the email it was sent to, a short checklist, back button, resend with a 30 second wait */
+#fpDone:not([hidden]){animation:auPane .4s cubic-bezier(.2,.8,.2,1)}
+.fp-mail{display:flex;align-items:center;justify-content:center;gap:10px;margin:0;padding:13px 16px;border-radius:12px;background:rgba(201,165,114,.12);border:1px solid rgba(168,134,85,.4);
+ font-size:15px;line-height:1.3;color:var(--au-ink);overflow-wrap:anywhere;text-align:center}
+.fp-mail svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--au-gold);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.fp-mail b{font-weight:500;min-width:0}
+.fp-tips{list-style:none;margin:16px 0 0;padding:14px 16px;border-radius:12px;border:1px dashed var(--au-line);background:#fffdf8;font-size:13px;line-height:1.5;color:var(--au-mute)}
+.fp-tips li{position:relative;padding-left:18px}
+.fp-tips li+li{margin-top:6px}
+.fp-tips li::before{content:"";position:absolute;left:3px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--au-gold-soft)}
+.au-go.fp-left:hover svg{transform:translateX(-4px)}
+.fp-timer{color:var(--au-mute);font-variant-numeric:tabular-nums}
+.fp-alt{margin-top:10px;text-align:center;font-size:13.5px}
+.au-link:disabled{color:#a99a85;text-decoration:none;cursor:default}
+.au-link:focus-visible{outline:2px solid var(--au-gold);outline-offset:3px;border-radius:6px}
+
+@media(max-width:960px){
+ .fp-badge{width:62px;height:62px;margin-bottom:14px}
+ .fp-badge svg{width:27px;height:27px}
+ .au-card.is-forgot .au-prev{top:14px;left:12px}
+ .au-card.is-forgot .au-title{font-size:clamp(32px,9.4vw,40px)}
+ .au-card.is-forgot #paneForgot{margin-top:20px}
+}
+@media(prefers-reduced-motion:reduce){
+ .fp-badge.is-sent,#fpDone:not([hidden]){animation:none}
+}

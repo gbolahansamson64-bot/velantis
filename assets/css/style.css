@@ -90,25 +90,19 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.4;stro
 /* watch svg colors */
 .watch{--dial:#15171a;--ring:#c8cbd0;--strap:#b9bcc2;--hand:#e9e9e9}
 
-/* trust bar (Fast Delivery / Secure Payments / 24-7 Support / Easy Returns) */
+/* TRUST BAR (Fast Delivery / Secure Payments / 24-7 Support / Easy Returns)
+   FLAT LUXURY ROW: no card, no 3D. Fine gold lines above and below, soft fading dividers, a gold-ringed icon per item that fills with gold on hover.
+   Desktop = 4 across (icon beside text). Tablet = 4 across (icon above text). Phone = 2 x 2 grid with thin cross lines. */
 .trust .wrap{padding-top:34px;padding-bottom:46px}
-/* 3D RAISED LOOK: top light edge + darker bottom edge + stacked "thickness" layers + soft cast shadow underneath.
-   Tuning: the translateY values = how high it floats; the last two shadow lines = how big/dark the shadow below is. */
-.trust-bar{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;padding:22px 12px;border-radius:24px;transform:translateY(-3px);
- background:linear-gradient(180deg,#fcf5e8 0%,#f5e8d1 52%,#ecdcc0 100%);border:1px solid rgba(201,165,114,.6);
- box-shadow:inset 0 2px 0 rgba(255,255,255,.95),inset 0 -3px 0 rgba(168,134,85,.3),inset 0 0 0 1px rgba(255,255,255,.35),
-  0 2px 0 #e0cba5,0 4px 0 #d3ba90,
-  0 14px 18px -6px rgba(90,60,20,.3),0 26px 40px -12px rgba(90,60,20,.28);
- transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s}
-.trust-bar:hover{transform:translateY(-6px);
- box-shadow:inset 0 2px 0 rgba(255,255,255,.95),inset 0 -3px 0 rgba(168,134,85,.3),inset 0 0 0 1px rgba(255,255,255,.35),
-  0 2px 0 #e0cba5,0 4px 0 #d3ba90,
-  0 20px 24px -8px rgba(90,60,20,.34),0 34px 50px -14px rgba(90,60,20,.3)}
-.trust-bar li{display:flex;align-items:center;justify-content:center;gap:14px;padding:6px 18px;border-left:1px solid rgba(150,110,60,.28);box-shadow:inset 1px 0 0 rgba(255,255,255,.75)}
-.trust-bar li:first-child{border-left:0;box-shadow:none}
-.trust-bar svg.i{flex:none;width:30px;height:30px;color:#7f5420;stroke-width:1.6;filter:drop-shadow(0 1px 0 rgba(255,255,255,.95)) drop-shadow(0 3px 3px rgba(120,80,30,.35))}
-.trust-bar b{display:block;font-size:13px;font-weight:600;color:#2b221b;line-height:1.2;text-shadow:0 1px 0 rgba(255,255,255,.8)}
-.trust-bar span{display:block;margin-top:2px;font-size:11px;color:#6f6252}
+.trust-bar{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);margin:0;padding:0;border-top:1px solid rgba(168,134,85,.34);border-bottom:1px solid rgba(168,134,85,.34)}
+.trust-bar li{position:relative;display:flex;align-items:center;justify-content:center;gap:16px;padding:28px 16px}
+.trust-bar li+li::before{content:"";position:absolute;left:0;top:24%;bottom:24%;width:1px;background:linear-gradient(180deg,rgba(168,134,85,0),rgba(168,134,85,.45),rgba(168,134,85,0))}
+.trust-bar svg.i{flex:none;box-sizing:border-box;width:48px;height:48px;padding:12px;border-radius:50%;color:#7f5420;stroke-width:1.5;
+ background:#f4ead8;border:1px solid rgba(168,134,85,.42);transition:background .3s,color .3s,border-color .3s,transform .3s}
+.trust-bar li:hover svg.i{background:linear-gradient(135deg,#e6c98f,#c9a572);border-color:transparent;color:#2b1d0a;transform:translateY(-2px)}
+.trust-bar p{margin:0}
+.trust-bar b{display:block;font-size:14px;font-weight:600;letter-spacing:.01em;color:#2b221b;line-height:1.25}
+.trust-bar span{display:block;margin-top:3px;font-size:12px;color:#7b756b;line-height:1.3}
 
 /* featured */
 section{padding:64px 0 0}
@@ -162,30 +156,6 @@ section{padding:64px 0 0}
 .arrow.l{left:-17px}
 .arrow.r{right:-17px}
 
-/* why */
-.why{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.5fr);gap:clamp(24px,3vw,56px);align-items:center;margin-top:40px;
- padding:clamp(28px,3vw,44px) clamp(24px,3.2vw,52px);border-radius:10px;background:var(--sand)}
-.why-eyebrow{display:flex;align-items:center;gap:14px;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
-.why-eyebrow::after{content:"";width:clamp(36px,5vw,80px);border-top:1px solid var(--gold)}
-.why h3{margin-top:14px;font-size:clamp(32px,3.1vw,46px);line-height:1.06;font-weight:500;color:var(--ink)}
-.why-lede{margin-top:14px;max-width:26em;font-size:13px;line-height:1.65;color:#5d574e}
-.why-btn{display:inline-flex;align-items:center;gap:14px;margin-top:22px;height:48px;padding:0 6px 0 24px;border-radius:999px;background:var(--ink);color:#fff;
- font-size:12px;letter-spacing:.08em;white-space:nowrap;transition:background .25s,transform .25s}
-.why-btn:hover{background:#3a352e;transform:translateY(-2px)}
-.why-btn-ic{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--gold);color:#fff}
-.why-btn svg.i{width:16px;height:16px;transition:transform .25s}
-.why-btn:hover svg.i{transform:translateX(3px)}
-
-.why-cards{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.2vw,16px)}
-.why-card{display:grid;justify-items:center;align-content:start;text-align:center;gap:4px;padding:clamp(20px,2vw,28px) 12px;border-radius:10px;background:#fff;border:1px solid var(--line);
- transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s}
-.why-card:hover{transform:translateY(-5px);border-color:var(--gold);box-shadow:0 14px 28px rgba(60,40,10,.12)}
-.why-ic{display:grid;place-items:center;width:54px;height:54px;margin-bottom:10px;border-radius:50%;background:var(--sand);border:1px solid var(--line);color:var(--gold);
- transition:background .3s,color .3s,border-color .3s}
-.why-ic svg.i{width:26px;height:26px;stroke-width:1.4}
-.why-card:hover .why-ic{background:var(--ink);border-color:var(--ink);color:#fff}
-.why-card b{font-size:13px;font-weight:500;color:var(--ink);line-height:1.25}
-.why-card span:not(.why-ic){font-size:11px;color:var(--mute)}
 
 /* ===== LIFESTYLE BANNER (animated picture) =====
    Motion: slow camera zoom + drift on the picture, drifting golden light dots, a light sweep, text that rises in.
@@ -323,8 +293,6 @@ section{padding:64px 0 0}
  .track-p{width:120px;margin-left:12px}
  .tag-r{display:none}
  .arc-top{display:none}
- .why{grid-template-columns:1fr;gap:26px}
- .why-cards{grid-template-columns:1fr 1fr}
  .revs{grid-template-columns:1fr}
  .card{flex-basis:70%}
  .arrow{display:none}
@@ -420,27 +388,25 @@ section{padding:64px 0 0}
 .mnav{display:none}
 @media(max-width:960px){
  /* no gap under the footer: the footer itself keeps the room for the bottom nav (see footer.css) */
- .mnav{position:fixed;left:0;right:0;bottom:0;z-index:99;display:grid;grid-template-columns:repeat(5,1fr);
-  padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));
-  background:rgba(10,5,3,.92);-webkit-backdrop-filter:blur(18px) saturate(120%);backdrop-filter:blur(18px) saturate(120%);
-  border-top:1px solid rgba(214,176,116,.35);box-shadow:0 -8px 24px rgba(0,0,0,.35)}
- .mnav a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 0 9px;
-  color:#f1eadf;font-size:clamp(11px,3vw,13px);letter-spacing:.02em;-webkit-tap-highlight-color:transparent;transition:color .2s}
- /* thin gold dividers between the five items, Shop (middle) a touch stronger */
- .mnav a+a::before{content:"";position:absolute;left:0;top:20%;bottom:32%;width:1px;background:rgba(214,176,116,.22)}
- .mnav a[data-k="shop"]{font-weight:500}
- .mnav a[data-k="shop"]:not([aria-current]){color:#e9d3a6}
- .mnav svg.i{width:clamp(24px,6.4vw,30px);height:clamp(24px,6.4vw,30px);stroke-width:1.5;transition:transform .2s}
+ /* FLAT LUXURY BAR: full width, gold line on top, active page marked by a glowing gold tab at the top edge */
+ .mnav{position:fixed;left:0;right:0;bottom:0;z-index:99;display:grid;grid-template-columns:repeat(3,1fr);
+  padding:0 max(0px,calc((100% - 520px)/2)) env(safe-area-inset-bottom,0px);
+  background:linear-gradient(180deg,rgba(20,11,7,.96),rgba(8,4,2,.98));-webkit-backdrop-filter:blur(18px) saturate(130%);backdrop-filter:blur(18px) saturate(130%);
+  border-top:1px solid rgba(214,176,116,.45);box-shadow:0 -10px 28px rgba(0,0,0,.4)}
+ .mnav a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:11px 0 10px;
+  color:#cfc4b4;font-size:clamp(10.5px,2.9vw,12px);font-weight:500;letter-spacing:.14em;text-transform:uppercase;
+  -webkit-tap-highlight-color:transparent;transition:color .25s,background .25s}
+ /* only Home, Shop and Account stay in the bottom nav. About and Contact live in the hamburger menu (header.js) */
+ .mnav a[data-k="about"],.mnav a[data-k="contact"]{display:none}
+ .mnav svg.i{width:clamp(24px,6.4vw,28px);height:clamp(24px,6.4vw,28px);stroke-width:1.5;transition:transform .2s}
  .mnav a:active svg.i{transform:scale(.88)}
- .mnav a[aria-current]{color:#e7b95f}
+ /* current page: gold text, soft gold glow falling from the top, and a small glowing tab on the top line */
+ .mnav a[aria-current]{color:#f0c96e;font-weight:600;background:radial-gradient(ellipse 70% 90% at 50% 0,rgba(231,185,95,.2),rgba(231,185,95,0) 75%)}
+ .mnav a[aria-current]::after{content:"";position:absolute;top:-1px;left:50%;width:36px;height:3px;border-radius:0 0 4px 4px;background:#e7b95f;box-shadow:0 2px 12px 1px rgba(231,185,95,.65);transform:translateX(-50%)}
  .mnav a[data-k="home"][aria-current] svg.i{fill:currentColor}
- .mnav a[aria-current]::after{content:"";position:absolute;bottom:0;left:50%;width:min(64%,52px);height:2px;border-radius:2px;background:#e7b95f;transform:translateX(-50%)}
  .nb{position:absolute;top:0;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#e7b95f;color:#1a0f0a;
   font:600 10px/18px var(--sans);font-style:normal;text-align:center}
  .nb[hidden]{display:none}
-}
-@media(min-width:641px) and (max-width:960px){
- .mnav{padding-left:10vw;padding-right:10vw}
 }
 /* =====================================================================
    LIGHT HERO TEXT THEME (dark text on the light beige background image)
@@ -485,6 +451,8 @@ section{padding:64px 0 0}
 @media(max-width:640px){
  .lede{color:#2b221b}
  .hero .cta{background:rgba(255,255,255,.35)}
+ /* hover / tap: the phone rule above kept the background light while the hover turned the text white (invisible). Now the button fills brown and the text stays white. */
+ .hero .cta:hover,.hero .cta:active,.hero .cta:focus-visible{background:#7f5420;border-color:#7f5420;color:#fff}
  .m-arrows button{border-color:#7f5420;color:#14100c;background:rgba(255,255,255,.35)}
  .m-arrows button:active{background:#7f5420;color:#fff}
  /* the "Up next" card stays solid black, so its text stays light */
@@ -498,28 +466,31 @@ section{padding:64px 0 0}
 
 /* empty image slot (an img with no src yet): keep the box, show nothing inside it */
 .card .img img.watch:not([src]),.card .img img.watch[src=""]{visibility:hidden}
-/* trust bar: phone + tablet = 2 x 2 grid, no dividers */
+/* trust bar: tablet (641-960px) = still 4 across, icon above the text, centred */
 @media(max-width:960px){
- .trust .wrap{padding-top:22px;padding-bottom:24px}
- .trust-bar{grid-template-columns:1fr 1fr;gap:18px 6px;padding:20px 14px}
- .trust-bar li{border-left:0;box-shadow:none;justify-content:flex-start;padding:4px 8px}
+ .trust .wrap{padding-top:22px;padding-bottom:26px}
+ .trust-bar li{flex-direction:column;text-align:center;gap:11px;padding:24px 8px}
 }
-@media(max-width:420px){
- .trust-bar svg.i{width:26px;height:26px}
- .trust-bar li{gap:10px;padding:4px 4px}
+/* trust bar: phone (640px and below) = COMPACT 2 x 2 grid. Icon beside the text (like desktop), smaller icon + text, tight spacing, thin gold cross lines.
+   Want it even smaller? Lower the li padding (14px) and the icon size (38px). */
+@media(max-width:640px){
+ .trust .wrap{padding-top:14px;padding-bottom:18px}
+ .trust-bar{grid-template-columns:1fr 1fr}
+ .trust-bar li{flex-direction:row;justify-content:flex-start;text-align:left;gap:10px;padding:14px 10px}
+ .trust-bar li+li::before{display:none}
+ .trust-bar li:nth-child(odd){border-right:1px solid rgba(168,134,85,.26)}
+ .trust-bar li:nth-child(-n+2){border-bottom:1px solid rgba(168,134,85,.26)}
+ .trust-bar svg.i{width:38px;height:38px;padding:9px}
+ .trust-bar b{font-size:12.5px;line-height:1.2}
+ .trust-bar span{margin-top:2px;font-size:11px;line-height:1.25}
+}
+@media(max-width:360px){
+ .trust-bar li{gap:8px;padding:12px 8px}
+ .trust-bar svg.i{width:34px;height:34px;padding:8px}
  .trust-bar b{font-size:12px}
  .trust-bar span{font-size:10.5px}
 }
 
-@media(max-width:420px){
- .why{padding:26px 18px}
- .why-cards{gap:10px}
- .why-card{padding:18px 8px}
- .why-ic{width:48px;height:48px}
- .why-ic svg.i{width:23px;height:23px}
- .why-card b{font-size:12.5px}
- .why-card span:not(.why-ic){font-size:11px}
-}
 
 /* lifestyle banner: phone + tablet = picture (hand + watch) on top, all the text at the bottom: small title, heading, paragraph, then the button last */
 @media(max-width:960px){
@@ -537,91 +508,158 @@ section{padding:64px 0 0}
 @media(max-width:420px){
  .life{min-height:0}
 }
+
 /* =====================================================================
-   WHY CHOOSE VELANTIS (champagne silk look)
-   Champagne background with gold silk ribbons (bottom + top right), frosted cream cards, solid gold icons and a cream "Learn More" pill.
-   Quick tuning: the two colours in the linear-gradient = background tint, .why-card background = card frost, --why-gold = icon gold.
+   WHY CHOOSE VELANTIS (light ivory + champagne gold)
+   Desktop: copy on the left, four feature tiles in a 2 x 2 grid on the right (icon beside the text, small 01-04 numbers).
+   Tablet / phone: copy first, then the tiles (2 x 2, icon above the text), full-width button.
+   A faint gold watch-dial ring (tick marks) sits in the top-right corner as decoration.
+   Quick tuning: --w-gold / --w-gold2 = gold, --w-ink = text and button, the linear-gradient = panel colour.
    ===================================================================== */
-.why,.rv-box{--why-gold:#b08036;position:relative;overflow:hidden;border-radius:18px;border:1px solid rgba(214,176,116,.35);
- background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1000 220%22 preserveAspectRatio=%22none%22%3E%3Cdefs%3E%3ClinearGradient id=%22g1%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%23e9cf9c%22/%3E%3Cstop offset=%22.35%22 stop-color=%22%23fff4d8%22/%3E%3Cstop offset=%22.7%22 stop-color=%22%23d3a95e%22/%3E%3Cstop offset=%221%22 stop-color=%22%239a6a30%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22g2%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%23fff%22 stop-opacity=%22.0%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23fff%22 stop-opacity=%22.55%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f3dcae%22 stop-opacity=%22.2%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22g3%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%23f6e2b6%22 stop-opacity=%220%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23e2bd78%22/%3E%3Cstop offset=%221%22 stop-color=%22%23b98b45%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M0 168 C260 140 520 196 1000 112 L1000 126 C540 214 260 160 0 186 Z%22 fill=%22url(%23g1)%22/%3E%3Cpath d=%22M0 150 C300 122 560 176 1000 92 L1000 112 C580 196 300 148 0 168 Z%22 fill=%22url(%23g2)%22/%3E%3Cpath d=%22M0 196 C300 176 600 214 1000 150 L1000 220 L0 220 Z%22 fill=%22%23e9cf9c%22 opacity=%22.35%22/%3E%3Cpath d=%22M610 0 C740 16 880 8 1000 -14 L1000 18 C880 26 740 28 630 6 Z%22 fill=%22url(%23g3)%22 opacity=%22.85%22/%3E%3Cpath d=%22M700 0 C800 8 900 4 1000 -6 L1000 6 C900 14 800 14 710 2 Z%22 fill=%22%23fff%22 opacity=%22.45%22/%3E%3C/svg%3E") center/100% 100% no-repeat,radial-gradient(ellipse 60% 90% at 70% 40%,rgba(255,250,238,.85),transparent 70%),linear-gradient(135deg,#fbf0de 0%,#f5e4c8 55%,#efdbb9 100%);
- box-shadow:0 18px 40px rgba(120,84,30,.12)}
-.why>*,.rv-box>*{position:relative;z-index:1}
-.why-eyebrow{color:#2b221b}
-.why-eyebrow::after{border-top-color:#b98f52}
-.why h3{color:#1c1a17}
-.why-lede{color:#4b3f33}
+.why{--w-gold:#a77b36;--w-gold2:#d6b074;--w-ink:#1c1a17;--w-line:#eadfc8;
+ position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.6fr);
+ gap:clamp(28px,4vw,72px);align-items:center;margin-top:40px;padding:clamp(34px,4.2vw,64px) clamp(24px,4.4vw,72px);
+ border-radius:22px;color:var(--w-ink);border:1px solid var(--w-line);
+ background:radial-gradient(ellipse 50% 70% at 100% 0,rgba(214,176,116,.16),transparent 62%),linear-gradient(160deg,#fffdf8 0%,#fbf6ea 100%);
+ box-shadow:inset 0 1px 0 #fff,0 18px 40px rgba(120,84,30,.08)}
+.why>*{position:relative;z-index:1}
+/* gold hairline along the top edge */
+.why::after{content:"";position:absolute;z-index:0;top:0;left:8%;right:8%;height:1px;background:linear-gradient(90deg,transparent,rgba(184,140,62,.75),transparent);pointer-events:none}
+/* watch-dial ring: thin circle + minute tick marks */
+.why::before{content:"";position:absolute;z-index:0;top:-190px;right:-150px;width:480px;height:480px;border-radius:50%;pointer-events:none;
+ border:1px solid rgba(184,140,62,.18);
+ background:repeating-conic-gradient(from 0deg,rgba(184,140,62,.35) 0 .7deg,transparent .7deg 6deg);
+ -webkit-mask:radial-gradient(circle closest-side,transparent 90%,#000 90.5%);mask:radial-gradient(circle closest-side,transparent 90%,#000 90.5%);opacity:.6}
 
-/* Learn More: cream-gold pill, dark text, plain arrow */
-.why-btn{height:48px;padding:0 24px;gap:12px;border-radius:999px;color:#2b221b;font-weight:500;
- background:linear-gradient(180deg,#fff6e0,#f6e0b0);border:1px solid rgba(214,176,116,.7);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 18px rgba(176,128,54,.28)}
-.why-btn:hover{background:linear-gradient(180deg,#fffaf0,#f9e6bd);transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 12px 24px rgba(176,128,54,.38)}
-.why-btn-ic{width:auto;height:auto;background:none;color:#2b221b}
-.why-btn svg.i{width:18px;height:18px;stroke-width:1.8}
+.why-eyebrow{display:flex;align-items:center;gap:14px;font-size:10.5px;font-weight:500;letter-spacing:.26em;text-transform:uppercase;color:var(--w-gold)}
+.why-eyebrow::after{content:"";width:clamp(36px,5vw,80px);height:1px;background:linear-gradient(90deg,var(--w-gold2),transparent)}
+.why h3{margin-top:16px;font-size:clamp(34px,3.6vw,54px);line-height:1.05;font-weight:500;color:var(--w-ink)}
+.why-lede{margin-top:16px;max-width:27em;font-size:14px;line-height:1.7;color:#5d574e}
 
-/* frosted cream cards */
-.why-card{border-radius:18px;background:linear-gradient(180deg,rgba(255,251,242,.7),rgba(250,238,216,.55));border:1px solid rgba(222,192,142,.65);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 10px 24px rgba(150,106,40,.1);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.why-card:hover{border-color:#cfa766;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 16px 32px rgba(150,106,40,.2)}
+/* Learn More: dark pill with a gold arrow circle */
+.why-btn{display:inline-flex;align-items:center;gap:16px;margin-top:26px;height:52px;padding:0 7px 0 28px;border-radius:999px;white-space:nowrap;
+ font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:var(--w-ink);
+ box-shadow:0 10px 22px rgba(28,26,23,.22);transition:transform .25s,box-shadow .25s,background .25s}
+.why-btn:hover{transform:translateY(-2px);background:#33291f;box-shadow:0 14px 28px rgba(28,26,23,.3)}
+.why-btn-ic{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:linear-gradient(180deg,#f0d49a,#c79c58);color:var(--w-ink)}
+.why-btn svg.i{width:16px;height:16px;stroke-width:1.8;transition:transform .25s}
+.why-btn:hover svg.i{transform:translateX(3px)}
 
-/* solid gold icons (no circle) */
-.why-ic,.why-card:hover .why-ic{background:none;border:0;color:var(--why-gold);width:56px;height:56px}
-.why-ic svg.i{width:38px;height:38px;fill:#d6aa52;fill:url(#goldG) #d6aa52;stroke:#9a6a2a;stroke-width:1.1;filter:drop-shadow(0 3px 4px rgba(150,100,30,.3));transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
-.why-card:hover .why-ic svg.i{transform:translateY(-2px) scale(1.08)}
-.why-card b{color:#1c1a17}
-.why-card span:not(.why-ic){color:#6f6252}
+.why-cards{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.4vw,18px);counter-reset:w}
+.why-card{counter-increment:w;position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:20px;align-items:center;text-align:left;
+ padding:clamp(20px,2vw,28px) clamp(20px,2.2vw,30px);border-radius:18px;background:#fff;border:1px solid var(--w-line);
+ box-shadow:0 8px 22px rgba(120,84,30,.07);
+ transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .35s,box-shadow .35s}
+.why-card::after{content:counter(w,decimal-leading-zero);position:absolute;top:14px;right:18px;font-family:var(--serif);font-size:15px;letter-spacing:.06em;color:rgba(167,123,54,.5)}
+.why-card:hover{transform:translateY(-4px);border-color:var(--w-gold2);box-shadow:0 18px 36px rgba(120,84,30,.16)}
+.why-ic{grid-row:1/3;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;color:var(--w-gold);
+ border:1px solid #dfc794;background:linear-gradient(180deg,#fffaf0,#f7e9c9);transition:background .3s,color .3s,border-color .3s}
+.why-ic svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.why-card:hover .why-ic{background:var(--w-ink);border-color:var(--w-ink);color:#f0d49a}
+.why-card b{align-self:end;font-size:15px;font-weight:500;letter-spacing:.02em;line-height:1.25;color:var(--w-ink)}
+.why-card span:not(.why-ic){align-self:start;margin-top:3px;font-size:12px;letter-spacing:.04em;color:#7b756b}
+
+/* tablet: copy on top, tiles below */
+@media(max-width:960px){
+ .why{grid-template-columns:1fr;gap:30px;padding:36px clamp(22px,5vw,44px)}
+ .why::before{width:360px;height:360px;top:-150px;right:-120px}
+}
+/* phone: compact. Smaller heading, text, button and tiles (icon above the text) so the section does not take over the screen */
+@media(max-width:640px){
+ .why{margin-top:22px;padding:24px 16px 16px;border-radius:18px;gap:18px}
+ .why::before{width:190px;height:190px;top:-80px;right:-70px;opacity:.45}
+ .why-eyebrow{font-size:9.5px;letter-spacing:.22em;gap:10px}
+ .why-eyebrow::after{width:34px}
+ .why h3{margin-top:10px;font-size:clamp(26px,7.6vw,31px);line-height:1.08}
+ .why-lede{margin-top:10px;font-size:12.5px;line-height:1.6}
+ .why-btn{height:44px;margin-top:16px;gap:12px;padding:0 5px 0 20px;font-size:11px;letter-spacing:.12em;box-shadow:0 8px 18px rgba(28,26,23,.2)}
+ .why-btn-ic{width:34px;height:34px}
+ .why-btn svg.i{width:14px;height:14px}
+ .why-cards{gap:8px}
+ .why-card{grid-template-columns:1fr;justify-items:start;align-content:start;row-gap:0;padding:12px 12px 12px;border-radius:14px;box-shadow:0 4px 12px rgba(120,84,30,.06)}
+ .why-card::after{top:10px;right:11px;font-size:11.5px}
+ .why-ic{grid-row:auto;width:38px;height:38px;margin-bottom:9px}
+ .why-ic svg.i{width:19px;height:19px}
+ .why-card b{font-size:12.5px;letter-spacing:.01em}
+ .why-card span:not(.why-ic){margin-top:2px;font-size:10.5px;letter-spacing:.02em}
+}
+@media(max-width:360px){.why{padding:22px 14px 14px}.why-card{padding:11px 10px}.why-card b{font-size:12px}.why-card span:not(.why-ic){font-size:10px}}
+@media(prefers-reduced-motion:reduce){.why-card,.why-btn,.why-btn svg.i,.why-ic{transition:none}.why-card:hover,.why-btn:hover{transform:none}}
+
 
 /* =====================================================================
-   CUSTOMER REVIEWS (champagne look, same background as "Why choose Velantis")
-   Left: heading. Right: a sliding row of 7 review cards with round arrows.
+   CUSTOMER REVIEWS (clean ivory + champagne gold, no box)
+   Desktop: heading + text + "Add review" on the left, the two round arrows on the right of the heading, then a full-width row of review cards (4 per view).
+   Tablet: 2 cards per view. Phone: swipe row (one card and a peek of the next), arrows hidden.
+   Each card: gold stars, the quote in the serif font, a thin line, then the customer photo and "Name, City".
    Profile pictures: put the image path in the <img src=""> of each review in index.html; until then a gold silhouette shows.
-   Quick tuning: card width = flex-basis of .rv-card (3 per row on desktop), avatar size = .rv-av width/height.
+   Quick tuning: cards per view = flex-basis of .rv-card, gold = #a77b36 / #d6b074.
    ===================================================================== */
-.rv-box{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,2.3fr);align-items:center;gap:clamp(28px,4vw,64px);
- padding:clamp(30px,3.4vw,52px) clamp(28px,3.6vw,56px)}
-.rv-eyebrow{display:flex;align-items:center;gap:14px;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#2b221b}
-.rv-eyebrow::after{content:"";width:clamp(30px,4vw,60px);border-top:1px solid #b98f52}
-.rv-copy h2{margin-top:14px;font-size:clamp(32px,3.1vw,46px);line-height:1.06;font-weight:500;color:#1c1a17}
-.rv-lede{margin-top:14px;max-width:20em;font-size:13px;line-height:1.65;color:#4b3f33}
+.rv-box{--rv-gold:#a77b36;--rv-gold2:#d6b074;--rv-ink:#1c1a17;--rv-line:#eadfc8;--rv-gap:18px;--rv-wp:clamp(24px,4vw,72px);
+ position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(26px,3vw,44px)}
+.rv-eyebrow{display:flex;align-items:center;gap:14px;font-size:10.5px;font-weight:500;letter-spacing:.26em;text-transform:uppercase;color:var(--rv-gold)}
+.rv-eyebrow::after{content:"";width:clamp(36px,5vw,80px);height:1px;background:linear-gradient(90deg,var(--rv-gold2),transparent)}
+.rv-copy h2{margin-top:14px;font-size:clamp(34px,3.6vw,54px);line-height:1.05;font-weight:500;color:var(--rv-ink)}
+.rv-lede{margin-top:14px;max-width:28em;font-size:14px;line-height:1.7;color:#5d574e}
+.rv-copy .sr-cta{margin-top:22px}
 
-.rv-slider{position:relative;min-width:0}
-.rv-track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:6px 2px 14px;outline-offset:6px}
+.rv-slider{position:static;min-width:0}
+.rv-track{display:flex;gap:var(--rv-gap);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:8px 2px 20px;margin:0 -2px;outline-offset:6px}
 .rv-track::-webkit-scrollbar{display:none}
-.rv-card{flex:0 0 calc((100% - 32px)/3);min-width:230px;scroll-snap-align:start;display:flex;flex-direction:column;padding:22px 22px 20px;border-radius:20px;
- background:#fff;border:1px solid rgba(222,192,142,.55);
- box-shadow:0 10px 24px rgba(150,106,40,.1);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s}
-.rv-card:hover{transform:translateY(-4px);border-color:#cfa766;box-shadow:0 16px 32px rgba(150,106,40,.2)}
-.rv-top{display:flex;align-items:center;gap:14px}
-.rv-av{position:relative;flex:none;width:58px;height:58px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#f3dfb6,#d6aa52);border:2px solid #fff;box-shadow:0 4px 10px rgba(150,100,30,.25)}
+
+.rv-card{position:relative;flex:0 0 calc((100% - 3*var(--rv-gap))/4);min-width:250px;scroll-snap-align:start;
+ display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr auto;grid-template-areas:"st st" "qt qt" "av nm";column-gap:14px;align-items:center;
+ padding:24px 22px 20px;border-radius:20px;background:#fff;border:1px solid var(--rv-line);box-shadow:0 10px 26px rgba(120,84,30,.07);
+ transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s}
+.rv-card:hover{transform:translateY(-4px);border-color:var(--rv-gold2);box-shadow:0 18px 36px rgba(120,84,30,.15)}
+.rv-card::before{content:"\201C";position:absolute;top:12px;right:20px;font-family:var(--serif);font-size:76px;line-height:1;color:rgba(167,123,54,.2);pointer-events:none}
+.rv-top{display:contents}
+.rv-stars{grid-area:st;justify-self:start}
+.rv-card q{grid-area:qt;align-self:stretch;display:block;quotes:none;margin:16px 0 18px;padding-bottom:18px;border-bottom:1px solid #f0e6d2;
+ font-family:var(--serif);font-size:19px;font-weight:500;line-height:1.42;color:#2b221b}
+.rv-av{grid-area:av;position:relative;flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#f3dfb6,#d6aa52);border:2px solid #fff;box-shadow:0 0 0 1px #dfc794}
 .rv-ph{position:absolute;inset:0;width:100%;height:100%;fill:rgba(255,255,255,.85);stroke:none}
 .rv-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .rv-av img:not([src]),.rv-av img[src=""]{visibility:hidden}
-.rv-stars{color:#b08036;letter-spacing:3px;font-size:14px;text-shadow:0 1px 0 rgba(255,255,255,.7)}
-.rv-card q{display:block;quotes:none;margin:16px 0 18px;font-size:13.5px;line-height:1.6;color:#2b221b}
-.rv-card b{margin-top:auto;font-size:11.5px;font-weight:500;color:#4b3f33}
+.rv-card b{grid-area:nm;margin:0;font-size:13px;font-weight:500;letter-spacing:.02em;line-height:1.3;color:var(--rv-ink)}
 
-.rv-arrow{position:absolute;top:50%;z-index:2;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#2b221b;
- background:#fff;border:1px solid rgba(222,192,142,.7);box-shadow:0 6px 16px rgba(120,84,30,.2);transition:background .2s,color .2s,opacity .2s}
-.rv-arrow.l{left:-21px}
-.rv-arrow.r{right:-21px}
+/* round arrows: top right, level with the heading */
+.rv-arrow{position:absolute;top:4px;z-index:2;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--rv-ink);
+ background:#fff;border:1px solid #dfc794;box-shadow:0 6px 16px rgba(120,84,30,.12);transition:background .2s,color .2s,opacity .2s,transform .2s}
+.rv-arrow.l{left:auto;right:58px}
+@media(min-width:961px){.rv-copy h2 br{display:none}.rv-arrow{top:30px}}
+.rv-arrow.r{right:0}
 .rv-arrow svg.i{width:18px;height:18px;stroke-width:1.8}
-.rv-arrow:hover:not(:disabled){background:#1c100b;color:#f6ead2}
+.rv-arrow:hover:not(:disabled){background:var(--rv-ink);border-color:var(--rv-ink);color:#f0d49a;transform:translateY(-2px)}
 .rv-arrow:disabled{opacity:.4;cursor:default}
-
-@media(max-width:960px){
- .rv-box{grid-template-columns:1fr;gap:26px}
- .rv-card{flex-basis:46%}
- .rv-arrow.l{left:-10px}
- .rv-arrow.r{right:-10px}
-}
-@media(max-width:640px){
- .rv-card{flex-basis:84%}
- .rv-arrow{display:none}
-}
 
 /* review stars: realistic gold stars (shaded gold gradient, lit left facet, soft shadow). Size = width/height below. */
 .rv-stars{display:flex;flex:none;gap:2px;font-size:0;letter-spacing:0;text-shadow:none}
-.rv-stars svg{width:20px;height:20px;fill:url(#starG) #f2b92f;stroke:#b57a14;stroke-width:.7;stroke-linejoin:round;filter:drop-shadow(0 1.5px 1.5px rgba(150,95,10,.35))}
+.rv-stars svg{width:18px;height:18px;fill:url(#starG) #f2b92f;stroke:#b57a14;stroke-width:.7;stroke-linejoin:round;filter:drop-shadow(0 1.5px 1.5px rgba(150,95,10,.3))}
+
+@media(max-width:1199px){.rv-card{flex-basis:calc((100% - 2*var(--rv-gap))/3)}}
+@media(max-width:960px){
+ .rv-card{flex-basis:calc((100% - var(--rv-gap))/2)}
+ .rv-arrow{top:0;width:42px;height:42px}.rv-arrow.l{right:52px}
+}
+@media(max-width:640px){
+ .rv-box{--rv-gap:12px;gap:20px}
+ .rv-eyebrow{font-size:9.5px;letter-spacing:.22em;gap:10px}
+ .rv-eyebrow::after{width:34px}
+ .rv-copy h2{margin-top:10px;font-size:clamp(28px,8vw,33px);line-height:1.08}
+ .rv-lede{margin-top:10px;font-size:13px;line-height:1.6}
+ .rv-copy .sr-cta{margin-top:16px}
+ .rv-arrow{display:none}
+ /* the row bleeds to the screen edges so the next card peeks in */
+ .rv-track{margin:0 calc(-1*var(--rv-wp));padding:6px var(--rv-wp) 16px;scroll-padding-left:var(--rv-wp)}
+ .rv-card{flex-basis:82%;min-width:0;padding:20px 18px 16px;border-radius:18px}
+ .rv-card::before{top:10px;right:16px;font-size:60px}
+ .rv-card q{margin:12px 0 14px;padding-bottom:14px;font-size:17.5px}
+ .rv-av{width:42px;height:42px}
+ .rv-card b{font-size:12.5px}
+ .rv-stars svg{width:16px;height:16px}
+}
+@media(prefers-reduced-motion:reduce){.rv-card,.rv-arrow{transition:none}.rv-card:hover,.rv-arrow:hover:not(:disabled){transform:none}}
 
 /* ===== NEWSLETTER BANNER (after the customer reviews) =====
    Dark espresso band with a gold glow, the gold watch picture on the right (/assets/images/luxury-gold-watch.webp),
@@ -749,6 +787,12 @@ section{padding:64px 0 0}
    the page normally. Fade length = .3s below. Every page must load this file (style.css). */
 @view-transition{navigation:auto}
 ::view-transition-group(root){animation-duration:.3s}
+/* BOTTOM NAV STAYS PUT while pages change: the nav gets its own layer, so it is not faded out and back in with the rest of the page.
+   Every page has the same nav in the same place, so the new page's nav simply takes over the old one with no fade and no flicker. */
+.mnav{view-transition-name:mnav}
+::view-transition-group(mnav){animation:none}
+::view-transition-old(mnav){display:none}
+::view-transition-new(mnav){animation:none}
 @media(prefers-reduced-motion:reduce){
  @view-transition{navigation:none}
 }

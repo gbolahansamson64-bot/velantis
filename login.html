@@ -40,6 +40,12 @@
   <!-- Back button: takes people back to the page they came from (wired in auth.js) -->
   <a class="au-prev" id="auPrev" href="index.html" aria-label="Go back to the page you came from"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></a>
 
+  <!-- Round gold badge: only shown on the "Forgot password" view (key icon; turns into an envelope once the email is sent) -->
+  <div class="fp-badge" id="fpBadge" aria-hidden="true">
+   <svg class="fp-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg>
+   <svg class="fp-sent" viewBox="0 0 24 24"><path d="M21 12.5V7.5A2.5 2.5 0 0018.5 5h-13A2.5 2.5 0 003 7.5v9A2.5 2.5 0 005.5 19H12"/><path d="M3.5 7.5l8.5 6 8.5-6"/><path d="M15.5 18l2 2 4-4.5"/></svg>
+  </div>
+
   <h1 class="au-title" id="auTitle">Welcome back</h1>
   <p class="au-sub" id="auSub">Sign in to your VELANTIS account</p>
 
@@ -93,6 +99,32 @@
    </label>
    <button type="submit" class="au-go"><span>Create Account</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
    <p class="au-foot">Already a member? <button type="button" class="au-link" data-go="in">Sign in</button></p>
+  </form>
+
+  <!-- FORGOT PASSWORD: opens from the "Forgot password?" link on the Sign In form (wired in auth.js). Step 1 = type your email. Step 2 (#fpDone) = "check your email" screen.
+       It lives inside this same card, so the page, the colours and the fields match the sign in form. Also opens from login.html#forgot -->
+  <form class="au-pane" id="paneForgot" novalidate hidden>
+   <div id="fpForm">
+    <label class="au-in" for="fpEmail">
+     <svg class="au-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg>
+     <input type="email" id="fpEmail" name="email" placeholder="Email address" autocomplete="email" required>
+    </label>
+    <button type="submit" class="au-go" id="fpSend"><span>Send Reset Link</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <p class="fp-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span>Private and secure. Only you can reset your password.</span></p>
+    <p class="au-foot">Remembered it? <button type="button" class="au-link" id="fpBack">Back to sign in</button></p>
+   </div>
+
+   <div id="fpDone" hidden>
+    <p class="fp-mail"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg><b id="fpAddr"></b></p>
+    <ul class="fp-tips">
+     <li>Open the email and tap the reset link.</li>
+     <li>Not there? Look in your spam or promotions folder.</li>
+     <li>Typed the wrong address? Use a different email below.</li>
+    </ul>
+    <button type="button" class="au-go fp-left" id="fpToSignIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Back to Sign In</span></button>
+    <p class="au-foot">Didn't get it? <button type="button" class="au-link" id="fpResend">Resend email</button><span class="fp-timer" id="fpTimer"></span></p>
+    <p class="fp-alt"><button type="button" class="au-link" id="fpChange">Use a different email</button></p>
+   </div>
   </form>
 
  </section>

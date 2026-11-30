@@ -40,6 +40,9 @@
 <link rel="stylesheet" href="/assets/css/loader.css">
 <link rel="stylesheet" href="/assets/css/shop.css">
 <link rel="stylesheet" href="/assets/css/smooth-scroll.css">
+<!-- NO BLANK SCREEN when arriving from another page: the browser keeps showing the page you left until this page is fully built (header, products, loader).
+     It waits for the empty #pageReady marker at the bottom of this file. Browsers that do not know this tag simply ignore it. -->
+<link rel="expect" href="#pageReady" blocking="render">
 </head>
 <body data-page="shop">
 
@@ -239,6 +242,7 @@
 
 <script src="/assets/js/shop.js"></script>
 <script src="/assets/js/loader.js"></script>
+<div id="pageReady"></div><!-- marker for the line in the <head>: keep it after shop.js and loader.js -->
 <script src="/assets/js/live-chat.js" data-logo="/assets/images/velantis-chat-profile.webp"></script>
 <script src="/assets/js/smooth-scroll.js"></script>
 </body>

@@ -747,30 +747,50 @@ window.VelantisCart=window.VelantisCart||(()=>{
 })();
 
 /* ---------- KEYBOARD vs BOTTOM NAV (phones + tablets) ----------
-   When the on-screen keyboard opens (tapping an email / password / search / chat box...) the bottom nav bar (Home, About, Shop, Contact, Account)
-   is hidden so the keyboard simply covers that area instead of pushing the buttons up above it. It comes back as soon as the keyboard closes. */
+   The bottom nav (Home, Shop, Account) must NEVER move because of the phone keyboard: it is not pushed up above it, not hidden, and it does not
+   jump back when the keyboard closes. The keyboard just opens over it and closes again, and the nav stays exactly where it was.
+   How: the moment a typing box gets focus (before the screen shrinks) the nav is pinned to the pixel position it already has. When the screen
+   is back to full height after the keyboard is gone, the normal "stick to the bottom" rule is given back, which is the same position, so nothing visibly moves.
+   header.js and auth.js (login page, which only loads header.js for signed-in people) both carry this block; the data-kbnav flag makes only one of them run. */
 (()=>{
- const root=document.documentElement,vv=window.visualViewport,mq=matchMedia('(max-width:960px)');
- const st=document.createElement('style');
- st.textContent='html.kb-open .mnav{visibility:hidden;transform:translateY(100%);pointer-events:none}';
- document.head.appendChild(st);
+ if(document.documentElement.hasAttribute('data-kbnav'))return;
+ document.documentElement.setAttribute('data-kbnav','');
+ const vv=window.visualViewport,mq=matchMedia('(max-width:960px)');
  const isField=el=>!!(el&&el.matches&&el.matches('textarea,select,[contenteditable="true"],input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=reset]):not([type=range]):not([type=file]):not([type=color]):not([type=image])'));
  const size=()=>Math.min(window.innerHeight,vv?vv.height:1e9);
- let base=0,shrunk=false,t;
- const shut=()=>{root.classList.remove('kb-open');shrunk=false};
+ let base=0,pinned=false,shrunk=false,t,safety;
+ const pin=()=>{
+  const n=document.querySelector('.mnav');if(!n||pinned)return;
+  const r=n.getBoundingClientRect();if(!r.height)return;
+  n.style.top=r.top+'px';n.style.bottom='auto';
+  pinned=true;shrunk=false;base=Math.max(window.innerHeight,vv?vv.height:0);
+ };
+ const release=()=>{
+  clearTimeout(safety);
+  const n=document.querySelector('.mnav');
+  if(n&&pinned){n.style.top='';n.style.bottom=''}
+  pinned=false;shrunk=false;
+ };
  const onField=e=>{
   if(!isField(e.target)||!mq.matches)return;
-  clearTimeout(t);
-  if(!root.classList.contains('kb-open')){base=Math.max(window.innerHeight,vv?vv.height:0);shrunk=false;root.classList.add('kb-open')}
+  clearTimeout(t);clearTimeout(safety);pin();
  };
  document.addEventListener('focusin',onField);
  document.addEventListener('click',e=>{if(e.target===document.activeElement)onField(e)}); /* tapping a box that is still focused after the keyboard was closed */
- document.addEventListener('focusout',()=>{clearTimeout(t);t=setTimeout(()=>{if(!isField(document.activeElement))shut()},150)});
- const check=()=>{ /* keyboard closed with the phone's own button while the box is still focused: the screen grows back, so show the nav again */
-  if(!root.classList.contains('kb-open'))return;
+ document.addEventListener('focusout',()=>{
+  clearTimeout(t);
+  t=setTimeout(()=>{
+   if(!pinned||isField(document.activeElement))return;
+   if(size()>=base-80)release();else{clearTimeout(safety);safety=setTimeout(release,1500)} /* keyboard still sliding down: wait until the screen is full height again */
+  },150);
+ });
+ const check=()=>{
+  if(!pinned)return;
   const cur=size();
-  if(cur<base-120)shrunk=true;else if(shrunk&&cur>=base-80)shut();
+  if(cur<base-120)shrunk=true;
+  else if(shrunk&&cur>=base-80)release(); /* screen is full height again (keyboard closed, even with the phone's own button) */
  };
  window.addEventListener('resize',check);if(vv)vv.addEventListener('resize',check);
- window.addEventListener('pageshow',shut);
+ window.addEventListener('orientationchange',release);
+ window.addEventListener('pageshow',release);
 })();

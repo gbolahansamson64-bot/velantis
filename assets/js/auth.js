@@ -162,13 +162,59 @@
   if(!API().google){say('Google sign-in is not connected yet. Please use your email for now.');return}
   try{const u=await API().google();if(u){save(u);flagWelcome(u,u.isNew);goBack()}}catch(err){say((err&&err.message)||'Google sign-in did not complete.',true)}
  });
- $('auForgot').addEventListener('click',async e=>{
-  e.preventDefault();
-  const email=$('inEmail'),v=email.value.trim();
-  if(!API().forgot){say('Password reset is not connected yet.');return}
-  if(!okEmail(v))return bad(email,'Type your email above first, then tap "Forgot password?".');
-  try{await API().forgot(v);say('If that email has an account, a reset link is on its way.')}catch(err){say((err&&err.message)||'Could not send the reset link.',true)}
+ /* ---------- FORGOT PASSWORD (its own view inside the same card) ----------
+    "Forgot password?" opens it: the tabs, Google button and forms are hidden (auth.css, .is-forgot) and the email form + "check your email" screen show instead.
+    The email is sent with window.VelantisAuth.forgot(email) (see the top of this file). Until a server is connected this demo goes straight to the
+    "check your email" screen. login.html#forgot opens this view directly. The round back button, Escape and "Back to sign in" all return to Sign In. */
+ const card=$('auCard'),pF=$('paneForgot'),fpEmail=$('fpEmail'),fpForm=$('fpForm'),fpDone=$('fpDone'),fpBadge=$('fpBadge'),fpSend=$('fpSend');
+ const FP_COPY=['Forgot password?','Enter the email linked to your VELANTIS account and we will send you a link to reset your password.'];
+ let fpClock=0;
+ function fpStop(){clearInterval(fpClock);fpClock=0;$('fpResend').disabled=false;$('fpTimer').textContent=''}
+ function fpStart(){ /* 30 second wait before "Resend email" works again */
+  fpStop();let n=30;$('fpResend').disabled=true;$('fpTimer').textContent=' in 0:30';
+  fpClock=setInterval(()=>{n--;if(n<=0){fpStop();return}$('fpTimer').textContent=' in 0:'+String(n).padStart(2,'0')},1000);
+ }
+ function fpStep(sent){ /* false = type your email, true = "check your email" */
+  fpForm.hidden=sent;fpDone.hidden=!sent;fpBadge.classList.toggle('is-sent',sent);
+  $('auTitle').textContent=sent?'Check your email':FP_COPY[0];
+  $('auSub').textContent=sent?'If that email has an account, a reset link is on its way to:':FP_COPY[1];
+  document.title=(sent?'Check Your Email':'Forgot Password')+' | Velantis';
+ }
+ function openForgot(focus){
+  const typed=$('inEmail').value.trim();
+  card.classList.add('is-forgot');pF.hidden=false;say('');clearBad();fpStop();fpStep(false);
+  if(typed)fpEmail.value=typed; /* the email already typed on the sign in form is carried over */
+  try{history.replaceState(null,'',location.pathname+location.search+'#forgot')}catch(e){}
+  if(focus)fpEmail.focus({preventScroll:true});
+ }
+ function closeForgot(){
+  if(!card.classList.contains('is-forgot'))return;
+  card.classList.remove('is-forgot');pF.hidden=true;fpStop();
+  setTab('in',true); /* puts the Sign In title, tab, page title and focus back */
+ }
+ async function sendReset(v,again){
+  fpSend.disabled=true;say('');
+  try{
+   if(API().forgot)await API().forgot(v); /* demo: with no server this simply moves on. Connect window.VelantisAuth.forgot to really send it */
+   $('fpAddr').textContent=v;fpStep(true);fpStart();
+   if(again)say('Reset link sent again.');
+  }catch(err){say((err&&err.message)||'Could not send the reset link. Please try again.',true)}
+  finally{fpSend.disabled=false}
+ }
+ $('auForgot').addEventListener('click',e=>{e.preventDefault();openForgot(true)});
+ pF.addEventListener('submit',e=>{
+  e.preventDefault();clearBad();
+  const v=fpEmail.value.trim();
+  if(!okEmail(v))return bad(fpEmail,'Please enter a valid email address.');
+  sendReset(v,false);
  });
+ $('fpBack').addEventListener('click',closeForgot);
+ $('fpToSignIn').addEventListener('click',closeForgot);
+ $('fpResend').addEventListener('click',()=>{const v=$('fpAddr').textContent;if(v)sendReset(v,true)});
+ $('fpChange').addEventListener('click',()=>{fpStop();say('');fpStep(false);fpEmail.focus({preventScroll:true});fpEmail.select()});
+ /* the round back button: while this view is open it returns to Sign In instead of leaving the page (capture phase = runs before the page-back code above) */
+ if($('auPrev'))$('auPrev').addEventListener('click',e=>{if(card.classList.contains('is-forgot')){e.preventDefault();e.stopImmediatePropagation();closeForgot()}},true);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeForgot()});
 
  /* ---------- ACCOUNT PAGE (signed in) ---------- */
  const readUser=()=>{try{const u=JSON.parse(localStorage.getItem(KEY)||'null');return u&&typeof u==='object'&&(u.name||u.email)?u:null}catch(e){return null}};
@@ -334,7 +380,57 @@
  window.addEventListener('storage',e=>{if(!e.key||e.key===KEY||e.key.indexOf(PHOTO)===0||(window.VelantisFavs&&e.key.indexOf(window.VelantisFavs.BASE)===0))render()});
  window.addEventListener('pageshow',render);
 
- /* login.html#signup opens the Create Account tab */
+ /* login.html#signup opens the Create Account tab, login.html#forgot opens Forgot password */
  setTab(location.hash==='#signup'?'up':'in',false);
+ if(location.hash==='#forgot')openForgot(false); /* login.html#forgot opens the Forgot password view */
  render();
+})();
+
+/* ---------- KEYBOARD vs BOTTOM NAV (phones + tablets) ----------
+   The bottom nav (Home, Shop, Account) must NEVER move because of the phone keyboard: it is not pushed up above it, not hidden, and it does not
+   jump back when the keyboard closes. The keyboard just opens over it and closes again, and the nav stays exactly where it was.
+   How: the moment a typing box gets focus (before the screen shrinks) the nav is pinned to the pixel position it already has. When the screen
+   is back to full height after the keyboard is gone, the normal "stick to the bottom" rule is given back, which is the same position, so nothing visibly moves.
+   header.js and auth.js (login page, which only loads header.js for signed-in people) both carry this block; the data-kbnav flag makes only one of them run. */
+(()=>{
+ if(document.documentElement.hasAttribute('data-kbnav'))return;
+ document.documentElement.setAttribute('data-kbnav','');
+ const vv=window.visualViewport,mq=matchMedia('(max-width:960px)');
+ const isField=el=>!!(el&&el.matches&&el.matches('textarea,select,[contenteditable="true"],input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=reset]):not([type=range]):not([type=file]):not([type=color]):not([type=image])'));
+ const size=()=>Math.min(window.innerHeight,vv?vv.height:1e9);
+ let base=0,pinned=false,shrunk=false,t,safety;
+ const pin=()=>{
+  const n=document.querySelector('.mnav');if(!n||pinned)return;
+  const r=n.getBoundingClientRect();if(!r.height)return;
+  n.style.top=r.top+'px';n.style.bottom='auto';
+  pinned=true;shrunk=false;base=Math.max(window.innerHeight,vv?vv.height:0);
+ };
+ const release=()=>{
+  clearTimeout(safety);
+  const n=document.querySelector('.mnav');
+  if(n&&pinned){n.style.top='';n.style.bottom=''}
+  pinned=false;shrunk=false;
+ };
+ const onField=e=>{
+  if(!isField(e.target)||!mq.matches)return;
+  clearTimeout(t);clearTimeout(safety);pin();
+ };
+ document.addEventListener('focusin',onField);
+ document.addEventListener('click',e=>{if(e.target===document.activeElement)onField(e)}); /* tapping a box that is still focused after the keyboard was closed */
+ document.addEventListener('focusout',()=>{
+  clearTimeout(t);
+  t=setTimeout(()=>{
+   if(!pinned||isField(document.activeElement))return;
+   if(size()>=base-80)release();else{clearTimeout(safety);safety=setTimeout(release,1500)} /* keyboard still sliding down: wait until the screen is full height again */
+  },150);
+ });
+ const check=()=>{
+  if(!pinned)return;
+  const cur=size();
+  if(cur<base-120)shrunk=true;
+  else if(shrunk&&cur>=base-80)release(); /* screen is full height again (keyboard closed, even with the phone's own button) */
+ };
+ window.addEventListener('resize',check);if(vv)vv.addEventListener('resize',check);
+ window.addEventListener('orientationchange',release);
+ window.addEventListener('pageshow',release);
 })();
