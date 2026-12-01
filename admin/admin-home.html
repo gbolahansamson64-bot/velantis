@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Overview | Velantis Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/images/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
+<meta name="theme-color" content="#0e0d0c">
+<style>
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/cormorant-garamond-latin.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/jost-latin.woff2) format('woff2')}
+</style>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/jost-latin.woff2" crossorigin>
+<!-- Admin styles are separate from the customer site: the shop's style.css is NOT loaded here -->
+<link rel="stylesheet" href="/admin/assets/css/admin.css">
+</head>
+<body class="adm-body" data-page="overview">
+<a class="skip" href="#admMain">Skip to content</a>
+
+<div class="adm">
+  <!-- sidebar + top bar are built by admin-shell.js so every admin page shares them -->
+  <aside class="adm-sb" id="admSidebar" aria-label="Sidebar"></aside>
+
+  <div class="adm-main">
+    <header class="adm-top" id="admTop"></header>
+
+    <main class="adm-content" id="admMain">
+      <div class="ov-head">
+        <div>
+          <h1>Overview</h1>
+          <p class="ov-hi" id="ovGreeting">Good evening.</p>
+          <p class="ov-sub">Here’s what’s happening with your store today.</p>
+        </div>
+        <div class="range" id="ovRangeDd">
+          <span class="sr" id="ovRangeLbl">Date range</span>
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <!-- our own dropdown (no browser select) -->
+          <button type="button" class="dd-btn" id="ovRange" aria-haspopup="listbox" aria-expanded="false" aria-controls="ovRangeMenu" aria-labelledby="ovRangeLbl ovRangeVal"><span id="ovRangeVal">Last 30 days</span></button>
+          <ul class="pop dd-menu" id="ovRangeMenu" role="listbox" tabindex="-1" aria-labelledby="ovRangeLbl" hidden>
+            <li role="option" id="ovR-today" data-v="today">Today</li>
+            <li role="option" id="ovR-7d" data-v="7d">Last 7 days</li>
+            <li role="option" id="ovR-30d" data-v="30d">Last 30 days</li>
+            <li role="option" id="ovR-90d" data-v="90d">Last 90 days</li>
+          </ul>
+        </div>
+        <!-- mobile only: visitors pill + report button (hidden on desktop by admin.css) -->
+        <span class="vis-pill"><i></i><b id="ovVisN">–</b> visitors</span>
+        <a class="rep-btn" href="/admin/admin-reports.html" data-soon="Reports"><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 17v-3M12 17v-5M16 17v-2"/></svg>Report</a>
+      </div>
+
+      <p class="alert" id="ovError" role="alert" hidden>The dashboard data could not be loaded. Check admin-api.js and try again.</p>
+
+      <!-- A. key numbers -->
+      <section class="kpis" id="ovKpis" aria-label="Key performance"></section>
+
+      <div class="row-a">
+        <!-- B. sales chart -->
+        <section class="card" aria-labelledby="hSales">
+          <div class="card-h">
+            <h2 id="hSales"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17v-6"/><path d="M13 17V7"/><path d="M18 17v-4"/></svg>Sales overview <small id="ovChartSub">Last 30 days</small></h2>
+            <div class="chart-ctl">
+              <ul class="legend"><li><i class="k1"></i>This period</li><li><i class="k2"></i>Previous period</li></ul>
+              <div class="seg" id="ovSeg" role="group" aria-label="Chart range"><button data-r="7d" aria-pressed="false">7D</button><button data-r="30d" aria-pressed="true">30D</button><button data-r="90d" aria-pressed="false">90D</button></div>
+            </div>
+          </div>
+          <div class="chart" id="ovChart"></div>
+        </section>
+
+        <!-- mobile only: "needs attention" band under the chart (hidden on desktop by admin.css) -->
+        <section class="m-attn" aria-label="Needs attention"><ul id="ovAttn"></ul></section>
+
+        <!-- C. live visitors: TEMPORARY sample values from admin-demo-data.js until real visitor tracking is connected -->
+        <section class="card live" aria-labelledby="hLive">
+          <div class="card-h"><h2 id="hLive"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Live visitors</h2><span class="live-tag"><i></i>LIVE</span></div>
+          <p class="live-n" id="ovLiveN">–</p>
+          <p class="live-s"><i></i>visitors right now</p>
+          <div class="bars" id="ovLiveBars" role="img" aria-label="Visitors over the last 30 minutes"></div>
+          <h3 class="mini">Top locations</h3>
+          <ul class="locs" id="ovLocs"></ul>
+          <h3 class="mini">Visitor activity</h3>
+          <ul class="acts" id="ovActivity"></ul>
+        </section>
+      </div>
+
+      <div class="row-b">
+        <!-- D. recent orders -->
+        <section class="card orders" aria-labelledby="hOrders">
+          <div class="card-h"><h2 id="hOrders"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Recent orders</h2><a class="more" href="/admin/admin-orders.html" data-soon="Orders">View all <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></div>
+          <div class="table-w">
+            <table>
+              <caption class="sr">Most recent orders</caption>
+              <thead><tr><th scope="col">Order ID</th><th scope="col">Customer</th><th scope="col">Date</th><th scope="col">Payment method</th><th scope="col">Payment status</th><th scope="col">Fulfilment</th><th scope="col" class="num">Total</th></tr></thead>
+              <tbody id="ovOrders"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- E. top products (real names, prices and photos from the shop catalogue) -->
+        <section class="card" aria-labelledby="hTop">
+          <div class="card-h"><h2 id="hTop"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17v-6"/><path d="M13 17V7"/><path d="M18 17v-4"/></svg>Top products</h2><a class="more" href="/admin/admin-products.html" data-soon="Products">View all <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></div>
+          <ul class="tp" id="ovProducts"></ul>
+        </section>
+
+        <!-- F. store health -->
+        <section class="card" aria-labelledby="hHealth">
+          <div class="card-h"><h2 id="hHealth"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>Store health</h2></div>
+          <div class="health-top"><div class="ring" id="ovRing"></div><p id="ovHealthMsg"></p></div>
+          <ul class="checks" id="ovHealth"></ul>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="adm-scrim" id="admScrim"></div>
+<div class="toast" id="admToast" role="status" aria-live="polite"></div>
+
+<!-- order matters: sample data -> data provider -> shared shell -> this page -->
+<script src="/admin/assets/js/admin-demo-data.js"></script>
+<script src="/admin/assets/js/admin-api.js"></script>
+<script src="/admin/assets/js/admin-shell.js"></script>
+<script src="/admin/assets/js/admin-overview.js"></script>
+</body>
+</html>

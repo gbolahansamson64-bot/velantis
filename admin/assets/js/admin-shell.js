@@ -1,0 +1,174 @@
+/* =====================================================================
+   admin-shell.js  —  the frame shared by EVERY admin page
+   Builds the sidebar and the top bar, and runs search, notifications,
+   the profile menu, the mobile drawer and toasts.
+   To add a page: add it to NAV below, then include this file.
+   A NAV item with built:false only shows a "coming soon" toast; flip it
+   to built:true when the page exists.
+   ===================================================================== */
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const NAV = [
+    { id: 'overview',  label: 'Overview',      icon: 'home',      href: '/admin/admin-home.html',          built: true },
+    { id: 'orders',    label: 'Orders',        icon: 'bag',       href: '/admin/admin-orders.html',        badge: 'orders' },
+    { id: 'products',  label: 'Products',      icon: 'tag',       href: '/admin/admin-products.html' },
+    { id: 'customers', label: 'Customers',     icon: 'users',     href: '/admin/admin-customers.html' },
+    { id: 'analytics', label: 'Analytics',     icon: 'chart',     href: '/admin/admin-analytics.html' },
+    { id: 'live',      label: 'Live Visitors', icon: 'pulse',     href: '/admin/admin-live-visitors.html', dot: true },
+    { id: 'marketing', label: 'Marketing',     icon: 'megaphone', href: '/admin/admin-marketing.html' },
+    { id: 'discounts', label: 'Discounts',     icon: 'percent',   href: '/admin/admin-discounts.html' },
+    { id: 'content',   label: 'Content',       icon: 'file',      href: '/admin/admin-content.html' },
+    { id: 'reviews',   label: 'Reviews',       icon: 'star',      href: '/admin/admin-reviews.html' },
+    { id: 'chat',      label: 'Live Chat',     icon: 'chat',      href: '/admin/admin-live-chat.html',     badge: 'chat' },
+    { id: 'settings',  label: 'Settings',      icon: 'gear',      href: '/admin/admin-settings.html' }
+  ];
+
+  /* stroke icons on a 24px grid, drawn inline so there are no external files */
+  const P = {
+    home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>',
+    bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+    tag: '<path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r=".6" fill="currentColor"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>',
+    chart: '<path d="M3 3v18h18"/><path d="M8 17v-6"/><path d="M13 17V7"/><path d="M18 17v-4"/>',
+    pulse: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+    megaphone: '<path d="m3 11 18-5v12L3 14z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+    percent: '<path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+    file: '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+    star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3L7 14.2 2 9.3l6.9-1z"/>',
+    chat: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/>',
+    gear: '<path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.2a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.8l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.2a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.2a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.8v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.2a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+    search: '<circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.3-4.3"/>',
+    bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/>',
+    cal: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    down: '<path d="m6 9 6 6 6-6"/>',
+    up: '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+    dn: '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+    pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    x: '<path d="M18 6 6 18M6 6l12 12"/>',
+    box: '<path d="M21 8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+    user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+    ext: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/>'
+  };
+  const icon = (n, c) => '<svg class="ic' + (c ? ' ' + c : '') + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + P[n] + '</svg>';
+
+  /* ---------- formatting helpers shared by all admin pages ---------- */
+  const fmt = {
+    naira: n => '₦' + Math.round(n).toLocaleString('en-US'),
+    compact: n => n >= 1e6 ? '₦' + +(n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? '₦' + +(n / 1e3).toFixed(0) + 'K' : '₦' + n,
+    date: t => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+    short: t => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+    hour: t => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric' }),
+    ago: t => { const m = Math.max(1, Math.round((Date.now() - t) / 6e4)); return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; }
+  };
+
+  /* ---------- toast ---------- */
+  let toastTimer;
+  function toast(msg) {
+    const t = $('#admToast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2600);
+  }
+  /* links to pages that do not exist yet only show a message (see NAV / data-soon) */
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-soon]'); if (!a) return;
+    e.preventDefault(); toast((a.dataset.soon || 'This page') + ' is coming in the next step.');
+  });
+
+  /* ---------- small dropdown helper: button + panel, closes on Esc / outside click ---------- */
+  const menus = [];
+  function dropdown(btn, panel, onOpen) {
+    const close = () => { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+    const open = () => { menus.forEach(m => m.close()); panel.hidden = false; btn.setAttribute('aria-expanded', 'true'); onOpen && onOpen(); };
+    btn.addEventListener('click', e => { e.stopPropagation(); panel.hidden ? open() : close(); });
+    panel.addEventListener('click', e => e.stopPropagation());
+    menus.push({ close });
+    return { open, close };
+  }
+  document.addEventListener('click', () => menus.forEach(m => m.close()));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { menus.forEach(m => m.close()); setDrawer(false); } });
+
+  /* ---------- mobile drawer ---------- */
+  function setDrawer(on) {
+    document.body.classList.toggle('drawer-open', on);
+    const b = $('#admMenuBtn'); if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false');
+  }
+
+  /* ---------- build the frame ---------- */
+  async function mount(opts) {
+    const A = window.AdminAPI, active = opts.page;
+    const [me, store, badges] = await Promise.all([A.getAdmin(), A.getStore(), A.getNavBadges()]);
+
+    $('#admSidebar').innerHTML =
+      '<a class="sb-logo" href="/admin/admin-home.html" aria-label="Velantis admin overview"><img src="/assets/images/velantis.webp" width="560" height="280" alt="Velantis"></a>' +
+      '<nav class="sb-nav" aria-label="Admin"><ul>' + NAV.map(n => {
+        const b = n.badge && badges[n.badge] ? '<span class="sb-badge' + (n.badge === 'chat' ? ' red' : '') + '" aria-label="' + badges[n.badge] + ' new">' + badges[n.badge] + '</span>' : '';
+        return '<li><a href="' + n.href + '"' + (n.id === active ? ' aria-current="page"' : '') + (n.built ? '' : ' data-soon="' + n.label + '"') + ' title="' + n.label + '">' +
+          icon(n.icon) + '<span class="sb-label">' + n.label + '</span>' + (n.dot ? '<span class="sb-dot" aria-hidden="true"></span>' : '') + b + '</a></li>';
+      }).join('') + '</ul></nav>' +
+      '<div class="sb-foot"><div class="sb-store"><span class="status ' + (store.online ? 'on' : 'off') + '"></span><span class="sb-label">Store ' + (store.online ? 'online' : 'offline') + '</span></div>' +
+      '<a class="sb-view" href="' + esc(store.url) + '" target="_blank" rel="noopener" title="View store"><span class="sb-label">View Store</span>' + icon('ext') + '</a>' +
+      '<div class="sb-me"><span class="avatar">' + esc(me.initial) + '</span><span class="sb-label"><b>' + esc(me.name) + '</b><small>' + esc(me.role) + '</small></span></div></div>';
+
+    $('#admTop').innerHTML =
+      '<button class="icon-btn menu-btn" id="admMenuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="admSidebar">' + icon('menu') + '</button>' +
+      '<div class="search"><label class="sr" for="admSearch">Search the admin</label>' + icon('search') +
+      '<input id="admSearch" type="search" placeholder="Search products, orders, pages…" autocomplete="off" aria-controls="admResults"><kbd aria-hidden="true">/</kbd>' +
+      '<div class="pop results" id="admResults" role="listbox" hidden></div></div>' +
+      '<div class="top-r"><div class="rel"><button class="icon-btn" id="admBell" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">' + icon('bell') + '<span class="bell-n" id="admBellN" hidden></span></button>' +
+      '<div class="pop notif" id="admNotif" hidden></div></div>' +
+      '<div class="rel"><button class="me-btn" id="admMe" aria-haspopup="true" aria-expanded="false"><span class="avatar dark">' + esc(me.initial) + '</span><span class="me-name">' + esc(me.name) + '</span>' + icon('down', 'sm') + '</button>' +
+      '<div class="pop menu" id="admMeMenu" hidden><div class="menu-head"><b>' + esc(me.name) + '</b><small>' + esc(me.role) + '</small></div>' +
+      '<a href="/admin/admin-settings.html" data-soon="Profile">' + icon('user') + 'My profile</a>' +
+      '<a href="/admin/admin-settings.html" data-soon="Settings">' + icon('gear') + 'Store settings</a>' +
+      '<a href="' + esc(store.url) + '" target="_blank" rel="noopener">' + icon('ext') + 'View store</a>' +
+      '<a href="#" data-soon="Sign out">' + icon('out') + 'Sign out</a></div></div></div>';
+
+    $('#admMenuBtn').addEventListener('click', e => { e.stopPropagation(); setDrawer(!document.body.classList.contains('drawer-open')); });
+    $('#admScrim').addEventListener('click', () => setDrawer(false));
+    $('#admSidebar').addEventListener('click', e => { if (e.target.closest('a')) setDrawer(false); });
+
+    dropdown($('#admMe'), $('#admMeMenu'));
+    initNotifications(A);
+    initSearch(A);
+  }
+
+  async function initNotifications(A) {
+    const panel = $('#admNotif'), badge = $('#admBellN');
+    let list = await A.getNotifications();
+    const draw = () => {
+      const n = list.filter(x => x.unread).length; badge.hidden = !n; badge.textContent = n;
+      panel.innerHTML = '<div class="pop-head"><b>Notifications</b><button class="link" id="admReadAll"' + (n ? '' : ' disabled') + '>Mark all read</button></div><ul>' +
+        list.map(x => '<li class="' + (x.unread ? 'unread' : '') + '"><span class="n-ic">' + icon({ order: 'bag', chat: 'chat', stock: 'box', review: 'star' }[x.type] || 'bell') + '</span><span><b>' + esc(x.title) + '</b><small>' + esc(x.text) + '</small><em>' + fmt.ago(x.time) + '</em></span></li>').join('') + '</ul>';
+      const r = $('#admReadAll'); if (r) r.onclick = () => { list.forEach(x => x.unread = false); draw(); };
+    };
+    draw(); dropdown($('#admBell'), panel);
+  }
+
+  function initSearch(A) {
+    const input = $('#admSearch'), box = $('#admResults'); let seq = 0;
+    const close = () => { box.hidden = true; };
+    menus.push({ close });
+    input.addEventListener('input', async () => {
+      const q = input.value.trim(), id = ++seq; if (!q) return close();
+      const pages = NAV.filter(n => n.label.toLowerCase().includes(q.toLowerCase())).map(n => ({ type: 'Page', label: n.label, sub: 'Admin section', href: n.href, soon: n.built ? '' : n.label }));
+      let rest = []; try { rest = await A.search(q); } catch (e) { }
+      if (id !== seq) return;
+      const all = pages.concat(rest).slice(0, 8);
+      box.innerHTML = all.length ? all.map(r => '<a role="option" href="' + esc(r.href) + '"' + (r.soon ? ' data-soon="' + esc(r.soon) + '"' : '') + '>' + (r.img ? '<img src="' + esc(r.img) + '" alt="" width="36" height="36">' : '<span class="n-ic">' + icon('search') + '</span>') +
+        '<span><b>' + esc(r.label) + '</b><small>' + esc(r.type + ' · ' + r.sub) + '</small></span></a>').join('') : '<p class="empty">No results for “' + esc(q) + '”</p>';
+      box.hidden = false;
+    });
+    input.addEventListener('click', e => e.stopPropagation());
+    box.addEventListener('click', e => { e.stopPropagation(); if (e.target.closest('a')) close(); });
+    document.addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); input.focus(); } });
+  }
+
+  window.Admin = { $, esc, icon, fmt, toast, mount, NAV };
+})();
