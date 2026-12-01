@@ -19,12 +19,12 @@
  };
 
  const SPEED=55;      /* marquee speed in pixels per second (lower = slower) */
- const DISMISS='velantis_announcement_closed'; /* remembers the message the visitor closed, so a new message shows again */
+ const DISMISS='velantis_announcement_closed'; /* remembers the message the visitor closed while they browse (this tab only); a reload / refresh brings the bar back */
  const HIDE_AT=40;    /* px scrolled before the bar slides away and the header returns to the top */
  let bar=null,track=null,cur=null,rt=0;
 
  const safeLink=h=>{h=String(h||'').trim();return /^(https?:\/\/|\/|#|mailto:|tel:)/i.test(h)?h:''};
- const closed=()=>{try{return localStorage.getItem(DISMISS)}catch(e){return null}};
+ const closed=()=>{try{return sessionStorage.getItem(DISMISS)}catch(e){return null}};
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
  function addStyle(){
@@ -120,7 +120,7 @@
   track=document.createElement('div');track.className='ann-tr';
   m.appendChild(track);bar.appendChild(m);
   const x=document.createElement('button');x.type='button';x.className='ann-x';x.setAttribute('aria-label','Close announcement');x.innerHTML='&times;';
-  x.addEventListener('click',()=>{try{localStorage.setItem(DISMISS,text)}catch(e){}hideBar()});
+  x.addEventListener('click',()=>{try{sessionStorage.setItem(DISMISS,text)}catch(e){}hideBar()});
   bar.appendChild(x);
   bar.hidden=false;
   document.body.classList.add('has-ann');
@@ -128,6 +128,8 @@
  }
 
  function init(){
+  try{localStorage.removeItem(DISMISS)}catch(e){} /* older versions remembered the close forever - forget that */
+  try{const n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload')sessionStorage.removeItem(DISMISS)}catch(e){} /* reload / refresh = show it again */
   render(ANNOUNCEMENT);
   window.addEventListener('scroll',onScroll,{passive:true});
   window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{build();measure()},150)});
