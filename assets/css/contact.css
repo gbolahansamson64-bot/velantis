@@ -1,0 +1,280 @@
+/* =====================================================================
+   CONTACT PAGE (contact.css). Load it LAST, after style.css, header.css and footer.css.
+   Every class starts with "cn-" so nothing clashes with the other pages. Colours reuse the site gold / cream / espresso (same family as about.css).
+   Desktop = 3 contact cards, FAQ list, two-column message band. Tablet (960px and under) = stacked band. Phone (640px and under) = one column, zoomed-out sizing.
+   ===================================================================== */
+:root{--cn-top:clamp(92px,7.6vw,116px);--cn-btn:linear-gradient(135deg,#e6c98f,#c9a572);--cn-dark:#120b07}
+body{background:var(--bg);overflow-x:hidden}
+.cn{padding-top:var(--cn-top);padding-bottom:clamp(8px,2vw,24px)}
+.cn-wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,40px)}
+.cn svg.i{width:20px;height:20px}
+.cn-eyebrow{display:flex;align-items:center;gap:14px;font-size:11px;font-weight:500;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+.cn-eyebrow::after{content:"";width:clamp(36px,6vw,72px);border-top:1px solid currentColor;opacity:.7}
+.cn h1,.cn h2,.cn h3{font-family:var(--serif);font-weight:500;color:var(--ink)}
+.cn h2{font-size:clamp(32px,3.6vw,52px);line-height:1.08;letter-spacing:.005em}
+:where(.cn) p{color:#5a544a}
+.cn-btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:12px;height:50px;padding:0 28px;border-radius:999px;background:var(--cn-btn);color:#1a0f0a;font-size:14px;font-weight:500;letter-spacing:.04em;box-shadow:0 8px 22px rgba(168,134,85,.28);transition:transform .25s,box-shadow .25s,filter .25s}
+.cn-btn:hover{transform:translateY(-2px);filter:brightness(1.05);box-shadow:0 12px 28px rgba(168,134,85,.38)}
+.cn-btn.ghost{background:transparent;color:#f3e6cc;border:1.5px solid rgba(214,176,116,.7);box-shadow:none}
+.cn-btn.ghost:hover{background:rgba(214,176,116,.16);box-shadow:none}
+.cn-btn.line{background:transparent;color:var(--ink);border:1.5px solid #c9a572;box-shadow:none}
+.cn-btn.line:hover{background:#fff}
+
+/* ---------- hero (dark photo card, same family as the about page banner) ---------- */
+.cn-hero{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;min-height:clamp(340px,29vw,450px);border-radius:26px;background:var(--cn-dark);border:1px solid rgba(214,176,116,.35);box-shadow:0 22px 50px rgba(40,25,8,.28)}
+.cn-hero-img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:96% 50%;animation:cnZoom 22s ease-in-out infinite alternate}
+.cn-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(14,8,4,.93) 0%,rgba(14,8,4,.8) 36%,rgba(14,8,4,.25) 68%,rgba(14,8,4,.05) 100%)}
+.cn-hero-copy{padding:clamp(30px,4vw,64px) clamp(30px,5vw,80px) clamp(64px,6vw,84px);max-width:740px}
+.cn-hero .cn-eyebrow{color:#c8a96f}
+.cn-hero h1{margin-top:20px;font-size:clamp(40px,4.7vw,68px);line-height:1.06;font-weight:500;color:#fff;letter-spacing:.01em}
+.cn-hero h1 em{display:block;font-style:normal;color:#e0be84}
+.cn-hero p{margin-top:18px;max-width:33em;font-size:clamp(15px,1.25vw,18px);font-weight:300;line-height:1.7;color:#efe6d6}
+.cn-hero .cn-eyebrow+h1+p{color:#efe6d6}
+.cn-hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+@keyframes cnZoom{from{transform:scale(1)}to{transform:scale(1.07)}}
+
+/* ---------- ways to reach us (cards overlap the bottom of the banner, like the about page facts strip) ---------- */
+.cn-ways{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.5vw,22px);margin:clamp(-54px,-4vw,-36px) clamp(12px,3vw,48px) 0;position:relative;z-index:2}
+.cn-way{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:clamp(22px,2.2vw,30px);border-radius:20px;background:linear-gradient(180deg,#fff9ec,#f6ecd7);border:1px solid rgba(168,134,85,.45);box-shadow:0 18px 40px rgba(60,40,10,.14);transition:transform .3s,border-color .3s,box-shadow .3s}
+.cn-way:hover{transform:translateY(-5px);border-color:var(--gold);box-shadow:0 22px 44px rgba(60,40,10,.18)}
+.cn-ic{display:grid;place-items:center;width:54px;height:54px;margin-bottom:6px;border-radius:50%;background:#fff;border:1px solid var(--line);color:var(--gold)}
+.cn-ic svg.i{width:26px;height:26px;stroke-width:1.4}
+.cn-way h2{font-size:clamp(24px,2.1vw,30px);line-height:1.15}
+.cn-way p{font-size:14.5px;line-height:1.65}
+.cn-link{display:inline-flex;align-items:center;gap:8px;margin-top:auto;padding-top:10px;font-size:14px;font-weight:500;letter-spacing:.02em;color:#7f5420;overflow-wrap:anywhere;text-align:left;transition:gap .25s,color .25s}
+.cn-link svg.i{flex:none;width:16px;height:16px}
+.cn-link:hover{gap:12px;color:#5d3d12}
+
+/* ---------- section heads ---------- */
+.cn-sec{padding-top:clamp(56px,7vw,110px)}
+.cn-head{max-width:640px;margin:0 auto clamp(28px,3.6vw,52px);text-align:center}
+.cn-head .cn-eyebrow{justify-content:center}
+.cn-head .cn-eyebrow::before{content:"";width:clamp(36px,6vw,72px);border-top:1px solid currentColor;opacity:.7}
+.cn-head h2{margin:16px 0 14px}
+.cn-head p{font-size:16px;line-height:1.7}
+
+/* ---------- FAQ accordion (plain <details>, works without JavaScript) ---------- */
+.cn-faq{display:grid;gap:12px;max-width:900px;margin:0 auto}
+.cn-q{border-radius:18px;background:#fff;border:1px solid var(--line);transition:border-color .3s,box-shadow .3s,background .3s}
+.cn-q:hover{border-color:rgba(168,134,85,.6)}
+.cn-q[open]{border-color:var(--gold);background:linear-gradient(180deg,#fffdf7,#fbf5e8);box-shadow:0 14px 30px rgba(60,40,10,.1)}
+.cn-q summary{list-style:none;display:flex;align-items:center;gap:clamp(12px,1.6vw,20px);padding:clamp(16px,1.8vw,22px) clamp(16px,2vw,26px);cursor:pointer;border-radius:18px;-webkit-user-select:none;user-select:none}
+.cn-q summary::-webkit-details-marker{display:none}
+.cn-q summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.cn-n{flex:none;font-family:var(--serif);font-size:clamp(20px,1.8vw,24px);font-weight:600;color:#c9a572;min-width:1.7em}
+.cn-q h3{flex:1;min-width:0;font-size:clamp(19px,1.7vw,23px);line-height:1.25;font-weight:600}
+.cn-pm{flex:none;position:relative;width:34px;height:34px;border-radius:50%;background:var(--sand);border:1px solid var(--line);transition:background .3s,border-color .3s,transform .35s}
+.cn-pm::before,.cn-pm::after{content:"";position:absolute;left:50%;top:50%;width:12px;border-top:1.6px solid #8a6a38;transform:translate(-50%,-50%);transition:transform .35s,opacity .3s}
+.cn-pm::after{transform:translate(-50%,-50%) rotate(90deg)}
+.cn-q[open] .cn-pm{background:var(--cn-btn);border-color:transparent;transform:rotate(180deg)}
+.cn-q[open] .cn-pm::before{border-color:#1a0f0a}
+.cn-q[open] .cn-pm::after{transform:translate(-50%,-50%) rotate(0deg);opacity:0}
+.cn-a{padding:0 clamp(16px,2vw,26px) clamp(18px,2vw,24px) calc(clamp(16px,2vw,26px) + clamp(12px,1.6vw,20px) + 1.7em);animation:cnOpen .35s ease both}
+.cn-a p{font-size:15.5px;line-height:1.75}
+.cn-a p+p,.cn-a ol+p{margin-top:12px}
+.cn-a b{font-weight:600;color:var(--ink)}
+.cn-a a{color:#7f5420;border-bottom:1px solid rgba(168,134,85,.6);transition:color .2s}
+.cn-a a:hover{color:#5d3d12}
+.cn-a ol{margin:10px 0 0;padding:0;list-style:none;counter-reset:s;display:grid;gap:8px}
+.cn-a ol li{counter-increment:s;display:flex;align-items:flex-start;gap:12px;font-size:15px;line-height:1.55;color:#5a544a}
+.cn-a ol li::before{content:counter(s);flex:none;display:grid;place-items:center;width:24px;height:24px;margin-top:1px;border-radius:50%;background:var(--sand);border:1px solid var(--line);font-size:12px;font-weight:600;color:#8a6a38}
+@keyframes cnOpen{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* ---------- message band (light cream, same family as the cards and the closing call to action) ---------- */
+.cn-band{position:relative;overflow:hidden;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(26px,5vw,80px);align-items:center;padding:clamp(32px,5.4vw,84px);border-radius:26px;background:radial-gradient(ellipse 60% 90% at 90% 0%,rgba(214,170,82,.18),transparent 70%),linear-gradient(180deg,#fff9ec,#f6ecd7);border:1px solid rgba(168,134,85,.45);box-shadow:0 18px 40px rgba(60,40,10,.12)}
+.cn-band h2{margin:16px 0 0}
+.cn-band h2 em{font-style:normal;color:#a88655}
+.cn-band-txt>p{margin-top:18px;max-width:30em;font-size:16px;line-height:1.75}
+.cn-pts{list-style:none;display:grid;gap:12px;margin-top:26px}
+.cn-pts li{display:flex;align-items:center;gap:14px;font-size:15px;color:var(--ink)}
+.cn-tick{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--cn-btn);color:#1a0f0a}
+.cn-tick svg.i{width:15px;height:15px;stroke-width:2.2}
+.cn-form{display:grid;gap:16px;padding:clamp(20px,2.4vw,32px);border-radius:20px;background:#fff;border:1px solid var(--line);box-shadow:0 14px 32px rgba(60,40,10,.08)}
+.cn-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cn-f{display:grid;gap:7px;min-width:0}
+.cn-f span{font-size:11px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:#8a6a38}
+.cn-f span i{font-style:normal;letter-spacing:.04em;text-transform:none;color:var(--mute)}
+.cn-f input,.cn-f select,.cn-f textarea{width:100%;font:inherit;font-size:15px;color:var(--ink);background:#fffdf8;border:1px solid #e0d4bd;border-radius:12px;padding:13px 15px;outline:0;transition:border-color .25s,background .25s,box-shadow .25s}
+.cn-f textarea{resize:vertical;min-height:120px;line-height:1.6}
+.cn-f select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:42px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a88655' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:18px}
+.cn-f select option{color:#1c1a17;background:#fffaf0}
+.cn-f input::placeholder,.cn-f textarea::placeholder{color:#a79d8c}
+.cn-f input:focus,.cn-f select:focus,.cn-f textarea:focus{border-color:var(--gold);background:#fff;box-shadow:0 0 0 3px rgba(201,165,114,.25)}
+.cn-err{font-size:13.5px;color:#b3412a}
+.cn-form .cn-btn{justify-self:start;border:0}
+
+/* ---------- closing call to action ---------- */
+.cn-cta{display:grid;justify-items:center;gap:6px;text-align:center;padding:clamp(34px,5vw,72px) clamp(20px,4vw,60px);border-radius:26px;border:1px solid rgba(168,134,85,.45);background:radial-gradient(ellipse 46% 80% at 12% 0%,rgba(214,170,82,.2),transparent 70%),linear-gradient(180deg,#f6efe2,#efe5d1)}
+.cn-cta .cn-eyebrow::before{content:"";width:clamp(36px,6vw,72px);border-top:1px solid currentColor;opacity:.7}
+.cn-cta h2{margin:14px 0 12px;max-width:16em}
+.cn-cta p{max-width:34em;font-size:16px;line-height:1.7}
+.cn-cta-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:26px}
+
+/* ---------- scroll reveal (only active when contact.html's small script adds .cn-js, so nothing is ever hidden without JavaScript) ---------- */
+.cn-js .cn-rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.cn-js .cn-rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.cn-hero-img{animation:none}.cn-js .cn-rv{opacity:1;transform:none;transition:none}.cn-way,.cn-btn,.cn-pm{transition:none}.cn-a{animation:none}}
+
+/* ---------- desktop only (961px and up): wider content ---------- */
+@media(min-width:961px){.cn-wrap{max-width:1480px}}
+
+/* ---------- tablet ---------- */
+@media(max-width:960px){
+ .cn{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+ .cn-hero{min-height:0;align-items:flex-start;border-radius:22px}
+ .cn-hero-img{bottom:auto;height:270px;object-position:100% 50%;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 100%);mask-image:linear-gradient(180deg,#000 55%,transparent 100%)}
+ .cn-hero::before{background:linear-gradient(180deg,rgba(14,8,4,.12) 0,rgba(14,8,4,.04) 140px,rgba(14,8,4,.7) 250px,rgba(14,8,4,.96) 300px,rgba(14,8,4,.97) 100%)}
+ .cn-hero-copy{padding:205px clamp(26px,5vw,48px) 70px}
+ .cn-ways{grid-template-columns:1fr;margin:-34px clamp(12px,3vw,32px) 0}
+ .cn-way{display:grid;grid-template-columns:auto 1fr;column-gap:18px;row-gap:2px;align-items:center}
+ .cn-way .cn-ic{grid-row:1/4;margin:0}
+ .cn-way .cn-link{margin-top:0;padding-top:6px}
+ .cn-band{grid-template-columns:1fr}
+}
+/* ---------- phone ---------- */
+@media(max-width:640px){
+ .cn-btn{height:48px;padding:0 22px}
+ .cn-eyebrow{font-size:10px;letter-spacing:.26em;gap:10px}
+ .cn-hero{border-radius:20px;margin-left:-9px;margin-right:-9px}
+ .cn-sec{padding-top:56px}
+ .cn-row{grid-template-columns:1fr}
+ .cn-cta{border-radius:20px}
+ .cn-cta-btns{width:100%}
+ .cn-cta-btns .cn-btn{flex:1 1 100%}
+}
+/* =====================================================================
+   PHONE ONLY (640px and under): scaled-down "zoomed out" sizing, same idea as the about page.
+   Keep this block LAST in the file. Desktop and tablet are not affected.
+   ===================================================================== */
+@media(max-width:640px){
+ .cn{--cn-top:84px}
+ .cn-wrap{padding:0 14px}
+ .cn svg.i{width:18px;height:18px}
+ .cn h2{font-size:clamp(26px,7.4vw,32px)}
+ .cn-eyebrow{font-size:9.5px;letter-spacing:.22em;gap:8px}
+ .cn-btn{height:44px;padding:0 18px;font-size:13px;gap:8px}
+
+ /* top banner */
+ .cn-hero{border-radius:18px}
+ .cn-hero-img{height:230px}
+ .cn-hero-copy{padding:175px 20px 52px}
+ .cn-hero h1{margin-top:14px;font-size:clamp(30px,8.8vw,38px)}
+ .cn-hero p{margin-top:14px;font-size:14px;line-height:1.6}
+ .cn-hero-cta{margin-top:22px;gap:10px}
+ .cn-hero-cta .cn-btn{flex:1 1 120px;padding:0 14px}
+ .cn-hero::before{background:linear-gradient(180deg,rgba(14,8,4,.12) 0,rgba(14,8,4,.04) 120px,rgba(14,8,4,.7) 210px,rgba(14,8,4,.96) 255px,rgba(14,8,4,.97) 100%)}
+
+ /* ways to reach us */
+ .cn-ways{margin:-26px 12px 0;gap:10px}
+ .cn-way{padding:16px;border-radius:16px;column-gap:14px}
+ .cn-ic{width:46px;height:46px}
+ .cn-ic svg.i{width:22px;height:22px}
+ .cn-way h2{font-size:21px}
+ .cn-way p{font-size:13px;line-height:1.55}
+ .cn-link{font-size:13px;padding-top:4px}
+
+ /* faqs */
+ .cn-sec{padding-top:44px}
+ .cn-head{margin-bottom:24px}
+ .cn-head h2{margin:12px 0 10px}
+ .cn-head p{font-size:14.5px;line-height:1.6}
+ .cn-faq{gap:10px}
+ .cn-q,.cn-q summary{border-radius:15px}
+ .cn-q summary{gap:10px;padding:14px 14px}
+ .cn-n{font-size:18px;min-width:1.5em}
+ .cn-q h3{font-size:18px;line-height:1.25}
+ .cn-pm{width:30px;height:30px}
+ .cn-a{padding:0 16px 16px}
+ .cn-a p{font-size:14px;line-height:1.7}
+ .cn-a ol li{font-size:13.5px}
+
+ /* message band */
+ .cn-band{padding:26px 18px;gap:22px;border-radius:18px}
+ .cn-band h2{margin-top:12px}
+ .cn-band-txt>p{margin-top:12px;font-size:14.5px;line-height:1.65}
+ .cn-pts{margin-top:18px;gap:10px}
+ .cn-pts li{font-size:14px}
+ .cn-form{padding:16px;gap:14px;border-radius:16px}
+ .cn-f input,.cn-f select,.cn-f textarea{font-size:16px;padding:12px 13px} /* 16px stops phones zooming in when a field is tapped */
+ .cn-form .cn-btn{justify-self:stretch}
+
+ /* closing call to action */
+ .cn-cta{padding:28px 18px;border-radius:18px}
+ .cn-cta h2{margin:10px 0 8px}
+ .cn-cta p{font-size:14.5px;line-height:1.6}
+ .cn-cta-btns{margin-top:20px;gap:10px}
+}
+
+/* =====================================================================
+   PHONE ONLY (640px and under): COMPACT but easy-to-read sizing (a step between the first zoomed-out version and the extra-compact one).
+   Keep this block LAST in the file. Desktop and tablet are not affected.
+   To make it smaller or bigger, change the font sizes, heights and paddings below.
+   ===================================================================== */
+@media(max-width:640px){
+ .cn{--cn-top:80px}
+ .cn-wrap{padding:0 13px}
+ .cn svg.i{width:17px;height:17px}
+ .cn h2{font-size:clamp(25px,7vw,30px)}
+ .cn-eyebrow{font-size:9.5px;letter-spacing:.22em;gap:8px}
+ .cn-btn{height:42px;padding:0 17px;font-size:13px;gap:7px}
+
+ /* top banner */
+ .cn-hero{border-radius:17px;margin-left:-7px;margin-right:-7px}
+ .cn-hero-img{height:190px}
+ .cn-hero-copy{padding:150px 18px 44px}
+ .cn-hero h1{margin-top:12px;font-size:clamp(29px,8.2vw,35px)}
+ .cn-hero p{margin-top:12px;font-size:13.5px;line-height:1.6}
+ .cn-hero-cta{margin-top:18px;gap:9px}
+ .cn-hero-cta .cn-btn{flex:1 1 112px;padding:0 13px}
+ .cn-hero::before{background:linear-gradient(180deg,rgba(14,8,4,.12) 0,rgba(14,8,4,.04) 100px,rgba(14,8,4,.7) 180px,rgba(14,8,4,.96) 225px,rgba(14,8,4,.97) 100%)}
+
+ /* ways to reach us */
+ .cn-ways{margin:-22px 11px 0;gap:9px}
+ .cn-way{padding:14px 16px;border-radius:15px;column-gap:13px}
+ .cn-ic{width:42px;height:42px}
+ .cn-ic svg.i{width:20px;height:20px}
+ .cn-way h2{font-size:20px}
+ .cn-way p{font-size:13px;line-height:1.55}
+ .cn-link{font-size:13px;padding-top:3px;gap:7px}
+ .cn-link svg.i{width:14px;height:14px}
+
+ /* faqs */
+ .cn-sec{padding-top:38px}
+ .cn-head{margin-bottom:20px}
+ .cn-head h2{margin:10px 0 9px}
+ .cn-head p{font-size:13.5px;line-height:1.6}
+ .cn-faq{gap:9px}
+ .cn-q,.cn-q summary{border-radius:13px}
+ .cn-q summary{gap:9px;padding:13px 13px}
+ .cn-n{font-size:16.5px;min-width:1.5em}
+ .cn-q h3{font-size:17px;line-height:1.25}
+ .cn-pm{width:28px;height:28px}
+ .cn-pm::before,.cn-pm::after{width:11px}
+ .cn-a{padding:0 14px 14px}
+ .cn-a p{font-size:13.5px;line-height:1.7}
+ .cn-a ol{gap:7px}
+ .cn-a ol li{font-size:13.5px;gap:10px}
+ .cn-a ol li::before{width:22px;height:22px;font-size:11.5px}
+
+ /* message band + form */
+ .cn-band{padding:22px 15px;gap:18px;border-radius:17px}
+ .cn-band h2{margin-top:10px}
+ .cn-band-txt>p{margin-top:10px;font-size:13.5px;line-height:1.65}
+ .cn-pts{margin-top:14px;gap:9px}
+ .cn-pts li{font-size:13.5px;gap:11px}
+ .cn-tick{width:26px;height:26px}
+ .cn-tick svg.i{width:13px;height:13px}
+ .cn-form{padding:15px;gap:12px;border-radius:14px}
+ .cn-f{gap:6px}
+ .cn-f span{font-size:10.5px;letter-spacing:.14em}
+ .cn-f input,.cn-f select,.cn-f textarea{font-size:16px;padding:10px 12px;border-radius:11px} /* 16px stops phones zooming in when a field is tapped */
+ .cn-f textarea{min-height:96px}
+ .cn-f select{padding-right:38px;background-size:17px;background-position:right 12px center}
+ .cn-err{font-size:13px}
+
+ /* closing call to action */
+ .cn-cta{padding:24px 16px;border-radius:17px}
+ .cn-cta h2{margin:9px 0 7px}
+ .cn-cta p{font-size:13.5px;line-height:1.6}
+ .cn-cta-btns{margin-top:16px;gap:9px}
+}

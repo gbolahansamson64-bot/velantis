@@ -49,6 +49,50 @@
 <link rel="stylesheet" href="/assets/css/loader.css">
 <link rel="stylesheet" href="/assets/css/site-reviews.css">
 <script src="/assets/js/loader.js"></script>
+<!-- CONTACT SECTION (home page, sits between the reviews and the newsletter). Its style lives right here; classes start with "hc-". -->
+<style>
+.hc{margin-top:clamp(36px,5vw,72px)}
+.hc-box{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:clamp(340px,29vw,420px);padding:clamp(28px,4.6vw,76px);border-radius:26px;border:1px solid rgba(168,134,85,.5);background:linear-gradient(180deg,#fffaf0,#f5ead3);box-shadow:0 22px 48px rgba(60,40,10,.14)}
+.hc-bg{position:absolute;z-index:-1;top:0;right:0;bottom:0;width:60%;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 50%);mask-image:linear-gradient(90deg,transparent 0,#000 50%)}
+.hc-bg img{display:block;width:100%;height:100%;object-fit:cover;object-position:72% 50%}
+.hc-badge{position:absolute;right:clamp(18px,2.4vw,36px);bottom:clamp(18px,2.4vw,36px);display:grid;padding:12px 20px;border-radius:16px;background:rgba(18,11,7,.8);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(214,176,116,.5);color:#f3e6cc}
+.hc-badge small{font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:#c8a96f}
+.hc-badge b{font-family:var(--serif);font-size:26px;font-weight:600;line-height:1.15}
+.hc-txt{position:relative;max-width:560px}
+.hc-eyebrow{display:flex;align-items:center;gap:14px;font-size:11px;font-weight:500;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+.hc-eyebrow::after{content:"";width:clamp(36px,6vw,64px);border-top:1px solid currentColor;opacity:.7}
+.hc-box h2{margin:14px 0 14px;font-size:clamp(32px,3.6vw,52px);line-height:1.06;color:var(--ink)}
+.hc-box h2 em{display:block;font-style:normal;color:var(--gold)}
+.hc-lede{max-width:28em;font-size:16px;line-height:1.7;color:#5a544a}
+.hc-btn{margin-top:26px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:10px;height:50px;padding:0 30px;border-radius:999px;background:linear-gradient(135deg,#e6c98f,#c9a572);color:#1a0f0a;font-size:14px;font-weight:500;letter-spacing:.04em;box-shadow:0 8px 22px rgba(168,134,85,.3);transition:transform .25s,box-shadow .25s,filter .25s}
+.hc-btn:hover{transform:translateY(-2px);filter:brightness(1.05);box-shadow:0 12px 28px rgba(168,134,85,.4)}
+.hc-quick{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;padding-top:22px;border-top:1px solid rgba(168,134,85,.35)}
+.hc-quick a{display:inline-flex;align-items:center;gap:9px;height:42px;padding:0 18px 0 14px;border-radius:999px;background:rgba(255,255,255,.85);border:1px solid var(--line);font-size:13.5px;font-weight:500;color:var(--ink);transition:border-color .25s,background .25s,transform .25s}
+.hc-quick a:hover{border-color:var(--gold);background:#fff;transform:translateY(-2px)}
+.hc-quick svg.i{width:18px;height:18px;color:var(--gold)}
+@media(max-width:900px){
+ .hc-box{display:block;min-height:0;padding:210px clamp(22px,5vw,44px) 30px}
+ .hc-bg{width:100%;height:240px;bottom:auto;-webkit-mask-image:linear-gradient(180deg,#000 45%,transparent 100%);mask-image:linear-gradient(180deg,#000 45%,transparent 100%)}
+ .hc-bg img{object-position:75% 50%}
+ .hc-badge{display:none}
+}
+@media(max-width:640px){
+ .hc{margin-top:28px}
+ .hc-box{padding:112px 16px 18px;border-radius:16px}
+ .hc-bg{height:124px}
+ .hc-eyebrow{font-size:9px;letter-spacing:.2em;gap:7px}
+ .hc-box h2{margin:7px 0 7px;font-size:clamp(24px,6.8vw,28px)}
+ .hc-box h2 em{display:inline}
+ .hc-box h2 em::before{content:" "}
+ .hc-lede{font-size:13px;line-height:1.55}
+ .hc-btn{margin-top:13px;width:100%;height:40px;font-size:12.5px;gap:7px}
+ .hc-quick{gap:7px;margin-top:12px;padding-top:12px}
+ .hc-quick li{flex:1 1 auto}
+ .hc-quick a{width:100%;justify-content:center;height:36px;padding:0 8px;font-size:12px;gap:6px}
+ .hc-quick svg.i{width:15px;height:15px}
+}
+@media(prefers-reduced-motion:reduce){.hc-btn,.hc-quick a{transition:none}}
+</style>
 </head>
 <body>
 
@@ -265,6 +309,23 @@
   <button type="button" class="rv-arrow r" id="rvNext" aria-label="Next reviews"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
  </div>
 </div></div></section>
+<!-- CONTACT SECTION: takes visitors to the contact page (contact.html). Edit the words right here; the style is in the <style> block in the head ("hc-" classes).
+     PICTURE: /assets/images/luxury-watch.webp (change the file name in the src below). -->
+<section class="hc" id="help" aria-labelledby="hcTitle"><div class="wrap"><div class="hc-box">
+ <div class="hc-bg" aria-hidden="true"><img src="/assets/images/luxury-watch.webp" srcset="/assets/images/luxury-watch-800.webp 800w, /assets/images/luxury-watch.webp 1600w" sizes="(max-width:900px) 100vw, 800px" alt="" width="1600" height="600" loading="lazy" decoding="async"></div>
+ <div class="hc-badge" aria-hidden="true"><small>Support</small><b>24/7</b></div>
+ <div class="hc-txt">
+  <p class="hc-eyebrow">Need Help?</p>
+  <h2 id="hcTitle">We’re Here<em>to Help.</em></h2>
+  <p class="hc-lede">Questions about a watch, your order or delivery? Our team is always happy to help you choose.</p>
+  <a class="hc-btn" href="contact.html">Contact Us <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  <ul class="hc-quick" aria-label="Quick help links">
+   <li><a href="contact.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L3 21l1.5-5.4A8.5 8.5 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg>Live Chat</a></li>
+   <li><a href="contact.html#message"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>Email Us</a></li>
+   <li><a href="contact.html#faqs"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 114 2c-.9.6-1.6 1.1-1.6 2.1M12 16.8v.01"/></svg>FAQs</a></li>
+  </ul>
+ </div>
+</div></div></section>
 <!-- NEWSLETTER BANNER: sits right after the customer reviews. Style: "NEWSLETTER BANNER" in style.css, logic: "NEWSLETTER BANNER" in script.js.
      WATCH PICTURE: /assets/images/luxury-gold-watch.webp (change the file name in the src below). -->
 <section class="nl" id="newsletter" aria-labelledby="nlTitle"><div class="wrap"><div class="nl-box">
@@ -296,7 +357,7 @@
  <a href="#top" data-k="home" aria-current="page"><svg class="i" viewBox="0 0 24 24"><path d="M3 11.5L12 3l9 8.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg><span>Home</span></a>
  <a href="about.html" data-k="about"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.01"/></svg><span>About</span></a>
  <a href="shop.html" data-k="shop"><svg class="i" viewBox="0 0 24 24"><path d="M9 8.6V7.2a3 3 0 016 0v1.4" fill="none" stroke-width="1.8"/><path fill="currentColor" fill-rule="evenodd" d="M5.4 8.6h13.2l1.1 10.9a1.4 1.4 0 01-1.4 1.5H5.7a1.4 1.4 0 01-1.4-1.5zM12 10.2a1.1 1.1 0 100 2.2 1.1 1.1 0 000-2.2z"/></svg><span>Shop</span></a>
- <a href="#footer" data-k="contact"><svg class="i" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 011.7 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8.1 9.9a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z"/></svg><span>Contact</span></a>
+ <a href="contact.html" data-k="contact"><svg class="i" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 011.7 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8.1 9.9a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z"/></svg><span>Contact</span></a>
  <a href="login.html" data-k="account"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Account</span></a>
 </nav>
 

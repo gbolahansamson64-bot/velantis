@@ -92,7 +92,7 @@ window.VelantisCart=window.VelantisCart||(()=>{
    <img src="/assets/images/velantis.svg" alt="Velantis Luxury Watches" width="280" height="140" decoding="async">
   </a>
   <nav class="links" aria-label="Main">
-   <a href="index.html"${onHome?' aria-current="page"':''}>Home</a><a href="${S}"${page==='shop'?' aria-current="page"':''}>Shop</a><a href="about.html"${page==='about'?' aria-current="page"':''}>About</a><a href="#footer">Contact</a>
+   <a href="index.html"${onHome?' aria-current="page"':''}>Home</a><a href="${S}"${page==='shop'?' aria-current="page"':''}>Shop</a><a href="about.html"${page==='about'?' aria-current="page"':''}>About</a><a href="contact.html"${page==='contact'?' aria-current="page"':''}>Contact</a>
   </nav>
   <div class="tools">
    <button id="searchBtn" aria-label="Search" aria-expanded="false" aria-controls="sx"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
@@ -113,7 +113,7 @@ window.VelantisCart=window.VelantisCart||(()=>{
    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
   </div>
   <ul class="menu" id="menu" hidden>
-   <li><a href="index.html">Home</a></li><li><a href="${S}">Shop</a></li><li><a href="about.html">About</a></li><li><a href="#footer">Contact</a></li>
+   <li><a href="index.html">Home</a></li><li><a href="${S}">Shop</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li>
   </ul>
  </header>`;
 
@@ -553,7 +553,7 @@ window.VelantisCart=window.VelantisCart||(()=>{
  document.addEventListener('click',e=>{
   const a=e.target.closest('.mnav a[href]');
   if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target==='_blank')return;
-  if(a.dataset.k==='contact')return; /* Contact only scrolls to the footer: no loading ring (About now gets one like Home + Shop) */
+  /* Contact now opens its own page, so it gets the loading ring like Home, About and Shop */
   const h=a.getAttribute('href');if(!h||h.charAt(0)==='#')return;
   let u;try{u=new URL(a.href,location.href)}catch(x){return}
   if(u.origin===location.origin&&norm(u.pathname)===norm(location.pathname))return;
