@@ -7,6 +7,7 @@
 :root{--ink:#1c1a17;--gold:#a88655;--bg:#f7f7f9;--card:#fff;--line:#e8e5de;--mute:#77726a;--sb:#0e0d0c;--sbw:252px;--green:#15803d;--chart:#3e9fc2;--red:#c62828;
 --serif:'Cormorant Garamond',Georgia,serif;--sans:'Jost',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;--r:14px}
 *{box-sizing:border-box;margin:0;padding:0}
+*{-webkit-tap-highlight-color:transparent}
 body.adm-body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.45;-webkit-font-smoothing:antialiased;font-size:15px}
 a{color:inherit;text-decoration:none}button,input,select{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer}
 ul{list-style:none}h1,h2,h3{font-weight:600}
@@ -297,4 +298,18 @@ td{padding:13px 10px;border-bottom:1px solid #f0eee9;white-space:nowrap}tr:last-
     .adm-top .rel:has(.notif){position:static}
     .adm-top .notif{left:var(--pad);right:var(--pad);width:auto;top:calc(100% + 6px);max-height:calc(100dvh - 110px);overflow-y:auto;overscroll-behavior:contain}
   }
+  /* phone zoom: everything on the dashboard page a little smaller (about 8%). Raise these numbers to zoom back in. */
+  body.adm-body{font-size:14px}
+  .ic{width:18px;height:18px}.ic.sm{width:13px;height:13px}.m-attn b .ic{width:16px;height:16px}
+  .ov-hi{font-size:18px}
+  .range .dd-btn,.vis-pill,.rep-btn{height:34px;font-size:13px}
+  .range .dd-btn{padding:0 30px 0 12px}.vis-pill{padding:0 12px}.rep-btn{padding:0 11px}
+  .kpi h3{font-size:13px}.kpi-v{font-size:22px}.delta{font-size:12px}
+  .legend{font-size:12px}.chart .ax{font-size:11px}
+  .card-h h2{font-size:16px}.card-h h2 small{font-size:12px}.more{font-size:13px}
+  .m-attn{padding-top:14px;padding-bottom:14px}.m-attn a{padding:10px;gap:6px;border-radius:12px}.m-attn b{font-size:18px}.m-attn span{font-size:12px}
+  .live-n{font-size:40px}.live-s{font-size:13px}.mini{font-size:12px}.locs li,.acts li{font-size:13px}.live-tag{font-size:11px}
+  table{font-size:13px}.pill{font-size:12px}td::before{font-size:11px}
+  .tp img{width:42px;height:42px}.tp-n b,.tp-r b{font-size:14px}.tp-n small,.tp-r em{font-size:12px}
+  .ring{width:80px;height:80px}.ring b{font-size:19px}.health-top p b{font-size:19px}.health-top p span{font-size:13px}.checks li{font-size:13.5px}.checks small{font-size:11.5px}
 }
