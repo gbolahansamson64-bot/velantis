@@ -312,4 +312,12 @@ td{padding:13px 10px;border-bottom:1px solid #f0eee9;white-space:nowrap}tr:last-
   table{font-size:13px}.pill{font-size:12px}td::before{font-size:11px}
   .tp img{width:42px;height:42px}.tp-n b,.tp-r b{font-size:14px}.tp-n small,.tp-r em{font-size:12px}
   .ring{width:80px;height:80px}.ring b{font-size:19px}.health-top p b{font-size:19px}.health-top p span{font-size:13px}.checks li{font-size:13.5px}.checks small{font-size:11.5px}
+  /* phone: prices and big numbers a bit smaller */
+  .kpi-v{font-size:19px}
+  .delta{font-size:11.5px}
+  .m-attn b{font-size:16px}
+  .live-n{font-size:34px}
+  td.num{font-size:12.5px}
+  .tp-n b,.tp-r b{font-size:13px}.tp-n small,.tp-r em{font-size:11.5px}
+  .ring b{font-size:17px}
 }
