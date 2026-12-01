@@ -501,18 +501,23 @@ window.VelantisCart=window.VelantisCart||(()=>{
    disarm();items=[];save();render(); /* if you connect a database, send the "empty the cart" request here */
   });
   ct.querySelector('.ct-more').addEventListener('click',()=>{close();goShop()});
-  $('ctGo').addEventListener('click',()=>{
+  /* CHECKOUT BUTTON LOADING: shows a spinner the moment it is pressed, so on a slow network the customer can see the click worked. It resets by itself if the page is restored with the Back button or if nothing happens for 15 seconds. */
+  const goBtn=$('ctGo'),goTxt=goBtn.querySelector('span');let goT=0;
+  const spin=on=>{clearTimeout(goT);goBtn.classList.toggle('is-loading',on);goBtn.disabled=on;goBtn.setAttribute('aria-busy',on?'true':'false');goTxt.textContent=on?'Opening checkout...':'Checkout';if(on)goT=setTimeout(()=>spin(false),15000)};
+  window.addEventListener('pageshow',e=>{if(e.persisted)spin(false)});
+  goBtn.addEventListener('click',()=>{
    if(!items.length)return;
    if(/(^|\/)checkout(\.html)?\/?$/.test(location.pathname)||document.body.dataset.page==='checkout'){close();return} /* already on the checkout page: just close the cart and stay here, no reload */
    /* GUESTS (not signed in) first choose: Checkout as Customer (sign in) or Continue as Guest. The window lives in checkout-choice.js, loaded only when needed. */
    let signed=false;try{const u=JSON.parse(localStorage.getItem('velantis_user')||'null');signed=!!(u&&typeof u==='object'&&(u.name||u.email))}catch(e){}
    let chosen=false;try{chosen=sessionStorage.getItem('velantis_guest_ok')==='1'}catch(e){}
    if(!signed&&!chosen){
-    const go=()=>window.VelantisCheckoutChoice.open();
+    const go=()=>{spin(false);window.VelantisCheckoutChoice.open()};
     if(window.VelantisCheckoutChoice){go();return}
+    spin(true); /* the choice window is still loading: show the spinner until it opens */
     const s=document.createElement('script');s.src='/assets/js/checkout-choice.js';s.onload=go;s.onerror=()=>{location.href='checkout.html'};document.head.appendChild(s);return;
    }
-   location.href='checkout.html'; /* the checkout page reads the same cart */
+   spin(true);location.href='checkout.html'; /* the checkout page reads the same cart */
   });
   $('ctClose').addEventListener('click',close);
   $('ctOv').addEventListener('click',close);
@@ -794,3 +799,5 @@ window.VelantisCart=window.VelantisCart||(()=>{
  window.addEventListener('orientationchange',release);
  window.addEventListener('pageshow',release);
 })();
+/* ---------- ANNOUNCEMENT BAR: loads /assets/js/announcement.js on every page that has this header (text comes from the admin dashboard) ---------- */
+(function(){if(window.VelantisAnnouncement||document.getElementById("annScript"))return;var s=document.createElement("script");s.id="annScript";s.src="/assets/js/announcement.js";s.defer=true;document.head.appendChild(s)})();

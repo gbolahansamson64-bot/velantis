@@ -78,12 +78,16 @@ const slides=[
   {b:"ELEGANCE",m:"IN EVERY SECOND.",ed:"Featured Collection",d:"Understated authority, refined over decades of precision.",up:"A refined look for every occasion.",img:"/assets/images/rolex-datejust.webp",hands:{cx:49.8,cy:46.35,r:24,hh:'#dcbc6a',hl:'#f6f0d6',hs:'#c9a24a'}},
   {b:"YOUR STYLE.",m:"YOUR STATEMENT.",ed:"Signature Piece",d:"An icon of modern watchmaking, finished to the last detail.",up:"Bold character, made to be noticed.",img:"/assets/images/carbon.webp",hands:{cx:50,cy:50,r:28,hh:'#d9dde3',hs:'#d3b57c'}}
 ];
-const hero=$('top'),heroImg=$('heroImg'),peekImg=$('peekImg'),prog=$('prog');
+const hero=$('top'),heroImg=$('heroImg'),peekImg=$('peekImg');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let s=0,busy=false,timer=null,left=DELAY,t0=0;
 const holds=new Set();
 hero.style.setProperty('--dur',DELAY+'ms');
-$('ct').textContent=pad(slides.length);
+/* SLIDE DOTS (replace the old 01 / 03 numbers): one dot per slide, the current one is stretched. Clicking a dot opens that slide. */
+const dotsBox=$('dots');
+slides.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Show watch '+(i+1));b.addEventListener('click',()=>show(i));dotsBox.appendChild(b)});
+const setDots=()=>[...dotsBox.children].forEach((b,i)=>{b.classList.toggle('on',i===s);b.setAttribute('aria-current',i===s?'true':'false')});
+setDots();
 slides.forEach(d=>{new Image().src=d.img});
 
 /* PHONE "UP NEXT" CARD: describes the slide after the current one. The card is hidden on tablet/desktop. */
@@ -155,10 +159,6 @@ const hold=k=>{holds.add(k);pause()};
 const release=k=>{holds.delete(k);if(!holds.size)resume()};
 /* Hooks used by header.js: its search bar, account panel and cart panel pause this slider and the live hands while they are open. */
 window.SiteHooks={hold,release,stopHands:handsStop,resumeHands:()=>{if(handsVisible&&!document.hidden)handsStart()}};
-function restartBar(){
- prog.style.animation='none';void prog.offsetWidth;prog.style.animation='';
- if(reduce){prog.style.transform='scaleX('+((s+1)/slides.length)+')'}
-}
 function show(i){
  if(busy)return;busy=true;
  hero.classList.toggle('back',i<s);
@@ -170,7 +170,7 @@ function show(i){
   $('hb').textContent=d.b;$('hm').textContent=d.m;$('hd').textContent=d.d;
   $('sb').textContent=d.m;$('se').textContent=d.ed;
   heroImg.alt=d.b+' '+d.m;
-  $('cn').textContent=pad(s+1);
+  setDots();
   setUp();
   hero.dataset.t=s%3;
   $('live').textContent=d.b+' '+d.m+', slide '+(s+1)+' of '+slides.length;
@@ -178,7 +178,7 @@ function show(i){
    applyHands(d,heroImg.dataset.fb==='1'&&d.img!==FALLBACK); /* new watch gets its own hand position and colours while hidden */
    load(peekImg,d.thumb||n.img);
    hero.classList.remove('out');void hero.offsetWidth;hero.classList.add('in');
-   restartBar();arm(DELAY);if(holds.size)pause();
+   arm(DELAY);if(holds.size)pause();
    setTimeout(()=>{busy=false},1300);
   });
  },450);
@@ -218,7 +218,6 @@ applyHands(slides[0],false);
 heroImg.onerror=()=>{heroImg.onerror=null;heroImg.dataset.fb='1';applyHands(slides[0],true)}; /* first image missing: hide hands rather than misplace them */
 tickHands();
 arm(DELAY);
-restartBar();
 
 /* CALIBRATION: add ?calibrate to the page URL. A red circle + cross-hair shows the hand box on the current slide.
    Arrow keys move the centre (hold Shift for bigger steps), + / - change the radius, C prints every slide's values
@@ -327,4 +326,110 @@ if(mnav){
   clearTimeout(t);t=setTimeout(()=>{btn.classList.remove('done');btn.innerHTML=html;btn.disabled=false;msg.textContent=''},2800);
  });
  inp.addEventListener('input',()=>f.classList.remove('bad'));
+})();
+
+/* ---------- CUSTOMER REVIEWS MARQUEE (homepage reviews section only) ----------
+   Slowly and endlessly slides the review cards on the homepage.
+   - Click any review card  -> the marquee stops so the visitor can read it.
+   - Click anywhere else    -> the marquee continues.
+   - Swiping / using the arrows / scrolling pauses it for a moment, then it carries on.
+   - It also pauses when the section is off screen or the tab is hidden, and is switched off for people who
+     asked their device for reduced motion.
+   Tune the speed with SPEED below (pixels per second): 20 = very slow, 35 = calm, 60 = faster. */
+(() => {
+  const t = document.getElementById('rvTrack');
+  if (!t) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+
+  const SPEED = 35;      /* how fast the cards move (pixels per second) */
+  const HOLD_MS = 2500;  /* how long it waits after a swipe / arrow click / scroll before moving again */
+
+  let loopW = 0, pos = 0, last = performance.now(), tm = 0;
+  let pinned = false, touching = false, onScreen = true, holdUntil = 0;
+
+  t.style.scrollSnapType = 'none'; /* snapping would fight the smooth movement */
+
+  /* Copies the cards once and places the copies after the originals so the row loops with no gap.
+     Runs again whenever a new customer review is added to the row. */
+  const mo = new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(build, 60); });
+  function build() {
+    mo.disconnect();
+    t.querySelectorAll('.rv-clone').forEach(n => n.remove());
+    const cards = [...t.querySelectorAll('.rv-card')];
+    loopW = 0;
+    if (cards.length > 1) {
+      const gap = parseFloat(getComputedStyle(t).columnGap) || 0;
+      const lastCard = cards[cards.length - 1];
+      const total = lastCard.offsetLeft + lastCard.offsetWidth + gap - cards[0].offsetLeft;
+      if (total > t.clientWidth * 1.1) { /* only loop when there are more cards than fit on screen */
+        cards.forEach(c => {
+          const k = c.cloneNode(true);
+          k.classList.add('rv-clone');
+          k.setAttribute('aria-hidden', 'true');
+          t.appendChild(k);
+        });
+        loopW = total;
+      }
+    }
+    pos = t.scrollLeft;
+    mo.observe(t, { childList: true });
+  }
+
+  function tick(now) {
+    requestAnimationFrame(tick);
+    const dt = Math.min(now - last, 64) / 1000;
+    last = now;
+    if (!loopW || pinned || touching || !onScreen || document.hidden || now < holdUntil) return;
+    pos += SPEED * dt;
+    if (pos >= loopW) pos -= loopW;
+    t.scrollLeft = pos;
+  }
+
+  /* if the visitor moves the row themselves, carry on from where they left it */
+  t.addEventListener('scroll', () => { if (Math.abs(t.scrollLeft - pos) > 2) pos = t.scrollLeft; }, { passive: true });
+
+  /* pause while a finger is on the row, and for a moment after a swipe, wheel or key press */
+  const hold = () => { holdUntil = performance.now() + HOLD_MS; };
+  t.addEventListener('touchstart', () => { touching = true; }, { passive: true });
+  t.addEventListener('touchend', () => { touching = false; hold(); }, { passive: true });
+  t.addEventListener('touchcancel', () => { touching = false; hold(); }, { passive: true });
+  t.addEventListener('wheel', hold, { passive: true });
+  t.addEventListener('keydown', hold);
+
+  /* click a review = stop; click anywhere else = continue */
+  document.addEventListener('click', e => {
+    if (e.target.closest('.rv-arrow')) { hold(); return; }
+    if (e.target.closest('#rvTrack .rv-card')) { pinned = true; return; }
+    if (pinned) { pinned = false; last = performance.now(); }
+  });
+
+  /* only run while the reviews are on screen */
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; last = performance.now(); }).observe(t);
+  }
+
+  window.addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(build, 120); });
+  window.addEventListener('load', build);
+  build();
+  requestAnimationFrame(tick);
+})();
+
+/* ---------- CUSTOMER REVIEWS COUNT (homepage) ----------
+   Shows the total number of reviews in the section, under "Trusted by watch lovers across Nigeria."
+   It counts the cards in the row and updates by itself when a customer review is added. Style: ".rv-count" in style.css. */
+(() => {
+  const t = document.getElementById('rvTrack'), lede = document.querySelector('.rv-lede');
+  if (!t || !lede) return;
+  const box = document.createElement('p');
+  box.className = 'rv-count';
+  box.setAttribute('aria-live', 'polite');
+  lede.insertAdjacentElement('afterend', box);
+  let tm = 0;
+  const show = () => {
+    const n = t.querySelectorAll('.rv-card:not(.rv-clone)').length; /* the marquee's copies are not counted */
+    box.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#star"/></svg><span><b>' + n + '</b> customer review' + (n === 1 ? '' : 's') + '</span>';
+    box.hidden = n === 0;
+  };
+  new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(show, 80); }).observe(t, { childList: true });
+  show();
 })();

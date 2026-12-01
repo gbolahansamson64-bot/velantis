@@ -43,6 +43,9 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.4;stro
 
 .stage{position:absolute;left:62%;top:54%;height:88%;width:auto;transform:translate(-50%,-50%);z-index:3;line-height:0;animation:float 8s ease-in-out infinite}
 .piece{display:block;height:100%;width:auto;max-width:none;filter:drop-shadow(0 2.4vw 3vw rgba(0,0,0,.6))}
+/* DESKTOP ONLY: smaller watch so it stays clear of the fixed top nav bar (the nav covers about the top 10% of the hero).
+   height = how big the watch is (was 88%), top = where its centre sits (was 54%). Watch spans from (top - height/2) to (top + height/2). */
+@media(min-width:961px){.stage{height:76%;top:57%}}
 .hero.out .copy-l,.hero.out .side-t{opacity:0}
 .side-t{transition:opacity .45s}
 .hero.out .pc{opacity:0;transform:translateX(-55%) scale(.9);transition:opacity .45s ease-in,transform .45s cubic-bezier(.5,0,.8,.4)}
@@ -445,6 +448,12 @@ section{padding:64px 0 0}
 .count span{color:#2b221b}
 .track-p{background:rgba(60,40,20,.2)}
 .track-p u{background:#7f5420}
+/* slide dots (script.js builds one button per slide) */
+.dots{display:flex;align-items:center;gap:10px}
+.dots button{position:relative;width:9px;height:9px;padding:0;border:0;border-radius:50%;background:rgba(60,40,20,.3);cursor:pointer;transition:width .35s,background .35s}
+.dots button::after{content:"";position:absolute;inset:-8px}
+.dots button.on{width:26px;border-radius:999px;background:#7f5420}
+.dots button:focus-visible{outline:2px solid #7f5420;outline-offset:3px}
 .tag-r{color:#2b221b}
 
 /* phone */
@@ -475,6 +484,7 @@ section{padding:64px 0 0}
    Want it even smaller? Lower the li padding (14px) and the icon size (38px). */
 @media(max-width:640px){
  .trust .wrap{padding-top:14px;padding-bottom:18px}
+ #featured{padding-top:48px} /* phone: gap between the trust bar and "Iconic Timepieces" (was 64px). Raise or lower this number to tune it. */
  .trust-bar{grid-template-columns:1fr 1fr}
  .trust-bar li{flex-direction:row;justify-content:flex-start;text-align:left;gap:10px;padding:14px 10px}
  .trust-bar li+li::before{display:none}
@@ -622,6 +632,17 @@ section{padding:64px 0 0}
 .rv-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .rv-av img:not([src]),.rv-av img[src=""]{visibility:hidden}
 .rv-card b{grid-area:nm;margin:0;font-size:13px;font-weight:500;letter-spacing:.02em;line-height:1.3;color:var(--rv-ink)}
+/* profile + name strip: different background from the review text area */
+.rv-card{padding-bottom:14px;background:linear-gradient(to top,#f6ecd9 0,#f6ecd9 70px,#fff 70px)}
+.rv-card q{margin-bottom:10px;padding-bottom:0;border-bottom:0}
+
+/* total number of reviews shown under the reviews heading */
+.rv-count{display:flex;align-items:center;gap:8px;width:fit-content;margin:16px 0 0;padding:7px 15px 7px 11px;border:1px solid var(--rv-line);border-radius:999px;background:#fff;font-size:12.5px;letter-spacing:.04em;color:#5d574e;box-shadow:0 4px 12px rgba(120,84,30,.06)}
+.rv-count svg{width:15px;height:15px;flex:none;fill:url(#starG) #f2b92f;stroke:#b57a14;stroke-width:.7;stroke-linejoin:round}
+.rv-count b{font-size:14px;font-weight:600;color:var(--rv-gold)}
+.rv-count[hidden]{display:none}
+/* desktop only: count sits on the right, level with the "Add review" button */
+@media(min-width:961px){.rv-copy{position:relative}.rv-count{position:absolute;right:0;bottom:5px;margin:0}}
 
 /* round arrows: top right, level with the heading */
 .rv-arrow{position:absolute;top:4px;z-index:2;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--rv-ink);
@@ -655,6 +676,8 @@ section{padding:64px 0 0}
  .rv-card{flex-basis:82%;min-width:0;padding:20px 18px 16px;border-radius:18px}
  .rv-card::before{top:10px;right:16px;font-size:60px}
  .rv-card q{margin:12px 0 14px;padding-bottom:14px;font-size:17.5px}
+ .rv-card{padding-bottom:12px;background:linear-gradient(to top,#f6ecd9 0,#f6ecd9 62px,#fff 62px)}
+ .rv-card q{padding-bottom:0;margin-bottom:8px}
  .rv-av{width:42px;height:42px}
  .rv-card b{font-size:12.5px}
  .rv-stars svg{width:16px;height:16px}
