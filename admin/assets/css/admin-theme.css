@@ -1,0 +1,143 @@
+/* =====================================================================
+   admin-theme.css — light / dark mode for the VELANTIS admin.
+   Loaded LAST on every admin page (after admin.css and the page's own css).
+   LIGHT is the default and is not touched here: it is exactly what admin.css draws.
+   DARK switches on when <html data-theme="dark"> is set (admin-shell.js does that
+   from the toggle button and remembers the choice in localStorage).
+   All dark rules sit inside @media screen, so printing an invoice stays light.
+   To tweak the dark colours, change the variables in the first block below.
+   ===================================================================== */
+
+/* ---------- the toggle (needed in both modes) ---------- */
+.icon-btn.theme-btn .i-sun{display:none}
+:root[data-theme=dark] .icon-btn.theme-btn .i-sun{display:block}
+:root[data-theme=dark] .icon-btn.theme-btn .i-moon{display:none}
+/* the same switch inside the profile menu: only used on phones, where the top bar is full */
+.menu .theme-item{display:none;align-items:center;gap:10px;width:100%;padding:9px 12px;border-radius:8px;font-size:14px;text-align:left}
+.menu .theme-item:hover{background:#f5f4f1}
+.menu .theme-item .ic{width:17px;height:17px;color:var(--mute)}
+.theme-item .i-sun{display:none}
+:root[data-theme=dark] .theme-item .i-sun{display:block}
+:root[data-theme=dark] .theme-item .i-moon{display:none}
+@media (max-width:760px){
+  .icon-btn.theme-btn{display:none}
+  .menu .theme-item{display:flex}
+}
+
+@media screen{
+/* ---------- dark colours ---------- */
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#121110;--card:#1b1a18;--line:#2f2c28;--mute:#a39e94;--ink:#f2eee7;--gold:#c29d68;
+  --green:#4cc27f;--red:#f0625f;--chart:#5bb8da;
+  --ctl:#23211e;      /* buttons, inputs, chips that sit on a card */
+  --chip:#2a2724;     /* soft grey fills (avatars, counters, image placeholders) */
+  --hov:#2a2724;      /* hover fill for menu rows */
+  --head:#201e1b;     /* table header, totals box */
+  --row:#262421;      /* thin lines between rows */
+  --sec:#c9c4ba;      /* secondary text */
+  --pop:#1f1d1b;      /* dropdowns and the status popup */
+}
+
+/* ---------- page frame ---------- */
+:root[data-theme=dark] body.adm-body{background:var(--bg)}
+:root[data-theme=dark] .adm-sb{border-right:1px solid #24211e}
+:root[data-theme=dark] .adm-top{background:rgba(18,17,16,.92)}
+:root[data-theme=dark] .bell-n{border-color:var(--bg)}
+
+/* ---------- surfaces ---------- */
+:root[data-theme=dark] :is(.od-stat,.p-gc){background:var(--card)}
+:root[data-theme=dark] :is(.pop,.os-dlg){background:var(--pop);box-shadow:0 18px 44px rgba(0,0,0,.55)}
+:root[data-theme=dark] .col-card{background:var(--pop)}
+:root[data-theme=dark] :is(.skip,.search kbd,.range select,.range .dd-btn,.od-btn,.prd-btn,.os-btn,.o-fbtn,.o-chip,.o-view,.o-more,.o-reset,.pg,.p-tbtn,.p-chip,.p-view,.p-bb,.p-reset,.ov-more,.o-search input,.p-search input,.p-gi .p-more,.p-more:hover,.p-more[aria-expanded=true]){background:var(--ctl)}
+:root[data-theme=dark] .ov-more:hover{background:var(--hov)}
+:root[data-theme=dark] :is(.th,th,.od-sum){background:var(--head)}
+:root[data-theme=dark] .p-bulk{background:#221f1b}
+:root[data-theme=dark] .notif li.unread{background:rgba(194,157,104,.09)}
+
+/* soft grey fills */
+:root[data-theme=dark] :is(.search input,.seg,.n-ic,.o-av,.od-av,.col-btn,.vis-pill){background:var(--chip)}
+:root[data-theme=dark] .search input:focus{background:var(--ctl)}
+:root[data-theme=dark] :is(.tp img,.stk img,.od-items img,.o-items img,.p-prod img,.results img,.p-gi,.col-imgs img){background:var(--chip)}
+:root[data-theme=dark] .col-imgs img{border-color:var(--pop)}
+:root[data-theme=dark] .col-btn:hover{background:#34302c}
+:root[data-theme=dark] :is(.icon-btn:hover,.me-btn:hover,.os-x:hover){background:var(--chip)}
+:root[data-theme=dark] :is(.menu a:hover,.menu .theme-item:hover,.results a:hover,.p-sopt:hover,.dd-menu li.active,.dd-menu li:hover){background:var(--hov)}
+:root[data-theme=dark] :is(#ordRows tr:hover td,#prdRows tr:hover td){background:#211f1d}
+
+/* lines */
+:root[data-theme=dark] :is(td,.notif li,.tp li+li,.org li+li a){border-color:var(--row)}
+:root[data-theme=dark] .notif li{border-bottom-color:var(--row)}
+:root[data-theme=dark] .gl{stroke:#2a2825}
+:root[data-theme=dark] :is(.r-bg,.dn-bg){stroke:var(--chip)}
+:root[data-theme=dark] .hc{border-color:#58534b}
+
+/* ---------- text ---------- */
+:root[data-theme=dark] :is(.kpi h3,.acts,.o-av,.od-av,.p-id,.p-gs,.org .ic,.o-tab,.p-tab,.m-attn span){color:var(--sec)}
+:root[data-theme=dark] :is(.o-tab:hover,.o-tab[aria-selected=true],.p-tab:hover,.p-tab[aria-selected=true]){color:var(--ink)}
+:root[data-theme=dark] .kpi-v{color:var(--ink)}
+:root[data-theme=dark] .live-s{color:#d7d2c8}
+:root[data-theme=dark] :is(.search>.ic,.o-search .ic,.p-search .ic){color:var(--mute)}
+:root[data-theme=dark] .ax{fill:var(--mute)}
+:root[data-theme=dark] .delta{color:var(--mute)}
+:root[data-theme=dark] :is(.delta.up b,.delta.up .ic){color:#5fd08c}
+:root[data-theme=dark] :is(.delta.down b,.delta.down .ic){color:#f27f7c}
+:root[data-theme=dark] .notif em{color:#8d887f}
+
+/* ---------- things that are "ink" coloured boxes in light mode: light box, dark text in dark mode ---------- */
+:root[data-theme=dark] :is(.avatar,.avatar.dark,.kpi-ic,.tip,.toast,.od-btn.dark,.prd-btn.dark,.os-btn.dark,.o-n.n-all,.p-n.n-all,.o-fn,.p-fn,.o-chip[aria-pressed=true],.p-chip[aria-pressed=true],.pg[aria-current=page],.p-view button[aria-pressed=true]){background:var(--ink);border-color:var(--ink);color:#1c1a17}
+:root[data-theme=dark] :is(.od-btn.dark,.prd-btn.dark):hover,
+:root[data-theme=dark] .os-btn.dark:hover:not(:disabled){background:#fff;color:#1c1a17}
+:root[data-theme=dark] .tip span{color:#6f6a62}
+:root[data-theme=dark] .promo-b{color:#1c1a17}
+:root[data-theme=dark] .seg button[aria-pressed=true]{background:#3a3631;color:var(--ink);box-shadow:none}
+:root[data-theme=dark] .avatar{background:var(--ink);color:#1c1a17}
+
+/* ---------- chart ---------- */
+:root[data-theme=dark] :is(.pt-cur,.pt-prev){stroke:var(--card)}
+:root[data-theme=dark] .pt-prev{fill:#8d887f}
+
+/* ---------- status colours ---------- */
+:root[data-theme=dark] :is(.pill.paid,.pill.delivered,.pill.p-active,.o-n.n-paid,.o-n.n-delivered,.p-n.n-active){background:rgba(76,194,127,.16);color:#6ee79a}
+:root[data-theme=dark] :is(.pill.pending,.pill.p-low,.o-n.n-pending){background:rgba(224,160,47,.16);color:#f0bf62}
+:root[data-theme=dark] :is(.pill.processing,.o-n.n-processing){background:rgba(234,140,50,.17);color:#f2a65a}
+:root[data-theme=dark] :is(.pill.shipped,.pill.p-draft,.o-n.n-shipped,.p-n.n-draft){background:rgba(59,150,230,.18);color:#7cbcf2}
+:root[data-theme=dark] :is(.pill.cancelled,.o-n.n-cancelled){background:rgba(240,98,95,.16);color:#f58a87}
+:root[data-theme=dark] :is(.pill.p-out,.p-n.n-archived,.stk-b.out){background:#2d2a27;color:#b4afa5}
+:root[data-theme=dark] .pill.p-archived{background:var(--chip);color:#9a958b}
+:root[data-theme=dark] :is(.o-n.zero,.p-n.zero){background:var(--chip);color:var(--mute)}
+:root[data-theme=dark] .stk-b.low{background:rgba(224,160,47,.16);color:#f0bf62}
+:root[data-theme=dark] .stk-b.crit{background:rgba(240,98,95,.16);color:#f58a87}
+:root[data-theme=dark] .live-tag{background:rgba(34,197,94,.14);color:#4ade80}
+:root[data-theme=dark] .alert{background:rgba(240,98,95,.12);color:#f6928f;border-color:rgba(240,98,95,.3)}
+:root[data-theme=dark] .os-msg:not(:empty){background:rgba(224,160,47,.14);color:#f0c677}
+:root[data-theme=dark] .os-msg.err:not(:empty){background:rgba(240,98,95,.14);color:#f6928f}
+
+/* number-tab bubble ring and timeline dots were "white" rings in light mode */
+:root[data-theme=dark] :is(.o-tab[aria-selected=true] .o-n,.p-tab[aria-selected=true] .p-n){box-shadow:0 0 0 2px var(--card),0 0 0 3.5px currentColor}
+:root[data-theme=dark] :is(.od-tl li::before,.tl li::before){box-shadow:0 0 0 3px var(--card)}
+
+/* ---------- status popup ---------- */
+:root[data-theme=dark] .os-note textarea{background:var(--ctl);color:var(--ink)}
+:root[data-theme=dark] .os-dlg::backdrop{background:rgba(0,0,0,.65)}
+
+/* ---------- phones ---------- */
+@media (max-width:760px){
+  :root[data-theme=dark] .m-attn{background:var(--card)}
+  :root[data-theme=dark] .m-attn a{background:var(--ctl)}
+  :root[data-theme=dark] .adm-top{background:rgba(18,17,16,.96)}
+  :root[data-theme=dark] :is(#ovOrders tr,#ordRows tr,#prdRows tr){border-bottom-color:var(--row)}
+  :root[data-theme=dark] #prdRows td:nth-child(6){color:var(--sec)}
+  :root[data-theme=dark] .stk a{border-color:var(--row)}
+}
+}
+
+/* ---------- delete button (dark mode) ---------- */
+@media screen{
+:root[data-theme=dark] .p-menu a.danger{color:#ff8a84}
+:root[data-theme=dark] .p-menu a.danger:hover{background:#3a1f1d}
+:root[data-theme=dark] .p-bb.danger{color:#ff8a84;border-color:#5a2a27}
+:root[data-theme=dark] .p-bb.danger:hover{background:#3a1f1d;border-color:#ff8a84;color:#ff8a84}
+:root[data-theme=dark] .os-btn.danger{background:#d9473f;border-color:#d9473f;color:#fff}
+:root[data-theme=dark] .os-btn.danger:hover:not(:disabled){background:#e5625b;border-color:#e5625b;color:#fff}
+}

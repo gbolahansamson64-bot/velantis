@@ -13,6 +13,9 @@
    This file never touches the customer site: it does not read or write
    localStorage ('velantis_orders:*', 'velantis_user', ...) and it does
    not modify assets/js/shop.js.
+   The ONLY thing it stores is the status changes you make with "Update status"
+   (key 'velantis_admin_demo_status'), so the demo remembers them when you move
+   between pages. This disappears together with this file.
    ===================================================================== */
 (() => {
   'use strict';
@@ -110,6 +113,19 @@
   }).reverse();
   const ORDERS = ALL_ORDERS.slice(0, 6);                             /* what the Overview "Recent orders" shows */
 
+  /* ---- DEMO ONLY: status changes made with "Update status" ----
+     The first statuses are kept in BASE so the sample timeline stays the same; every change is added on top of it.
+     CHANGES = { orderId: [{ label, note?, time, tone?, pay, ful, cust }] } (oldest first), remembered in localStorage. */
+  const CHANGES_KEY = 'velantis_admin_demo_status', PAY_OK = ['Pending', 'Paid'], FUL_OK = ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
+  const BASE = Object.fromEntries(ALL_ORDERS.map(o => [o.id, { pay: o.paymentStatus, ful: o.fulfilmentStatus }]));
+  let CHANGES = {};
+  try { CHANGES = JSON.parse(localStorage.getItem(CHANGES_KEY)) || {}; } catch (e) { CHANGES = {}; }
+  ALL_ORDERS.forEach(o => {
+    const list = CHANGES[o.id], last = list && list[list.length - 1];
+    if (last && last.cust === o.customer) { o.paymentStatus = last.pay; o.fulfilmentStatus = last.ful; } else delete CHANGES[o.id];   /* order ids are date based, so ignore a stale change that now belongs to another order */
+  });
+  const findOrder = id => ALL_ORDERS.find(x => x.id.toLowerCase() === String(id || '').trim().toLowerCase());
+
   const RANGE_MS = { today: DAY, '7d': 7 * DAY, '30d': 30 * DAY, '90d': 90 * DAY };
   const inRange = (o, range) => now - Date.parse(o.date) <= (RANGE_MS[range] || RANGE_MS['30d']);
   const STATUS_MATCH = {
@@ -120,7 +136,53 @@
 
   /* [productId, units sold in the last 30 days, % change vs previous period] */
   /* [productId, units left in stock] - watches running low, fewest first (same ids as the CATALOGUE above) */
-  const LOW_STOCK = [[29, 0], [16, 1], [9, 2], [25, 3], [7, 4], [23, 5]];
+  /* ---- Products page: sample inventory, styles and statuses for the 30 watches above ---- */
+  const STYLE_IDS = { Classic: [1, 4, 6, 11, 15, 19, 24, 27], Elegant: [2, 5, 8, 9, 13, 17, 21], Sport: [3, 10, 14, 18, 23, 26, 28, 30], Bold: [7, 12, 16, 20, 22, 25, 29] };
+  const STYLE = {}; Object.entries(STYLE_IDS).forEach(([name, ids]) => ids.forEach(id => STYLE[id] = name));
+  const STOCK = { 29: 0, 21: 0, 14: 0, 16: 1, 9: 2, 25: 3, 7: 4, 23: 5, 12: 5 };   /* every other watch has 6+ in stock */
+  const DRAFTS = [27, 28, 30], PROD_KEY = 'velantis_admin_demo_products', PROD_OK = ['Active', 'Draft', 'Archived'];
+  let PCHANGES; try { PCHANGES = JSON.parse(localStorage.getItem(PROD_KEY)) || {}; } catch (e) { PCHANGES = {}; }
+  const stockState = n => n === 0 ? 'out' : n <= 5 ? 'low' : 'in';
+  const PRODUCTS = CATALOGUE.map(p => {
+    const r = rng(p.id * 97 + 5), c = PCHANGES[p.id];
+    return { id: p.id, sku: 'VL-' + (1000 + p.id), name: p.name, image: p.img, price: p.price, style: STYLE[p.id],
+      stock: p.id in STOCK ? STOCK[p.id] : 6 + Math.floor(r() * 14), rating: +(4.4 + r() * .5).toFixed(1), reviews: 30 + Math.floor(r() * 100),
+      status: c ? c.s : DRAFTS.includes(p.id) ? 'Draft' : 'Active', updated: c ? c.t : now - ((p.id * 7) % 30 + 1) * DAY - Math.floor(r() * DAY) };
+  });
+  /* watches with 5 or fewer left, fewest first: the Overview "Low stock" card */
+  const LOW_STOCK = Object.entries(STOCK).map(([id, n]) => [+id, n]).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+  const PSORT = {
+    popular: (a, b) => b.reviews - a.reviews || a.id - b.id, newest: (a, b) => b.updated - a.updated, name: (a, b) => a.name.localeCompare(b.name),
+    'price-asc': (a, b) => a.price - b.price, 'price-desc': (a, b) => b.price - a.price, stock: (a, b) => a.stock - b.stock
+  };
+  /* deleted products: remembered in the browser for the demo only (the real backend deletes them for good) */
+  const DEL_KEY = 'velantis_admin_demo_deleted';
+  let DELETED; try { DELETED = JSON.parse(localStorage.getItem(DEL_KEY)) || []; } catch (e) { DELETED = []; }
+  function purge(ids) {
+    let n = 0;
+    ids.forEach(id => {
+      const i = PRODUCTS.findIndex(p => p.id === id); if (i < 0) return;
+      PRODUCTS.splice(i, 1); n++;
+      Object.values(STYLE_IDS).forEach(a => { const j = a.indexOf(id); if (j >= 0) a.splice(j, 1); });
+      const k = LOW_STOCK.findIndex(r => r[0] === id); if (k >= 0) LOW_STOCK.splice(k, 1);
+    });
+    return n;
+  }
+  /* TEMPORARY (demo mode only): watches added on the Add product page are kept in this browser, so they show in the Products list
+     and on the shop page (shop.js reads the same key). The real backend replaces this: it saves them in the database instead. */
+  const NEW_KEY = 'velantis_demo_catalogue';
+  const DEMO_SAVE = false;   /* false = Publish / Save as draft do NOT save anything (waiting for the backend). true = the browser-only demo saving is switched back on. Also set DEMO_CATALOGUE in shop.js. */
+  let NEWP; try { NEWP = DEMO_SAVE ? (JSON.parse(localStorage.getItem(NEW_KEY)) || []) : []; } catch (e) { NEWP = []; }
+  if (!DEMO_SAVE) { try { localStorage.removeItem(NEW_KEY); indexedDB.deleteDatabase('velantis_demo_media'); } catch (e) { } }   /* clears the test watches saved earlier in this browser */
+  const saveNew = () => { try { localStorage.setItem(NEW_KEY, JSON.stringify(NEWP)); } catch (e) { } };
+  const styleName = v => Object.keys(STYLE_IDS).find(k => k.toLowerCase() === String(v || '').toLowerCase()) || 'Classic';
+  function addNew(a) {
+    const st = styleName(a.style), c = PCHANGES[a.id], img = (a.images && a.images[0]) || '';
+    PRODUCTS.push({ id: a.id, sku: a.sku, name: a.title, image: img, price: a.price, style: st, stock: a.stock || 0, rating: 0, reviews: 0, status: c ? c.s : a.status, updated: c ? c.t : a.created });
+    STYLE_IDS[st].push(a.id); byId[a.id] = { id: a.id, name: a.title, price: a.price, img };
+  }
+  NEWP.forEach(addNew);
+  purge(DELETED);
   const TOP_30D = [[9, 6, 18], [1, 5, 12], [2, 4, 10], [16, 2, 6], [17, 6, 8], [25, 1, 5], [4, 3, 9], [13, 4, -4]];
 
   const api = {
@@ -166,11 +228,11 @@
     /* Order details page: GET /api/admin/orders/:id  (null = not found). Contact details, address, payment reference and the
        timeline are SAMPLE values made up from the order so the page looks real; the backend must send the real ones. */
     order(id) {
-      const o = ALL_ORDERS.find(x => x.id.toLowerCase() === String(id || '').trim().toLowerCase()); if (!o) return null;
+      const o = findOrder(id); if (!o) return null;
       let h = 0; for (const c of o.id + o.customer) h = (h * 31 + c.charCodeAt(0)) >>> 0;
       const t0 = Date.parse(o.date), cap = t => Math.min(t, now), MIN = 6e4;
       const PLACES = [['12 Admiralty Way, Lekki Phase 1', 'Lagos', 'Lagos'], ['45 Ogui Road', 'Enugu', 'Enugu'], ['8 Aminu Kano Crescent, Wuse 2', 'Abuja', 'FCT'], ['23 Ikorodu Road, Yaba', 'Lagos', 'Lagos'], ['5 Rumuola Road', 'Port Harcourt', 'Rivers'], ['17 Ring Road, Bodija', 'Ibadan', 'Oyo']];
-      const pl = PLACES[h % PLACES.length], paid = o.paymentStatus === 'Paid', f = o.fulfilmentStatus, cancelled = f === 'Cancelled';
+      const pl = PLACES[h % PLACES.length], paid = BASE[o.id].pay === 'Paid', f = BASE[o.id].ful, cancelled = f === 'Cancelled';
       const tl = [{ label: 'Order placed', time: t0 }];
       if (paid) tl.push({ label: 'Payment received via ' + o.paymentMethod, time: cap(t0 + 4 * MIN) });
       else if (!cancelled) tl.push({ label: 'Awaiting payment', time: cap(t0 + MIN) });
@@ -178,6 +240,7 @@
       if (f === 'Shipped' || f === 'Delivered') tl.push({ label: 'Order shipped', time: cap(t0 + 14 * HOUR) });
       if (f === 'Delivered') tl.push({ label: 'Order delivered', time: cap(t0 + 52 * HOUR) });
       if (cancelled) tl.push({ label: 'Order cancelled', time: cap(t0 + 26 * HOUR), tone: 'bad' });
+      (CHANGES[o.id] || []).forEach(c => tl.push({ label: c.label, time: c.time, tone: c.tone, note: c.note }));   /* changes made with "Update status" */
       tl.sort((a, b) => a.time - b.time).reverse();
       const subtotal = o.items.reduce((t, x) => t + x.price * x.qty, 0);
       return Object.assign({}, o, {
@@ -187,6 +250,27 @@
         paymentRef: (o.paymentMethod === 'Paystack' ? 'PSK' : o.paymentMethod === 'Flutterwave' ? 'FLW' : 'TRF') + '-' + h.toString(36).toUpperCase().padStart(8, '0').slice(0, 8),
         subtotal, shipping: o.total - subtotal, timeline: tl
       });
+    },
+
+    /* Update status: PATCH /api/admin/orders/:id/status  { paymentStatus?, fulfilmentStatus?, note? }  ->  the updated order (same as order())
+       paymentStatus may only be changed on Bank Transfer orders; for Paystack / Flutterwave the gateway sets it (answer 422 otherwise). */
+    updateOrderStatus(id, change) {
+      const o = findOrder(id); if (!o) throw new Error('Admin API 404');
+      const c = change || {}, pay = c.paymentStatus || o.paymentStatus, ful = c.fulfilmentStatus || o.fulfilmentStatus;
+      if (!PAY_OK.includes(pay) || !FUL_OK.includes(ful)) throw new Error('Admin API 422');
+      if (pay !== o.paymentStatus && o.paymentMethod !== 'Bank Transfer') throw new Error('Admin API 422');
+      if (ful === 'Cancelled' && o.fulfilmentStatus === 'Delivered') throw new Error('Admin API 422');   /* a delivered order cannot be cancelled */   /* Paystack / Flutterwave set the payment status themselves */
+      const note = String(c.note || '').trim().slice(0, 200), t = Date.now(), evs = [];
+      const FUL_LABEL = { Pending: 'Order set back to pending', Processing: 'Order is being prepared', Shipped: 'Order shipped', Delivered: 'Order delivered', Cancelled: 'Order cancelled' };
+      if (pay !== o.paymentStatus) evs.push({ label: pay === 'Paid' ? 'Payment marked as paid' : 'Payment marked as pending', time: t });
+      if (ful !== o.fulfilmentStatus) evs.push({ label: FUL_LABEL[ful], time: t + 1, tone: ful === 'Cancelled' ? 'bad' : undefined });
+      if (note) { if (evs.length) evs[evs.length - 1].note = note; else evs.push({ label: 'Note added', time: t, note }); }
+      if (evs.length) {
+        CHANGES[o.id] = (CHANGES[o.id] || []).concat(evs.map(e => Object.assign(e, { pay, ful, cust: o.customer })));
+        o.paymentStatus = pay; o.fulfilmentStatus = ful;
+        try { localStorage.setItem(CHANGES_KEY, JSON.stringify(CHANGES)); } catch (e) { }
+      }
+      return api.order(o.id);
     },
 
     /* Orders page cards: GET /api/admin/orders/summary?range=...  */
@@ -208,6 +292,67 @@
         statusBreakdown: [{ id: 'paid', label: 'Paid', count: list.length - cancelled - pendOnly }, { id: 'pending', label: 'Pending', count: pendOnly }, { id: 'cancelled', label: 'Cancelled', count: cancelled }],
         activity: ALL_ORDERS.slice(0, 4).map(x => ({ orderId: x.id, action: x.paymentStatus === 'Pending' && x.fulfilmentStatus !== 'Cancelled' ? ACT.Pending : ACT[x.fulfilmentStatus], time: Date.parse(x.date) }))
       };
+    },
+
+    /* Products page list: GET /api/admin/products?status=&q=&style=&stock=&sort=&page=&pageSize=  (see admin-api.js for the shape) */
+    products(query) {
+      const o = query || {}, size = Math.max(1, +o.pageSize || 8), q = String(o.q || '').toLowerCase().trim().replace(/^#/, '');
+      const base = PRODUCTS.filter(p => (!q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q)) && (!o.style || p.style === o.style) && (!o.stock || stockState(p.stock) === o.stock));
+      const counts = { all: base.length }; ['active', 'draft', 'archived'].forEach(k => counts[k] = base.filter(p => p.status.toLowerCase() === k).length);
+      const list = base.filter(p => !o.status || o.status === 'all' || p.status.toLowerCase() === o.status).sort(PSORT[o.sort] || PSORT.popular);
+      const pages = Math.max(1, Math.ceil(list.length / size)), page = Math.min(pages, Math.max(1, +o.page || 1));
+      return { items: list.slice((page - 1) * size, page * size).map(p => Object.assign({}, p)), total: list.length, page, pageSize: size, counts };
+    },
+
+    /* Products page cards: GET /api/admin/products/summary */
+    productsSummary() {
+      return {
+        kpis: [
+          { id: 'products',   label: 'Products',     value: PRODUCTS.length,                                change: 2,  spark: spark(61) },
+          { id: 'collections', label: 'Collections', value: Object.keys(STYLE_IDS).length,                  change: 1,  spark: spark(62) },
+          { id: 'low',        label: 'Low stock',    value: PRODUCTS.filter(p => stockState(p.stock) === 'low').length, change: -1, invert: true, spark: spark(63) },
+          { id: 'out',        label: 'Out of stock', value: PRODUCTS.filter(p => stockState(p.stock) === 'out').length, change: -1, invert: true, spark: spark(64) }
+        ],
+        collections: Object.entries(STYLE_IDS).map(([name, ids]) => ({ id: name.toLowerCase(), name, count: ids.length, images: ids.slice(0, 3).map(id => byId[id].img) })),
+        organisation: [
+          { id: 'style',  label: 'Style',      values: Object.keys(STYLE_IDS) },
+          { id: 'gender', label: 'Gender',     values: ['Men', 'Unisex'] },
+          { id: 'strap',  label: 'Strap type', values: ['Metal', 'Leather', 'Silicone'] },
+          { id: 'colour', label: 'Colour',     values: ['Black', 'Silver', 'Gold', 'Blue'] }
+        ]
+      };
+    },
+
+    /* PATCH /api/admin/products/status  { ids, status }  ->  { updated } */
+    updateProductStatus(ids, status) {
+      if (!PROD_OK.includes(status) || !Array.isArray(ids) || !ids.length) throw new Error('Admin API 422');
+      let n = 0; const t = Date.now();
+      PRODUCTS.forEach(p => { if (ids.includes(p.id) && p.status !== status) { p.status = status; p.updated = t; PCHANGES[p.id] = { s: status, t }; n++; } });
+      try { localStorage.setItem(PROD_KEY, JSON.stringify(PCHANGES)); } catch (e) { }
+      NEWP.forEach(a => { if (ids.includes(a.id)) a.status = status; }); saveNew();
+      return { updated: n };
+    },
+
+    /* Products page: DELETE /api/admin/products */
+    deleteProducts(ids) {
+      if (!Array.isArray(ids) || !ids.length) throw new Error('Admin API 422');
+      const gone = ids.filter(id => PRODUCTS.some(p => p.id === id)), n = purge(gone);
+      if (!n) throw new Error('Admin API 404');
+      DELETED = DELETED.concat(gone); NEWP = NEWP.filter(a => !gone.includes(a.id)); saveNew();
+      try { localStorage.setItem(DEL_KEY, JSON.stringify(DELETED)); } catch (e) { }
+      return { deleted: n };
+    },
+
+    /* Add product page: POST /api/admin/products  (see admin-api.js for the body). Demo: kept in this browser. */
+    createProduct(body) {
+      if (!DEMO_SAVE) throw new Error('Admin API 503');
+      if (!body || String(body.title || '').trim().length < 2) throw new Error('Admin API 422');
+      const sku = String(body.sku || '').trim(); if (!sku) throw new Error('Admin API 422');
+      if (PRODUCTS.some(p => p.sku.toLowerCase() === sku.toLowerCase())) throw new Error('Admin API 409');
+      const id = Math.max(30, ...PRODUCTS.map(p => p.id), ...NEWP.map(p => p.id), ...DELETED) + 1;
+      const a = Object.assign({}, body, { id, sku, images: body.image ? [body.image] : [], created: Date.now() }); delete a.image;
+      NEWP.push(a); saveNew(); addNew(a);
+      return { id, sku, name: a.title, status: a.status, price: a.price, stock: a.stock, style: styleName(a.style), updated: a.created };
     },
 
     /* TEMPORARY: replace with real visitor tracking (see README). Values wobble slightly each call so the card feels live. */
@@ -232,7 +377,7 @@
     search(q) {
       q = (q || '').toLowerCase().trim(); if (!q) return [];
       const money = n => '₦' + n.toLocaleString('en-US');
-      const p = CATALOGUE.filter(x => x.name.toLowerCase().includes(q)).slice(0, 4).map(x => ({ type: 'Product', label: x.name, sub: money(x.price), href: '/admin/admin-products.html#' + x.id, soon: 'Products', img: x.img }));
+      const p = CATALOGUE.filter(x => x.name.toLowerCase().includes(q)).slice(0, 4).map(x => ({ type: 'Product', label: x.name, sub: money(x.price), href: '/admin/admin-products.html#VL-' + (1000 + x.id), img: x.img }));
       const o = ORDERS.filter(x => x.id.toLowerCase().includes(q) || x.customer.toLowerCase().includes(q)).slice(0, 3).map(x => ({ type: 'Order', label: x.id, sub: x.customer + ' · ' + money(x.total), href: '/admin/admin-order-details.html?id=' + encodeURIComponent(x.id) }));
       return o.concat(p);
     }

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Products | Velantis Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/images/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
+<meta name="theme-color" content="#0e0d0c">
+<script>try{if(localStorage.getItem('velantis_admin_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<style>
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/cormorant-garamond-latin.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/jost-latin.woff2) format('woff2')}
+</style>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/jost-latin.woff2" crossorigin>
+<link rel="stylesheet" href="/admin/assets/css/admin.css">
+<link rel="stylesheet" href="/admin/assets/css/admin-products.css">
+<link rel="stylesheet" href="/admin/assets/css/admin-theme.css">
+<style>
+/* Small safety styles for this page's layout and the delete pop-up. The look of the table, cards, pills and chips comes from admin-products.css. */
+.prd-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.prd-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.prd-tools .rel{position:relative}
+.prd-search{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--ctl,#fff)}
+.prd-search input{border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:14px;min-width:160px}
+.prd-tools .pop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:220px;padding:12px}
+.prd-bulk{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.prd-bulk[hidden],.p-grid[hidden],.prd-tbl[hidden]{display:none}
+.p-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;list-style:none;margin:0;padding:0}
+.prd-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.prd-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.prd-org{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.prd-row2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;margin-top:16px}
+@media (max-width:900px){.prd-row2{grid-template-columns:minmax(0,1fr)}}
+/* DELETE POP-UP: red "danger" design */
+.prd-dlg{position:fixed;inset:0;margin:auto;width:min(440px,92vw);padding:0;border:1px solid #fecdca;border-radius:18px;background:var(--card,#fff);color:var(--ink);box-shadow:0 30px 70px -20px rgba(120,20,10,.45);overflow:visible}
+.prd-dlg::backdrop{background:rgba(40,10,8,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.prd-dlg form{position:relative;padding:28px 24px 22px;text-align:center}
+.prd-dlg-x{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
+.prd-dlg-x:hover{background:#fef3f2;color:#d92d20}
+.prd-dlg-x svg{width:16px;height:16px}
+.prd-dlg-ic{width:60px;height:60px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:#fee4e2;color:#d92d20;box-shadow:0 0 0 8px #fef3f2}
+.prd-dlg-ic svg{width:26px;height:26px}
+.prd-dlg h2{margin:0 0 6px;font-size:21px;color:#b42318}
+.prd-dlg-n{margin:0 0 14px;font-size:14.5px;color:var(--ink)}
+.prd-dlg-w{margin:0;padding:12px 14px;border:1px solid #fecdca;border-radius:12px;background:#fef3f2;color:#912018;font-size:13.5px;line-height:1.5;text-align:left}
+.prd-dlg-m{min-height:1.2em;margin:10px 0 0;font-size:13px;color:#d92d20}
+.prd-dlg-f{display:flex;gap:10px;margin-top:16px}
+.prd-dlg-f button{flex:1;height:44px;border-radius:999px;font-size:14.5px;font-weight:500}
+.prd-dlg-no{border:1px solid var(--line);background:var(--card,#fff);color:var(--ink)}
+.prd-dlg-no:hover{background:var(--hov,#f0eee9)}
+.prd-dlg-yes{border:0;background:#d92d20;color:#fff;box-shadow:0 10px 20px -10px rgba(217,45,32,.7)}
+.prd-dlg-yes:hover{background:#b42318}
+.prd-dlg-yes:disabled{opacity:.65;cursor:default}
+:root[data-theme=dark] .prd-dlg{border-color:rgba(217,45,32,.5)}
+:root[data-theme=dark] .prd-dlg-ic{background:rgba(217,45,32,.2);box-shadow:0 0 0 8px rgba(217,45,32,.1);color:#ff7a70}
+:root[data-theme=dark] .prd-dlg h2{color:#ff8a80}
+:root[data-theme=dark] .prd-dlg-w{background:rgba(217,45,32,.12);border-color:rgba(217,45,32,.4);color:#ffb4ac}
+:root[data-theme=dark] .prd-dlg-x:hover{background:rgba(217,45,32,.15)}
+</style>
+</head>
+<body class="adm-body" data-page="products">
+<a class="skip" href="#admMain">Skip to content</a>
+
+<div class="adm">
+  <aside class="adm-sb" id="admSidebar" aria-label="Sidebar"></aside>
+
+  <div class="adm-main">
+    <header class="adm-top" id="admTop"></header>
+
+    <main class="adm-content" id="admMain">
+      <div class="prd-head">
+        <div>
+          <h1>Products</h1>
+          <p class="ov-sub">Manage the watches in your VELANTIS store.</p>
+        </div>
+        <div class="prd-actions">
+          <a class="prd-btn dark" href="admin-add-product.html">+ Add product</a>
+        </div>
+      </div>
+
+      <p class="alert" id="prdError" role="alert" hidden>The products could not be loaded. Check admin-api.js and try again.</p>
+
+      <!-- A. the 4 number cards -->
+      <section class="kpis" id="prdKpis" aria-label="Product totals"></section>
+
+      <!-- B. the products list -->
+      <section class="card prd-card" aria-label="All products" style="margin-top:16px;padding:20px">
+        <div class="prd-top">
+          <div class="p-tabs" id="prdTabs" role="tablist" aria-label="Product status"></div>
+          <div class="prd-tools">
+            <label class="prd-search"><span class="sr">Search products</span>
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="prdSearch" type="search" placeholder="Search products…" autocomplete="off">
+            </label>
+            <div class="rel">
+              <button type="button" class="prd-btn" id="prdFilterBtn" aria-haspopup="true" aria-expanded="false" aria-controls="prdFilter">Filter <span class="o-fn" id="prdFilterN" hidden>1</span></button>
+              <div class="pop" id="prdFilter" hidden>
+                <div class="o-fhead"><b>Style</b></div>
+                <div class="p-chips" id="prdStyles"></div>
+                <div class="o-fhead" style="margin-top:12px"><b>Stock</b></div>
+                <div class="p-chips" id="prdStocks"></div>
+                <button type="button" class="link" id="prdFilterClear" style="margin-top:12px">Clear</button>
+              </div>
+            </div>
+            <div class="rel">
+              <button type="button" class="prd-btn" id="prdSortBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="prdSort">Sort: <span id="prdSortVal">Most popular</span></button>
+              <div class="pop" id="prdSort" role="menu" hidden></div>
+            </div>
+            <div class="p-view" role="group" aria-label="View">
+              <button type="button" class="prd-btn" id="prdViewList" aria-pressed="true" aria-label="List view"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button>
+              <button type="button" class="prd-btn" id="prdViewGrid" aria-pressed="false" aria-label="Grid view"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- shown when rows are ticked -->
+        <div class="prd-bulk" id="prdBulk" hidden>
+          <b id="prdBulkN">0 selected</b>
+          <button type="button" class="prd-btn" data-st="Active">Set as active</button>
+          <button type="button" class="prd-btn" data-st="Draft">Move to draft</button>
+          <button type="button" class="prd-btn" data-st="Archived">Archive</button>
+          <button type="button" class="prd-btn" id="prdBulkDel">Delete</button>
+          <button type="button" class="link" id="prdBulkClear">Clear</button>
+        </div>
+
+        <div class="table-w prd-tbl" id="prdTable">
+          <table>
+            <caption class="sr">Products</caption>
+            <thead><tr><th scope="col" class="p-chk"><input type="checkbox" id="prdAll" aria-label="Select all products on this page"></th><th scope="col">Product</th><th scope="col">Product ID</th><th scope="col">Status</th><th scope="col">Price</th><th scope="col">Inventory</th><th scope="col">Style</th><th scope="col">Rating</th><th scope="col">Updated</th><th scope="col" class="p-act"><span class="sr">Actions</span></th></tr></thead>
+            <tbody id="prdRows"></tbody>
+          </table>
+        </div>
+        <ul class="p-grid" id="prdGrid" hidden></ul>
+
+        <div class="prd-foot">
+          <p id="prdShowing" aria-live="polite"></p>
+          <nav class="p-pager" id="prdPager" aria-label="Pagination"></nav>
+        </div>
+      </section>
+
+      <!-- C. collections + product organisation -->
+      <div class="prd-row2">
+        <section class="card" aria-labelledby="hCols" style="padding:20px">
+          <div class="card-h"><h2 id="hCols">Collections</h2></div>
+          <div class="prd-cols" id="prdCols"></div>
+        </section>
+        <section class="card" aria-labelledby="hOrg" style="padding:20px">
+          <div class="card-h"><h2 id="hOrg">Product organisation</h2></div>
+          <ul class="prd-org" id="prdOrg"></ul>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- one floating "..." menu shared by every row and card -->
+<div class="pop menu" id="prdMenu" hidden></div>
+
+<!-- "Are you sure?" pop-up for deleting -->
+<dialog class="prd-dlg" id="prdDel" aria-labelledby="prdDelT">
+  <form method="dialog" onsubmit="return false">
+    <button type="button" class="prd-dlg-x" id="prdDelX" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <div class="prd-dlg-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="m19 6-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></div>
+    <h2 id="prdDelT">Delete this product?</h2>
+    <p class="prd-dlg-n"><b id="prdDelP"></b></p>
+    <p class="prd-dlg-w" id="prdDelW"></p>
+    <p class="prd-dlg-m" id="prdDelM" role="status" aria-live="polite"></p>
+    <div class="prd-dlg-f">
+      <button type="button" class="prd-dlg-no" id="prdDelNo">Cancel</button>
+      <button type="button" class="prd-dlg-yes" id="prdDelYes">Delete product</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="adm-scrim" id="admScrim"></div>
+<div class="toast" id="admToast" role="status" aria-live="polite"></div>
+
+<!-- order matters: sample data -> data provider -> shared shell -> this page -->
+<script src="/admin/assets/js/admin-demo-data.js"></script>
+<script src="/admin/assets/js/admin-api.js"></script>
+<script src="/admin/assets/js/admin-shell.js"></script>
+<script src="/admin/assets/js/admin-products.js"></script>
+</body>
+</html>

@@ -133,7 +133,7 @@
 
   /* ---------- top products ---------- */
   function products() {
-    $('#ovProducts').innerHTML = data.topProducts.map(p => '<li><a href="/admin/admin-products.html#' + p.id + '" data-soon="Product details"><img src="' + esc(p.image) + '" alt="" width="48" height="48" loading="lazy" onerror="this.style.visibility=\'hidden\'"><span class="tp-n"><b>' + esc(p.name) + '</b><small>' + p.unitsSold + ' sold</small></span><span class="tp-r"><b>' + fmt.naira(p.revenue) + '</b><em class="' + (p.change >= 0 ? 'up' : 'down') + '">' + icon(p.change >= 0 ? 'up' : 'dn', 'sm') + Math.abs(p.change) + '%</em></span></a></li>').join('');
+    $('#ovProducts').innerHTML = data.topProducts.map(p => '<li><a href="/admin/admin-products.html#' + p.id + '"><img src="' + esc(p.image) + '" alt="" width="48" height="48" loading="lazy" onerror="this.style.visibility=\'hidden\'"><span class="tp-n"><b>' + esc(p.name) + '</b><small>' + p.unitsSold + ' sold</small></span><span class="tp-r"><b>' + fmt.naira(p.revenue) + '</b><em class="' + (p.change >= 0 ? 'up' : 'down') + '">' + icon(p.change >= 0 ? 'up' : 'dn', 'sm') + Math.abs(p.change) + '%</em></span></a></li>').join('');
     syncMore('products', data.topProducts.length);
   }
 
@@ -142,7 +142,7 @@
     const l = data.lowStock || [];
     $('#ovStock').innerHTML = l.length ? l.map(p => {
       const out = p.stock <= 0, cls = out ? 'out' : p.stock <= 2 ? 'crit' : 'low';
-      return '<li><a href="/admin/admin-products.html#' + esc(String(p.id)) + '" data-soon="Product details"><img src="' + esc(p.image) + '" alt="" width="48" height="48" loading="lazy" onerror="this.style.visibility=\'hidden\'"><span class="stk-n"><b>' + esc(p.name) + '</b><small>' + fmt.naira(p.price) + '</small></span><span class="stk-b ' + cls + '">' + (out ? 'Out of stock' : p.stock + ' left') + '</span></a></li>';
+      return '<li><a href="/admin/admin-products.html#' + esc(String(p.id)) + '"><img src="' + esc(p.image) + '" alt="" width="48" height="48" loading="lazy" onerror="this.style.visibility=\'hidden\'"><span class="stk-n"><b>' + esc(p.name) + '</b><small>' + fmt.naira(p.price) + '</small></span><span class="stk-b ' + cls + '">' + (out ? 'Out of stock' : p.stock + ' left') + '</span></a></li>';
     }).join('') : '<li class="stk-empty">All products are well stocked.</li>';
     syncMore('stock', l.length);
   }

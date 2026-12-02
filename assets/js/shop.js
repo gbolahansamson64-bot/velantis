@@ -150,12 +150,12 @@
  const card=p=>{
   const ph=cardPhotos(p),extra=ph.length>1?`<img class="sh-alt" src="${ph[1]}" alt="" loading="lazy" decoding="async" aria-hidden="true"><span class="sh-pdots" aria-hidden="true">${'<i></i>'.repeat(Math.min(ph.length,MAX_DOTS))}</span>`:'';
   const desc=`${LABEL[p.t]} strap | ${LABEL[p.c]}`;
-  const badge=p.b?`<span class="sh-badge ${p.b==='New'?'new':'best'}">${p.b}</span>`:'';
+  const badge=out(p)?'<span class="sh-badge">Sold out</span>':p.b?`<span class="sh-badge ${p.b==='New'?'new':'best'}">${p.b}</span>`:'';
   const f=favs.has(p.id);
   return `<li><article class="sh-card" data-id="s${p.id}" data-brand="Velantis" data-model="${p.n}" data-desc="${desc}" data-price="${p.p}">
  <div class="sh-pic">${badge}<button type="button" class="sh-fav" aria-pressed="${f}" aria-label="Save ${p.n}"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.5A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/></svg></button>${pic(p)}${extra}<span class="sh-expand" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></span></div>
  <div class="sh-info"><h3 class="sh-name">${p.n}</h3><p class="sh-desc">${desc}</p><b class="sh-price">${fmt(p.p)}</b><a class="sh-rate" href="${rvUrl(p)}" aria-label="${p.v} reviews for ${p.n}. Open customer reviews">${stars(p.r)}<span>(${p.v})</span></a>
-  <button type="button" class="sh-add" aria-label="Add ${p.n} to cart"><svg class="i add-ic" viewBox="0 0 24 24"><path d="M2 3h3l2.6 12.2a1 1 0 001 .8h9.6a1 1 0 001-.8L21 7H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg><svg class="i ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
+  <button type="button" class="sh-add"${out(p)?' disabled':''} aria-label="Add ${p.n} to cart"><svg class="i add-ic" viewBox="0 0 24 24"><path d="M2 3h3l2.6 12.2a1 1 0 001 .8h9.6a1 1 0 001-.8L21 7H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg><svg class="i ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
  <button type="button" class="sh-open" aria-label="View ${p.n} details" aria-haspopup="dialog"></button></article></li>`;
  };
 
@@ -437,9 +437,9 @@
   sport:'Built for an active day, with a confident look that is just as sharp off the clock.',
   bold:'A statement piece with real presence on the wrist, finished to the last detail.'
  };
- const SHIPPING=['Delivery fee and time are shown at checkout, based on your address.','Every watch is checked and packed in the Velantis gift box.','1 Year Warranty on every watch.','Need help with an order? Our support team is available 24/7.'];
+ const SHIPPING=['Delivery fee and time are shown at checkout, based on your address.','Every watch is checked and packed in the Velantis gift box.','Need help with an order? Our support team is available 24/7.'];
  const TRUST=[
-  ['1 Year','Warranty','<path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/>'],
+  ['Secure','Payment','<path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/>'],
   ['Fast','Delivery','<path d="M2.5 6.5h11v9.5h-11zM13.5 9.5h4l3 3.3V16h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>'],
   ['24/7','Support','<path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>']
  ];
@@ -491,15 +491,15 @@
  function qvBuild(p){
   const d=DETAIL[p.id]||{};
   const colors=(d.colors&&d.colors.length)?d.colors:[[p.c]];
-  const sizes=d.sizes||SIZES;
-  Q={p,i:0,items:qvItems(p),color:p.c,size:sizes.includes(SIZE_DEFAULT)?SIZE_DEFAULT:sizes[0],sizes,colors,d};
+  const sizes=d.sizes||[SIZE_DEFAULT]; /* case size is only shown, never chosen: it lists the sizes added in the admin Add product page */
+  Q={p,i:0,items:qvItems(p),color:p.c,size:sizes.join(' / '),sizes,colors,d};
   const off=d.old&&d.old>p.p?Math.round((1-p.p/d.old)*100):0;
-  const badge=p.b?`<span class="sh-badge ${p.b==='New'?'new':'best'}">${p.b}</span>`:'';
+  const badge=out(p)?'<span class="sh-badge">Sold out</span>':p.b?`<span class="sh-badge ${p.b==='New'?'new':'best'}">${p.b}</span>`:'';
   const multi=Q.items.length>1;
   const sw=colors.map(c=>{const meta=COLORS.find(x=>x[0]===c[0])||[c[0],c[0],'#999'];return `<button type="button" class="qv-sw" data-c="${c[0]}" style="--c:${meta[2]}" aria-pressed="${c[0]===Q.color}" aria-label="${meta[1]}" title="${meta[1]}"></button>`}).join('');
-  const chips=sizes.map(s=>`<button type="button" class="qv-chip" data-s="${s}" aria-pressed="${s===Q.size}">${s}</button>`).join('');
+  const chips=sizes.map(s=>`<span class="qv-size">${esc(s)}</span>`).join('');
   const feats=(d.features||FEATURES).map(f=>`<li>${esc(f)}</li>`).join('');
-  const specRows=[['Style',LABEL[p.s]],['Gender',LABEL[p.g]],['Strap type',LABEL[p.t]],['Colour','<span id="qvSpC">'+LABEL[p.c]+'</span>'],['Case size','<span id="qvSpS">'+Q.size+'</span>'],['Warranty','1 Year']].concat((d.specs||[]).map(r=>[esc(r[0]),esc(r[1])]));
+  const specRows=[['Style',LABEL[p.s]],['Gender',LABEL[p.g]],['Strap type',LABEL[p.t]],['Colour','<span id="qvSpC">'+LABEL[p.c]+'</span>'],['Case size','<span id="qvSpS">'+esc(Q.size)+'</span>']].concat((d.specs||[]).map(r=>[esc(r[0]),esc(r[1])]));
   const specs=specRows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
   qvBody.innerHTML=`<div class="qv-top">
    <div class="qv-gal${multi?'':' single'}">
@@ -516,7 +516,7 @@
     <p class="qv-lede">${esc(d.desc||`Timeless elegance meets modern craftsmanship. The ${p.n} is designed for those who value style, precision and durability in every moment.`)}</p>
     <p class="qv-lbl">Colour: <span id="qvColL">${LABEL[p.c]}</span></p>
     <div class="qv-sws" id="qvSws">${sw}</div>
-    <p class="qv-lbl">Size: <span id="qvSizeL">${Q.size}</span></p>
+    <p class="qv-lbl">Case size</p>
     <div class="qv-chips" id="qvChips">${chips}</div>
     <div class="qv-buy">${buyBtns()}</div>
     <div class="qv-trust">${TRUST.map(t=>`<div><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${t[2]}</svg></i><b>${t[0]}</b><span>${t[1]}</span></div>`).join('')}</div>
@@ -537,7 +537,7 @@
   qvFoot.innerHTML=`<div class="qv-foot-p"><small>Price</small><b>${fmt(p.p)}</b></div>${buyBtns()}`;
   qvShow(0,false);qvFav();
  }
- const buyBtns=()=>`<button type="button" class="qv-add" data-act="add">${IC.cart}<span>Add to Cart</span></button><button type="button" class="qv-fav" data-act="fav" aria-pressed="false" aria-label="Save to wishlist">${IC.heart}</button>`;
+ const buyBtns=()=>{const o=Q&&out(Q.p);return `<button type="button" class="qv-add" data-act="add"${o?' disabled':''}>${IC.cart}<span>${o?'Sold out':'Add to Cart'}</span></button><button type="button" class="qv-fav" data-act="fav" aria-pressed="false" aria-label="Save to wishlist">${IC.heart}</button>`};
 
  /* show photo / video number n in the big place */
  function qvShow(n,play){
@@ -649,13 +649,6 @@
    if(pic){const f=Q.items.findIndex(x=>x.t==='img'||x.t==='drawn');if(f>-1)Q.items[f]={t:'img',src:pic};qvRethumbs();qvShow(f>-1?f:0,false)}
    return;
   }
-  const ch=e.target.closest('.qv-chip');
-  if(ch){
-   Q.size=ch.dataset.s;
-   qv.querySelectorAll('.qv-chip').forEach(b=>b.setAttribute('aria-pressed',b===ch));
-   qv.querySelector('#qvSizeL').textContent=Q.size;const ss=qv.querySelector('#qvSpS');if(ss)ss.textContent=Q.size;
-   return;
-  }
   const tab=e.target.closest('.qv-tab');
   if(tab){
    qv.querySelectorAll('.qv-tab').forEach(b=>{const on=b===tab;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
@@ -731,9 +724,59 @@
  qv.addEventListener('touchend',dEnd,{passive:true});
  qv.addEventListener('touchcancel',dEnd,{passive:true});
 
+ /* ---------- LIVE CATALOGUE: the watches saved from the admin "Add product" page ----------
+    GET /api/products returns ONLY Active watches. Each one uses the same names the Add product page sends
+    (title, price, comparePrice, style, details{gender,strap,colour,movement}, badge, description, features[], sizes[],
+    trackQuantity, stock, continueSelling) plus: id (a number), images[] (full paths, first = main photo), video, rating, reviews.
+    If the request fails, the built-in PRODUCTS list above is used, so the shop never goes blank. */
+ const CATALOGUE_URL='/api/products';
+ const DEMO_CATALOGUE=false; /* false = only the built-in watches (and the real /api/products when it exists). true = also show watches saved by the browser-only admin demo. */
+ const out=p=>!!(p.track&&p.stock<=0&&!p.sell); /* sold out: counts stock, and not "continue selling" */
+ const pick=(v,list,def)=>{v=String(v||'').toLowerCase();return list.includes(v)?v:def};
+ function fromAdmin(a){
+  const d=a.details||{},imgs=a.images||[];
+  const p={id:+a.id,n:a.title,p:+a.price,s:pick(a.style,['classic','elegant','sport','bold'],'classic'),g:pick(d.gender,['men','unisex'],'unisex'),t:pick(d.strap,['metal','leather','silicone'],'metal'),c:pick(d.colour,['black','silver','gold','blue','green'],'silver'),b:a.badge==='New'||a.badge==='Bestseller'?a.badge:'',r:+a.rating||0,v:+a.reviews||0,img:imgs[0]||'',track:!!a.trackQuantity,stock:+a.stock||0,sell:!!a.continueSelling};
+  DETAIL[p.id]={imgs:imgs.slice(1),video:a.video||'',poster:a.poster||'',old:+a.comparePrice||0,sizes:a.sizes&&a.sizes.length?a.sizes:undefined,desc:a.description||'',features:a.features&&a.features.length?a.features:undefined,specs:d.movement?[['Movement',d.movement]]:[]};
+  return p;
+ }
+ /* TEMPORARY (until the real /api/products exists): watches added on the admin Add product page while the admin is in demo mode
+    are kept in this browser (see createProduct in admin-demo-data.js). They are added after the built-in watches below. */
+ const demoMedia=id=>new Promise(res=>{ /* the photos + video saved by the admin Add product page (demo mode only) */
+  try{
+   const rq=indexedDB.open('velantis_demo_media',1);
+   rq.onupgradeneeded=()=>rq.result.createObjectStore('media',{keyPath:'id'});
+   rq.onerror=()=>res(null);
+   rq.onsuccess=()=>{const g=rq.result.transaction('media').objectStore('media').get(id);g.onsuccess=()=>{rq.result.close();res(g.result||null)};g.onerror=()=>res(null)};
+  }catch(e){res(null)}
+ });
+ async function localDemo(){
+  if(!DEMO_CATALOGUE)return;
+  try{
+   const list=JSON.parse(localStorage.getItem('velantis_demo_catalogue'))||[];
+   for(const a of list.filter(x=>x.status==='Active')){
+    const m=await demoMedia(a.id);
+    if(m){
+     if(m.images&&m.images.length)a.images=m.images.map(b=>URL.createObjectURL(b));
+     if(m.video)a.video=URL.createObjectURL(m.video);
+    }
+    const p=fromAdmin(a);if(!PRODUCTS.some(x=>x.id===p.id))PRODUCTS.push(p);
+   }
+  }catch(e){}
+ }
+ async function loadCatalogue(){
+  try{
+   const r=await fetch(CATALOGUE_URL,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(4000)});
+   if(!r.ok){await localDemo();return false}
+   const list=await r.json();
+   if(!Array.isArray(list)){await localDemo();return false}
+   PRODUCTS.splice(0,PRODUCTS.length,...list.filter(a=>!a.status||a.status==='Active').map(fromAdmin));
+   return true;
+  }catch(e){await localDemo();return false}
+ }
+
  /* ---------- START ---------- */
  DESKTOP.addEventListener('change',change); /* page size changes when the window crosses the desktop width */
  WIDE.addEventListener('change',change); /* ...and when it crosses the wide desktop width (4 columns) */
  PHONE.addEventListener('change',change); /* ...and when it crosses the phone width */
- syncRange();showFavs();syncInert();render();
+ syncRange();showFavs();syncInert();loadCatalogue().then(render);
 })();

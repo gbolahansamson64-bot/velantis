@@ -21,7 +21,11 @@
 .o-tab:hover{color:var(--ink)}
 .o-tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--gold)}
 .o-n{min-width:22px;padding:1px 7px;border-radius:99px;background:#f0eee9;color:var(--mute);font-size:12px;text-align:center}
-.o-tab[aria-selected=true] .o-n{background:rgba(168,134,85,.18);color:#7d6238}
+.o-n.n-all{background:var(--ink);color:#fff}
+.o-n.n-paid,.o-n.n-delivered{background:#dff3e5;color:#176a35}.o-n.n-pending{background:#fdf0d5;color:#8a5a00}.o-n.n-processing{background:#fcead3;color:#9a5a10}
+.o-n.n-shipped{background:#dcecfb;color:#1b5a9a}.o-n.n-cancelled{background:#fdecea;color:#b3261e}
+.o-n.zero{background:#f0eee9;color:var(--mute)}
+.o-tab[aria-selected=true] .o-n{box-shadow:0 0 0 2px #fff,0 0 0 3.5px currentColor}
 .ord-tools{display:flex;align-items:center;gap:10px;padding:10px 0}
 .o-search{position:relative;display:block}
 .o-search .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#55514a;pointer-events:none}

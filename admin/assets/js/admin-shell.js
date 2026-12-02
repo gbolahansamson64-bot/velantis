@@ -14,7 +14,7 @@
   const NAV = [
     { id: 'overview',  label: 'Overview',      icon: 'home',      href: '/admin/admin-home.html',          built: true },
     { id: 'orders',    label: 'Orders',        icon: 'bag',       href: '/admin/admin-orders.html',        built: true, badge: 'orders' },
-    { id: 'products',  label: 'Products',      icon: 'tag',       href: '/admin/admin-products.html' },
+    { id: 'products',  label: 'Products',      icon: 'tag',       href: '/admin/admin-products.html', built: true },
     { id: 'customers', label: 'Customers',     icon: 'users',     href: '/admin/admin-customers.html' },
     { id: 'analytics', label: 'Analytics',     icon: 'chart',     href: '/admin/admin-analytics.html' },
     { id: 'live',      label: 'Live Visitors', icon: 'pulse',     href: '/admin/admin-live-visitors.html', dot: true },
@@ -55,7 +55,9 @@
     box: '<path d="M21 8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
     user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
     out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
-    ext: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/>'
+    ext: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'
   };
   const icon = (n, c) => '<svg class="ic' + (c ? ' ' + c : '') + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + P[n] + '</svg>';
 
@@ -100,6 +102,27 @@
     const b = $('#admMenuBtn'); if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false');
   }
 
+  /* ---------- light / dark mode ----------
+     Light is the default. The choice is remembered in localStorage ('velantis_admin_theme') and put on <html data-theme="dark">
+     by a tiny script in each page's <head> before the page paints, so there is no flash. The colours live in admin-theme.css. */
+  const THEME_KEY = 'velantis_admin_theme';
+  const theme = {
+    get: () => document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
+    apply(t) {
+      if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); else document.documentElement.removeAttribute('data-theme');
+      const next = t === 'dark' ? 'light' : 'dark', b = $('#admTheme'), l = $('#admThemeLbl');
+      if (b) { b.setAttribute('aria-label', 'Switch to ' + next + ' mode'); b.title = 'Switch to ' + next + ' mode'; }
+      if (l) l.textContent = next === 'dark' ? 'Dark mode' : 'Light mode';
+    },
+    set(t) { theme.apply(t); try { localStorage.setItem(THEME_KEY, t); } catch (e) { } },
+    toggle() { theme.set(theme.get() === 'dark' ? 'light' : 'dark'); }
+  };
+  function initTheme() {
+    theme.apply(theme.get());
+    ['#admTheme', '#admThemeItem'].forEach(s => { const b = $(s); b && b.addEventListener('click', () => theme.toggle()); });
+    addEventListener('storage', e => { if (e.key === THEME_KEY) theme.apply(e.newValue === 'dark' ? 'dark' : 'light'); });   /* keep other open admin tabs in step */
+  }
+
   /* ---------- build the frame ---------- */
   async function mount(opts) {
     const A = window.AdminAPI, active = opts.page;
@@ -121,13 +144,14 @@
       '<div class="search"><label class="sr" for="admSearch">Search the admin</label>' + icon('search') +
       '<input id="admSearch" type="search" placeholder="Search products, orders, pages…" autocomplete="off" aria-controls="admResults"><kbd aria-hidden="true">/</kbd>' +
       '<div class="pop results" id="admResults" role="listbox" hidden></div></div>' +
-      '<div class="top-r"><div class="rel"><button class="icon-btn" id="admBell" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">' + icon('bell') + '<span class="bell-n" id="admBellN" hidden></span></button>' +
+      '<div class="top-r"><button type="button" class="icon-btn theme-btn" id="admTheme" aria-label="Switch to dark mode" title="Switch to dark mode">' + icon('moon', 'i-moon') + icon('sun', 'i-sun') + '</button><div class="rel"><button class="icon-btn" id="admBell" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">' + icon('bell') + '<span class="bell-n" id="admBellN" hidden></span></button>' +
       '<div class="pop notif" id="admNotif" hidden></div></div>' +
       '<div class="rel"><button class="me-btn" id="admMe" aria-haspopup="true" aria-expanded="false"><span class="avatar dark">' + esc(me.initial) + '</span><span class="me-name">' + esc(me.name) + '</span>' + icon('down', 'sm') + '</button>' +
       '<div class="pop menu" id="admMeMenu" hidden><div class="menu-head"><b>' + esc(me.name) + '</b><small>' + esc(me.role) + '</small></div>' +
       '<a href="/admin/admin-settings.html" data-soon="Profile">' + icon('user') + 'My profile</a>' +
       '<a href="/admin/admin-settings.html" data-soon="Settings">' + icon('gear') + 'Store settings</a>' +
       '<a href="' + esc(store.url) + '" target="_blank" rel="noopener">' + icon('ext') + 'View store</a>' +
+      '<button type="button" class="theme-item" id="admThemeItem">' + icon('moon', 'i-moon') + icon('sun', 'i-sun') + '<span id="admThemeLbl">Dark mode</span></button>' +
       '<a href="#" data-soon="Sign out">' + icon('out') + 'Sign out</a></div></div></div>';
 
     $('#admMenuBtn').addEventListener('click', e => { e.stopPropagation(); setDrawer(!document.body.classList.contains('drawer-open')); });
@@ -135,6 +159,7 @@
     $('#admSidebar').addEventListener('click', e => { if (e.target.closest('a')) setDrawer(false); });
 
     dropdown($('#admMe'), $('#admMeMenu'));
+    initTheme();
     initNotifications(A);
     initSearch(A);
   }
@@ -170,5 +195,5 @@
     document.addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); input.focus(); } });
   }
 
-  window.Admin = { $, esc, icon, fmt, toast, mount, NAV };
+  window.Admin = { $, esc, icon, fmt, toast, mount, NAV, theme };
 })();

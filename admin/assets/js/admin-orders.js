@@ -14,7 +14,7 @@
   const METHODS = ['Paystack', 'Flutterwave', 'Bank Transfer'];
   const PAGE_SIZE = 10;
 
-  let range = '30d', status = 'all', q = '', method = '', page = 1, counts = {}, listToken = 0, sumToken = 0;
+  let range = '30d', status = 'all', q = '', method = '', page = 1, counts = {}, listToken = 0, sumToken = 0, byId = {};
   try { const s = localStorage.getItem('velantis_admin_range'); if (RANGES[s]) range = s; } catch (e) { }
   /* the Overview's "Needs attention" cards link here with ?status=processing | pending | cancelled */
   try { const s = new URLSearchParams(location.search).get('status'); if (TABS.some(t => t[0] === s)) status = s; } catch (e) { }
@@ -64,7 +64,7 @@
   /* ---------- status tabs ---------- */
   function tabs() {
     $('#ordTabs').innerHTML = TABS.map(t => '<button type="button" role="tab" class="o-tab" data-s="' + t[0] + '" aria-selected="' + (t[0] === status) + '" tabindex="' + (t[0] === status ? 0 : -1) + '">' + t[1] +
-      '<span class="o-n">' + (counts[t[0]] ?? 0) + '</span></button>').join('');
+      '<span class="o-n n-' + t[0] + ((counts[t[0]] ?? 0) ? '' : ' zero') + '">' + (counts[t[0]] ?? 0) + '</span></button>').join('');
   }
 
   /* ---------- table ---------- */
@@ -106,7 +106,7 @@
     try {
       const d = await A.getOrders({ range, status, q, method, page, pageSize: PAGE_SIZE });
       if (t !== listToken) return;
-      page = d.page; counts = d.counts || {};
+      page = d.page; counts = d.counts || {}; byId = Object.fromEntries(d.items.map(o => [o.id, o]));
       $('#ordError').hidden = true; tabs(); rows(d.items); pager(d.total, d.page, d.pageSize);
     } catch (e) { if (t === listToken) $('#ordError').hidden = false; }
     if (t === listToken) document.body.classList.remove('loading');
@@ -180,13 +180,25 @@
       e.stopPropagation();
       if (from === b) return close();
       closePops(); from = b; b.setAttribute('aria-expanded', 'true');
-      menu.innerHTML = '<a href="/admin/admin-order-details.html?id=' + encodeURIComponent(b.dataset.id) + '">' + icon('box') + 'View details</a><a href="#" data-soon="Invoices">' + icon('file') + 'Print invoice</a><a href="#" data-soon="Updating orders">' + icon('check') + 'Update status</a><a href="#" data-soon="Cancelling orders">' + icon('x') + 'Cancel order</a>';
+      menu.innerHTML = '<a href="/admin/admin-order-details.html?id=' + encodeURIComponent(b.dataset.id) + '">' + icon('box') + 'View details</a><a href="#" data-soon="Invoices">' + icon('file') + 'Print invoice</a><a href="#" data-act="status" data-id="' + esc(b.dataset.id) + '">' + icon('check') + 'Update status</a>';
       menu.hidden = false;
       const r = b.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
       menu.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px';
       menu.style.top = (r.bottom + 6 + h > innerHeight - 8 ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
     });
-    menu.addEventListener('click', e => { e.stopPropagation(); if (e.target.closest('a')) close(); });
+    menu.addEventListener('click', e => {
+      e.stopPropagation();
+      const s = e.target.closest('[data-act=status]');
+      if (s) { e.preventDefault(); close(); openStatus(s.dataset.id); return; }
+      if (e.target.closest('a')) close();
+    });
+  }
+
+  /* "Update status" popup (admin-order-status.js); afterwards the list, tab counts and cards are refreshed */
+  function openStatus(id) {
+    const o = byId[id];
+    if (!o || !window.AdminOrderStatus) return;
+    window.AdminOrderStatus.open(o, { onSaved: () => { loadSummary(); reloadList(false); } });
   }
 
   function closePops() { rangeMenu.close && rangeMenu.close(); filterPanel.close && filterPanel.close(); rowMenu.close && rowMenu.close(); }

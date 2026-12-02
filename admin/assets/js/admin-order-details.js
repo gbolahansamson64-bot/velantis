@@ -19,9 +19,11 @@
     return id.trim();
   }
 
+  let current = null;   /* the order on screen, handed to the Update status popup */
   const row = (label, value) => '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>';
 
   function draw(o) {
+    current = o;
     document.title = 'Order #' + o.id + ' | Velantis Admin';
     $('#odTitle').textContent = 'Order #' + o.id;
     $('#odPlaced').textContent = 'Placed on ' + when(o.date);
@@ -43,7 +45,7 @@
 
     /* timeline (newest first) */
     $('#odTimeline').innerHTML = o.timeline.length
-      ? o.timeline.map(e => '<li' + (e.tone === 'bad' ? ' class="bad"' : '') + '><p>' + esc(e.label) + '</p><small>' + when(e.time) + '</small></li>').join('')
+      ? o.timeline.map(e => '<li' + (e.tone === 'bad' ? ' class="bad"' : '') + '><p>' + esc(e.label) + '</p>' + (e.note ? '<p class="od-note">“' + esc(e.note) + '”</p>' : '') + '<small>' + when(e.time) + '</small></li>').join('')
       : '<li><p>No activity yet.</p></li>';
 
     /* customer */
@@ -88,6 +90,14 @@
   async function init() {
     await window.Admin.mount({ page: 'orders' });
     $('#odPrint').addEventListener('click', () => window.print());
+    $('#odUpdate').addEventListener('click', () => {
+      if (!current || !window.AdminOrderStatus) return;
+      window.AdminOrderStatus.open(current, {
+        onSaved: async u => {
+          try { draw(u && u.timeline ? u : await A.getOrder(current.id)); } catch (e) { show('err'); }
+        }
+      });
+    });
     const id = orderId();
     if (!id) return show('nf');
     try {

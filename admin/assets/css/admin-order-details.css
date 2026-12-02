@@ -32,7 +32,7 @@
 .od-stat{display:grid;gap:6px;align-content:center;min-width:0;padding:16px 20px;background:#fff;border:1px solid var(--line);border-radius:var(--r)}
 .od-stat span{font-size:12.5px;color:var(--mute)}
 .od-stat b{font-size:17px;font-weight:600;overflow-wrap:anywhere}
-.od-stat.strong b{font-family:var(--serif);font-size:28px;line-height:1.05}
+.od-stat.strong b{font-family:inherit;font-size:26px;font-weight:600;line-height:1.1;letter-spacing:-.01em;font-variant-numeric:lining-nums tabular-nums}
 
 .od-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
 .od-main,.od-side{display:grid;gap:16px;min-width:0}
@@ -58,6 +58,7 @@
 .od-tl li.bad::before{background:var(--red)}
 .od-tl p{font-size:14.5px}
 .od-tl small{color:var(--mute);font-size:12.5px}
+.od-tl .od-note{margin:2px 0 1px;color:var(--mute);font-size:13.5px;overflow-wrap:anywhere}
 
 /* ---------- side cards ---------- */
 .od-who{display:flex;align-items:center;gap:12px;margin-bottom:16px}

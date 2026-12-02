@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Add product | Velantis Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/images/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
+<meta name="theme-color" content="#0e0d0c">
+<script>try{if(localStorage.getItem('velantis_admin_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<style>
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/cormorant-garamond-latin.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/jost-latin.woff2) format('woff2')}
+</style>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/jost-latin.woff2" crossorigin>
+<link rel="stylesheet" href="/admin/assets/css/admin.css">
+<!-- admin-products.css is reused for the page header, buttons, chips and status pills -->
+<link rel="stylesheet" href="/admin/assets/css/admin-products.css">
+<link rel="stylesheet" href="/admin/assets/css/admin-theme.css">
+<style>
+/* =====================================================================
+   Add product page: the only styles this page needs (all start with np-).
+   Colours use the same variables as the rest of the admin, so dark mode works by itself.
+   ===================================================================== */
+.np-back{display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;font-size:13.5px;color:var(--mute)}
+.np-back:hover{color:var(--gold)}
+.np-grid{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;align-items:start}
+.np-col{display:grid;gap:16px;min-width:0}
+.np-card{padding:20px}
+.np-card .card-h{margin-bottom:14px}
+.np-2c{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.np-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.np-g+.np-f,.np-f+.np-g,.np-g+.np-g,.np-f+.np-f{margin-top:14px}
+
+/* fields */
+.np-f{display:grid;gap:6px;min-width:0;align-content:start}
+.np-f>span,.np-lbl{font-size:13px;font-weight:500}
+.np-f>span i{color:var(--red);font-style:normal}
+.np-f small{color:var(--mute);font-size:12.5px;font-weight:400}
+.np-in,.np-sel,.np-ta{width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--ctl,#fff);color:var(--ink);padding:0 12px;font:inherit;font-size:14px;outline:0}
+.np-ta{padding:10px 12px;resize:vertical;line-height:1.5}
+.np-in:focus,.np-sel:focus,.np-ta:focus,.np-ed:focus-within,.np-tags:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(168,134,85,.18)}
+.np-in:disabled{opacity:.5}
+.np-pre{position:relative;display:block}
+.np-pre b{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-weight:500;color:var(--mute);pointer-events:none}
+.np-pre .np-in{padding-left:28px}
+.np-err{display:none;font-style:normal;color:var(--red);font-size:12.5px}
+.np-f.bad .np-err{display:block}
+.np-f.bad .np-in,.np-f.bad .np-sel,.np-f.bad .np-ed,.np-f.bad .np-ta{border-color:var(--red)}
+.np-hint{margin:2px 0 0;color:var(--mute);font-size:12.5px}
+.np-hint b{color:#176a35;font-weight:600}
+:root[data-theme=dark] .np-hint b{color:#6ee79a}
+
+/* description editor */
+.np-ed{border:1px solid var(--line);border-radius:10px;background:var(--ctl,#fff);overflow:hidden}
+.np-tb{display:flex;gap:2px;padding:6px;border-bottom:1px solid var(--line);background:var(--head,#faf9f6)}
+.np-tb button{width:34px;height:32px;border-radius:7px;display:grid;place-items:center;font-size:14px;color:var(--ink)}
+.np-tb button:hover{background:var(--hov,#f0eee9)}
+.np-rt{min-height:120px;padding:12px;font-size:14px;line-height:1.55;outline:0;overflow-wrap:anywhere}
+.np-rt:empty::before{content:attr(data-ph);color:var(--mute)}
+.np-rt ul,.np-rt ol{margin:6px 0;padding-left:22px}
+.np-cnt{margin:0;padding:0 12px 8px;text-align:right;font-size:12px;color:var(--mute)}
+.np-cnt.over{color:var(--red)}
+
+/* media */
+.np-media{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px}
+.np-media.drag{outline:2px dashed var(--gold);outline-offset:6px;border-radius:12px}
+.np-t{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--chip,#f0eee9);border:1px solid var(--line)}
+.np-t img,.np-t video{width:100%;height:100%;object-fit:cover;display:block}
+.np-t button{position:absolute;top:6px;width:26px;height:26px;border-radius:50%;background:rgba(18,17,16,.72);color:#fff;display:grid;place-items:center}
+.np-t button:hover{background:#000}
+.np-t .x{right:6px}.np-t .mk{left:6px}
+.np-t .ic{width:13px;height:13px}
+.np-tag{position:absolute;left:6px;bottom:6px;padding:2px 9px;border-radius:99px;background:var(--gold);color:#fff;font-size:11.5px;font-weight:500}
+.np-vid-n{position:absolute;right:6px;bottom:6px;padding:2px 8px;border-radius:99px;background:rgba(18,17,16,.72);color:#fff;font-size:11.5px}
+.np-add{aspect-ratio:1;display:grid;place-content:center;justify-items:center;gap:6px;padding:8px;border:1.5px dashed var(--line);border-radius:10px;color:var(--mute);font-size:13px;text-align:center;line-height:1.3}
+.np-add:hover{border-color:var(--gold);color:var(--gold)}
+.np-add small{font-size:11.5px;opacity:.85}
+
+/* toggle */
+.np-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-size:14px}
+.np-sw+.np-sw{margin-top:14px}
+.np-sw input{position:absolute;opacity:0;width:0;height:0}
+.np-sw .tr{flex:none;position:relative;width:44px;height:26px;border-radius:99px;background:#d6d2ca;transition:background .15s}
+.np-sw .tr::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--card,#fff);transition:transform .15s}
+.np-sw input:checked+.tr{background:var(--ink)}
+.np-sw input:checked+.tr::after{transform:translateX(18px)}
+.np-sw input:focus-visible+.tr{outline:2px solid var(--gold);outline-offset:2px}
+:root[data-theme=dark] .np-sw .tr{background:#4a453f}
+.np-sw small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+
+/* status radios */
+.np-rad{display:grid;gap:4px}
+.np-rad label{display:flex;align-items:center;gap:12px;padding:8px 4px;cursor:pointer;font-size:14.5px}
+.np-rad input{width:18px;height:18px;accent-color:var(--ink);margin:0}
+.np-rad small{display:block;color:var(--mute);font-size:12.5px}
+
+/* tags */
+.np-tags{display:flex;flex-wrap:wrap;gap:6px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--ctl,#fff);cursor:text}
+.np-tags input{flex:1 1 90px;min-width:80px;height:30px;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:14px;padding:0 6px}
+.np-chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 6px 0 12px;border-radius:99px;background:var(--chip,#f0eee9);font-size:13px}
+.np-chip button{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
+.np-chip button:hover{color:var(--red)}
+.np-chip .ic{width:12px;height:12px}
+
+/* search listing + preview */
+.np-seo{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:10px}
+.np-seo a{display:block;color:#1a5fb4;font-size:16px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+:root[data-theme=dark] .np-seo a{color:#7cbcf2}
+.np-seo u{display:block;text-decoration:none;color:#176a35;font-size:12.5px;margin:2px 0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root[data-theme=dark] .np-seo u{color:#6ee79a}
+.np-seo p{margin:0;font-size:13px;color:var(--mute);line-height:1.45}
+/* PRODUCT PREVIEW = the same card the shop shows (same colours, sizes and layout as .sh-card in shop.css).
+   The shop is always light, so these colours are fixed and do not change with the admin dark mode.
+   admin-add-product.js fills #npPvImg / #npPvName / #npPvPrice / #npPvCmp / #npPvDesc / #npPvMeta; this CSS does the rest. */
+.np-pv{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:10px;max-width:300px;margin:0 auto;font-size:12.5px;color:var(--mute)}
+.np-sc{position:relative;flex:1 0 100%;display:flex;flex-direction:column;overflow:hidden;border:1px solid #e8dcc3;border-radius:14px;background:#fffaf0;color:#1c1a17;box-shadow:0 18px 34px -24px rgba(80,50,15,.55)}
+.np-sc-pic{position:relative;flex:none;overflow:hidden;aspect-ratio:1/1.04;background:radial-gradient(ellipse at 50% 42%,#fbf3e3,#f1e1c6 72%)}
+.np-sc-img{position:absolute;inset:0;display:grid;place-items:center;color:#a88655}
+.np-sc-img img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.np-sc-fav{position:absolute;right:8px;top:8px;z-index:3;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:rgba(255,253,248,.94);border:1px solid rgba(168,134,85,.35);box-shadow:0 3px 10px rgba(60,40,10,.18);color:#1c1a17}
+.np-sc-fav svg{width:18px;height:18px}
+.np-sc-info{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:3px;align-items:center;padding:14px 14px 15px}
+.np-pv-n{grid-column:1;font-family:inherit;font-size:13.5px;font-weight:400;line-height:1.3;overflow-wrap:anywhere}
+.np-pv-p{grid-column:1;font-size:15px;font-weight:500}
+.np-pv-p s{display:none} /* the shop card does not show the old price (only the pop-up does); the discount is shown under the card instead */
+.np-sc-rate{grid-column:1;display:flex;align-items:center;gap:6px;font-size:12px;color:#7a7266}
+.np-sc-rate>span:first-child{display:inline-flex;line-height:0}
+.np-sc-rate svg{width:12px;height:12px;fill:#e2d8c4}
+.np-sc-rate u{color:#6b9be0;text-underline-offset:2px}
+.np-sc-add{grid-column:2;grid-row:2 / span 2;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#e6c98f,#c9a572);color:#2b1d0a;box-shadow:0 8px 16px -8px rgba(120,80,20,.6)}
+.np-sc-add svg{width:17px;height:17px}
+
+/* badge on the picture: Bestseller / New (JS puts it in #npPvMeta; it has no inline style, the "% off" pill has one) */
+.np-pv-m{display:contents}
+.np-pv-m .np-bdg:not([style]){position:absolute;left:11px;top:11px;z-index:2;display:inline-flex;align-items:center;height:26px;padding:0 12px;border-radius:999px;font-size:11.5px;font-weight:500;background:linear-gradient(135deg,#d9b36a,#b98b43);color:#fff}
+.np-grid:has(#npBadge [data-v="New"][aria-pressed="true"]) .np-pv-m .np-bdg:not([style]){border:1px solid #e3d2ae;background:rgba(255,253,248,.92);color:#3a2e1d}
+
+/* SOLD OUT: same rule as the shop (tracking on, 0 left, "continue selling" off) */
+.np-sc-sold{display:none;position:absolute;left:11px;top:11px;z-index:2;align-items:center;height:26px;padding:0 12px;border-radius:999px;font-size:11.5px;font-weight:500}
+.np-grid:not(:has(#npOversell:checked)) .np-pv:has(.sd.out) .np-sc-sold{display:inline-flex}
+.np-grid:not(:has(#npOversell:checked)) .np-pv:has(.sd.out) .np-bdg:not([style]){display:none}
+.np-grid:not(:has(#npOversell:checked)) .np-pv:has(.sd.out) .np-sc-add{opacity:.5}
+.np-cap{margin:10px 0 0;text-align:center}
+.np-bdg{padding:2px 10px;border-radius:99px;background:#fdf0d5;color:#8a5a00;font-size:12px;font-weight:500}
+:root[data-theme=dark] .np-bdg{background:rgba(224,160,47,.16);color:#f0bf62}
+
+.np-head .prd-actions button:disabled{opacity:.6;cursor:default}
+.np-off[hidden]{display:none}
+
+@media (max-width:1100px){.np-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){
+  .np-card{padding:18px 0;border-left:0;border-right:0;border-radius:0;background:none;box-shadow:none;border-bottom:1px solid var(--line)}
+  .np-2c{gap:0}
+  .adm-content{padding-bottom:96px}
+  .np-head .prd-actions{position:fixed;left:0;right:0;bottom:0;z-index:40;width:auto;padding:12px var(--pad) calc(12px + env(safe-area-inset-bottom,0px));background:var(--card,#fff);border-top:1px solid var(--line)}
+}
+</style>
+</head>
+<body class="adm-body" data-page="products">
+<a class="skip" href="#admMain">Skip to content</a>
+
+<div class="adm">
+  <aside class="adm-sb" id="admSidebar" aria-label="Sidebar"></aside>
+
+  <div class="adm-main">
+    <header class="adm-top" id="admTop"></header>
+
+    <main class="adm-content" id="admMain">
+      <form id="npForm" novalidate>
+        <div class="prd-head np-head">
+          <div>
+            <a class="np-back" href="admin-products.html"><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>Products</a>
+            <h1>Add product</h1>
+            <p class="ov-sub">Create a watch for your VELANTIS store.</p>
+          </div>
+          <div class="prd-actions">
+            <button type="button" class="prd-btn" id="npDraft">Save as draft</button>
+            <button type="submit" class="prd-btn dark" id="npPublish">Publish product</button>
+          </div>
+        </div>
+
+        <p class="alert" id="npAlert" role="alert" hidden></p>
+
+        <div class="np-grid">
+          <!-- ============ LEFT ============ -->
+          <div class="np-col">
+
+            <section class="card np-card" aria-labelledby="npH1">
+              <div class="card-h"><h2 id="npH1"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Product information</h2></div>
+              <div class="np-2c" style="gap:14px">
+                <label class="np-f" data-f="title"><span>Product title <i>*</i></span><input class="np-in" id="npTitle" maxlength="80" placeholder="e.g. Classic Steel" autocomplete="off"><em class="np-err"></em></label>
+                <label class="np-f"><span>URL handle</span><input class="np-in" id="npHandle" maxlength="80" placeholder="classic-steel" autocomplete="off"></label>
+              </div>
+              <label class="np-f" data-f="desc" style="margin-top:14px"><span>Description <i>*</i></span>
+                <textarea class="np-ta" id="npDesc" rows="5" maxlength="1000" placeholder="Describe the watch: dial, strap, movement and who it is for."></textarea>
+                <p class="np-cnt" id="npCntW" style="padding:0"><span id="npCnt">0</span> / 1000</p><em class="np-err"></em>
+              </label>
+              <label class="np-f" style="margin-top:14px"><span>Key features <small>(one per line, shown as bullets on the watch pop-up)</small></span>
+                <textarea class="np-ta" id="npFeat" rows="4" placeholder="Premium stainless steel build&#10;Scratch-resistant glass&#10;Water resistant design&#10;Elegant and versatile"></textarea>
+              </label>
+              <div class="np-g" style="margin-top:14px">
+                <label class="np-f"><span>Style <small>(also its collection)</small></span><select class="np-sel" id="npStyle"></select></label>
+                <label class="np-f"><span>Product type</span><select class="np-sel" id="npType"><option>Wristwatch</option><option>Smartwatch</option><option>Watch strap</option><option>Accessory</option></select></label>
+                <label class="np-f"><span>Vendor</span><input class="np-in" id="npVendor" value="VELANTIS" maxlength="40"></label>
+              </div>
+            </section>
+
+            <section class="card np-card" aria-labelledby="npH2">
+              <div class="card-h"><h2 id="npH2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Media</h2></div>
+              <div class="np-f" data-f="media">
+                <div class="np-media" id="npMedia"></div>
+                <em class="np-err"></em>
+              </div>
+              <p class="np-hint">The first photo is the main image. PNG, JPG or WEBP up to 5 MB each (8 photos). One video, MP4 or MOV up to 50 MB.</p>
+              <input type="file" id="npImgIn" accept="image/png,image/jpeg,image/webp" multiple hidden>
+              <input type="file" id="npVidIn" accept="video/mp4,video/quicktime" hidden>
+            </section>
+
+            <div class="np-2c">
+              <section class="card np-card" aria-labelledby="npH3">
+                <div class="card-h"><h2 id="npH3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r=".6" fill="currentColor"/></svg>Pricing</h2></div>
+                <div class="np-g">
+                  <label class="np-f" data-f="price"><span>Price <i>*</i></span><span class="np-pre"><b>₦</b><input class="np-in" id="npPrice" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></span><em class="np-err"></em></label>
+                  <label class="np-f" data-f="compare"><span>Compare-at price</span><span class="np-pre"><b>₦</b><input class="np-in" id="npCompare" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></span><em class="np-err"></em></label>
+                </div>
+                <p class="np-hint" id="npDisc">Add a higher compare-at price to show a discount.</p>
+              </section>
+
+              <section class="card np-card" aria-labelledby="npH4">
+                <div class="card-h"><h2 id="npH4"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 4.3 9 5.2"/><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>Inventory</h2></div>
+                <div class="np-g">
+                  <label class="np-f" data-f="sku"><span>SKU <i>*</i></span><input class="np-in" id="npSku" maxlength="30" autocomplete="off"><em class="np-err"></em></label>
+                  <label class="np-f" data-f="qty"><span>Quantity <i>*</i></span><input class="np-in" id="npQty" type="number" inputmode="numeric" min="0" step="1" value="1"><em class="np-err"></em></label>
+                </div>
+                <div class="np-g" style="margin-top:14px">
+                  <label class="np-f"><span>Low stock alert at <small>(units left)</small></span><input class="np-in" id="npLow" type="number" inputmode="numeric" min="0" step="1" value="5"></label>
+                </div>
+                <label class="np-sw" style="margin-top:16px"><span>Track quantity<small>Count units left as they sell.</small></span><input type="checkbox" id="npTrack" checked><i class="tr"></i></label>
+                <label class="np-sw"><span>Continue selling when out of stock<small>Customers can still order at 0.</small></span><input type="checkbox" id="npOversell"><i class="tr"></i></label>
+              </section>
+            </div>
+
+            <div class="np-2c">
+              <section class="card np-card" aria-labelledby="npH5">
+                <div class="card-h"><h2 id="npH5"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.7a1 1 0 0 0-.2-.6l-3.3-4.2a1 1 0 0 0-.8-.4H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>Shipping</h2></div>
+                <label class="np-sw"><span>This is a physical product</span><input type="checkbox" id="npPhys" checked><i class="tr"></i></label>
+                <div class="np-off" id="npShip" style="margin-top:14px">
+                  <div class="np-g">
+                    <label class="np-f"><span>Weight (kg)</span><input class="np-in" id="npW" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.3"></label>
+                  </div>
+                  <div class="np-g" style="margin-top:14px">
+                    <label class="np-f"><span>Length (cm)</span><input class="np-in" id="npL" type="number" inputmode="decimal" min="0" step="0.1"></label>
+                    <label class="np-f"><span>Width (cm)</span><input class="np-in" id="npWd" type="number" inputmode="decimal" min="0" step="0.1"></label>
+                    <label class="np-f"><span>Height (cm)</span><input class="np-in" id="npH" type="number" inputmode="decimal" min="0" step="0.1"></label>
+                  </div>
+                </div>
+              </section>
+
+              <section class="card np-card" aria-labelledby="npH6">
+                <div class="card-h"><h2 id="npH6"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Watch details</h2></div>
+                <div class="np-g">
+                  <label class="np-f"><span>Gender</span><select class="np-sel" id="npGender"><option>Men</option><option>Unisex</option></select></label>
+                  <label class="np-f"><span>Strap type</span><select class="np-sel" id="npStrap"><option>Metal</option><option>Leather</option><option>Silicone</option></select></label>
+                  <label class="np-f"><span>Colour</span><select class="np-sel" id="npColour"><option>Silver</option><option>Black</option><option>Gold</option><option>Blue</option><option>Green</option></select></label>
+                </div>
+                <div class="np-f" data-f="sizes" style="margin-top:14px"><span>Case sizes <small>(shown on the shop as the watch&rsquo;s case size)</small></span>
+                  <div class="p-chips" id="npSizes"><button type="button" class="p-chip" data-v="40mm" aria-pressed="true">40mm</button><button type="button" class="p-chip" data-v="42mm" aria-pressed="true">42mm</button><button type="button" class="p-chip" data-v="44mm" aria-pressed="true">44mm</button></div>
+                  <em class="np-err"></em>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <!-- ============ RIGHT ============ -->
+          <div class="np-col">
+            <section class="card np-card" aria-labelledby="npH7">
+              <div class="card-h"><h2 id="npH7"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 14l4-4 4 4 5-6"/></svg>Product status</h2></div>
+              <div class="np-rad" role="radiogroup" aria-label="Product status">
+                <label><input type="radio" name="npSt" value="Draft"><span>Draft<small>Hidden from the shop. Finish it later.</small></span></label>
+                <label><input type="radio" name="npSt" value="Active" checked><span>Active<small>Visible and ready to buy in the online store.</small></span></label>
+              </div>
+            </section>
+
+            <section class="card np-card" aria-labelledby="npH8">
+              <div class="card-h"><h2 id="npH8"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r=".6" fill="currentColor"/></svg>Product organisation</h2></div>
+              <div class="np-f"><span id="npTagL">Tags <small>(press Enter to add)</small></span>
+                <div class="np-tags" id="npTagBox"><input id="npTagIn" list="npTagList" maxlength="30" aria-labelledby="npTagL" autocomplete="off"></div>
+                <datalist id="npTagList"><option value="classic"><option value="stainless steel"><option value="everyday"><option value="leather"><option value="gold"><option value="diver"><option value="chronograph"><option value="minimalist"><option value="gift"></datalist>
+              </div>
+              <div class="np-f" style="margin-top:14px"><span>Badge</span>
+                <div class="p-chips" id="npBadge" role="radiogroup" aria-label="Badge">
+                  <button type="button" class="p-chip" role="radio" data-v="" aria-pressed="true">None</button>
+                  <button type="button" class="p-chip" role="radio" data-v="Bestseller" aria-pressed="false">Bestseller</button>
+                  <button type="button" class="p-chip" role="radio" data-v="New" aria-pressed="false">New</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="card np-card" aria-labelledby="npH9">
+              <div class="card-h"><h2 id="npH9"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.3-4.3"/></svg>Search engine listing</h2></div>
+              <div class="np-seo" aria-hidden="true"><a id="npSeoT"></a><u id="npSeoU"></u><p id="npSeoD"></p></div>
+              <label class="np-f" style="margin-top:14px"><span>Page title</span><input class="np-in" id="npSeoTitle" maxlength="70" autocomplete="off"></label>
+              <label class="np-f" style="margin-top:14px"><span>Meta description</span><textarea class="np-ta" id="npSeoDesc" rows="3" maxlength="170"></textarea></label>
+            </section>
+
+            <section class="card np-card" aria-labelledby="npH10">
+              <div class="card-h"><h2 id="npH10"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Product preview</h2></div>
+              <div class="np-pv">
+                <article class="np-sc">
+                  <div class="np-sc-pic">
+                    <span class="np-sc-sold">Sold out</span>
+                    <span class="np-sc-fav" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.5A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/></svg></span>
+                    <div class="np-sc-img" id="npPvImg"></div>
+                  </div>
+                  <div class="np-sc-info">
+                    <b class="np-pv-n" id="npPvName"></b>
+                    <div class="np-pv-p"><span id="npPvPrice"></span><s id="npPvCmp"></s></div>
+                    <span class="np-sc-rate" aria-hidden="true"><span><svg viewBox="0 0 24 24"><path d="M12 2.2l2.95 6.1 6.65.9-4.85 4.65 1.2 6.6L12 17.2l-5.95 3.25 1.2-6.6L2.4 9.2l6.65-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.2l2.95 6.1 6.65.9-4.85 4.65 1.2 6.6L12 17.2l-5.95 3.25 1.2-6.6L2.4 9.2l6.65-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.2l2.95 6.1 6.65.9-4.85 4.65 1.2 6.6L12 17.2l-5.95 3.25 1.2-6.6L2.4 9.2l6.65-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.2l2.95 6.1 6.65.9-4.85 4.65 1.2 6.6L12 17.2l-5.95 3.25 1.2-6.6L2.4 9.2l6.65-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.2l2.95 6.1 6.65.9-4.85 4.65 1.2 6.6L12 17.2l-5.95 3.25 1.2-6.6L2.4 9.2l6.65-.9z"/></svg></span><u>(0)</u></span>
+                    <span class="np-sc-add" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h3l2.6 12.2a1 1 0 001 .8h9.6a1 1 0 001-.8L21 7H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg></span>
+                  </div>
+                </article>
+                <div class="np-pv-m" id="npPvMeta"></div>
+              </div>
+              <p class="np-hint np-cap">Shown on the shop page like this. The list view also shows: <span id="npPvDesc"></span></p>
+            </section>
+          </div>
+        </div>
+      </form>
+    </main>
+  </div>
+</div>
+
+<div class="adm-scrim" id="admScrim"></div>
+<div class="toast" id="admToast" role="status" aria-live="polite"></div>
+
+<script src="/admin/assets/js/admin-demo-data.js"></script>
+<script src="/admin/assets/js/admin-api.js"></script>
+<script src="/admin/assets/js/admin-shell.js"></script>
+<script src="/admin/assets/js/admin-add-product.js"></script>
+</body>
+</html>

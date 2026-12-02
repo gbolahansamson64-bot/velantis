@@ -8,6 +8,8 @@
 <link rel="icon" type="image/png" sizes="48x48" href="/assets/images/favicon-48.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
 <meta name="theme-color" content="#0e0d0c">
+<!-- light is the default; if dark mode was chosen earlier, switch it on before the page paints (no flash) -->
+<script>try{if(localStorage.getItem('velantis_admin_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <style>
 @font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/cormorant-garamond-latin.woff2) format('woff2')}
 @font-face{font-family:'Jost';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/jost-latin.woff2) format('woff2')}
@@ -15,6 +17,8 @@
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/jost-latin.woff2" crossorigin>
 <!-- Admin styles are separate from the customer site: the shop's style.css is NOT loaded here -->
 <link rel="stylesheet" href="/admin/assets/css/admin.css">
+<!-- light / dark colours: always last so it can override the styles above -->
+<link rel="stylesheet" href="/admin/assets/css/admin-theme.css">
 </head>
 <body class="adm-body" data-page="overview">
 <a class="skip" href="#admMain">Skip to content</a>
@@ -99,7 +103,7 @@
 
         <!-- E. top products (real names, prices and photos from the shop catalogue) -->
         <section class="card" aria-labelledby="hTop">
-          <div class="card-h"><h2 id="hTop"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17v-6"/><path d="M13 17V7"/><path d="M18 17v-4"/></svg>Top products</h2><a class="more" href="/admin/admin-products.html" data-soon="Products">View all <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></div>
+          <div class="card-h"><h2 id="hTop"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17v-6"/><path d="M13 17V7"/><path d="M18 17v-4"/></svg>Top products</h2><a class="more" href="/admin/admin-products.html">View all <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></div>
           <ul class="tp" id="ovProducts"></ul>
         </section>
 
@@ -112,7 +116,7 @@
 
         <!-- G. low stock: watches that are running out (full-width row under the cards above) -->
         <section class="card lowstock" aria-labelledby="hStock">
-          <div class="card-h"><h2 id="hStock"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>Low stock</h2><a class="more" href="/admin/admin-products.html" data-soon="Products">Manage stock <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></div>
+          <div class="card-h"><h2 id="hStock"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>Low stock</h2><a class="more" href="/admin/admin-products.html">Manage stock <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></div>
           <ul class="stk" id="ovStock"></ul>
         </section>
       </div>

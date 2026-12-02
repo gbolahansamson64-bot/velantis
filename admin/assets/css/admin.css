@@ -124,7 +124,7 @@ td{padding:13px 10px;border-bottom:1px solid #f0eee9;white-space:nowrap}tr:last-
 .num{text-align:right}.oid{font-weight:600}.oid:hover{color:var(--gold)}
 .pill{display:inline-block;padding:2px 11px;border-radius:99px;font-size:12.5px;font-weight:500}
 .pill.paid,.pill.delivered{background:#dff3e5;color:#176a35}.pill.pending{background:#fdf0d5;color:#8a5a00}.pill.processing{background:#fcead3;color:#9a5a10}
-.pill.shipped{background:#dcecfb;color:#1b5a9a}.pill.cancelled{background:#f1efea;color:#6b665e}
+.pill.shipped{background:#dcecfb;color:#1b5a9a}.pill.cancelled{background:#fdecea;color:#b3261e}
 
 /* ---------- top products ---------- */
 .tp li+li{border-top:1px solid #f0eee9}.tp a{display:flex;align-items:center;gap:12px;padding:10px 0}.tp a:hover .tp-n b{color:var(--gold)}
@@ -407,4 +407,49 @@ td{padding:13px 10px;border-bottom:1px solid #f0eee9;white-space:nowrap}tr:last-
 /* ---------- PHONES: soft edges on the key-numbers strip (no more text sliced at the screen edge) ---------- */
 @media (max-width:760px){
   .kpis{scroll-snap-type:x mandatory;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--pad),#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 var(--pad),#000 calc(100% - 36px),transparent)}
+}
+
+/* ---------- UPDATE ORDER STATUS popup (shared by the Orders list and Order details) ----------
+   Built by admin-order-status.js. On phones it slides up from the bottom like a sheet. */
+.os-dlg{width:min(520px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:0;border:1px solid var(--line);border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 30px 80px rgba(20,18,14,.28);overflow:auto}
+.os-dlg::backdrop{background:rgba(14,13,12,.5)}
+body:has(.os-dlg[open]){overflow:hidden}
+.os-h{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:22px 24px 0}
+.os-h h2{font-family:var(--serif);font-size:30px;line-height:1.05;letter-spacing:-.01em}
+.os-h p{margin-top:6px;color:var(--mute);font-size:14px;overflow-wrap:anywhere}
+.os-x{width:36px;height:36px;margin:-4px -6px 0 0;border-radius:50%;display:grid;place-items:center;flex:none}.os-x:hover{background:#f0eee9}
+.os-body{display:grid;gap:20px;padding:20px 24px 4px}
+.os-set{min-width:0;border:0}
+.os-set legend{margin-bottom:10px;padding:0;font-size:13px;font-weight:500;color:var(--mute)}
+.os-opts{display:flex;flex-wrap:wrap;gap:8px}
+.os-opt{position:relative;display:inline-flex}
+.os-opt input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.os-opt .pill{padding:6px 16px;border:2px solid transparent;font-size:14px;opacity:.65;transition:opacity .15s,border-color .15s}
+.os-opt:hover .pill{opacity:1}
+.os-opt input:checked+.pill{border-color:var(--ink);opacity:1}
+.os-opt input:checked+.pill::before{content:"✓ "}
+.os-opt input:focus-visible+.pill{outline:2px solid var(--gold);outline-offset:2px}
+.os-ro{flex:1 1 100%;margin-top:2px;color:var(--mute);font-size:13px}
+.os-opts>.pill{padding:6px 16px;font-size:14px}
+.os-note{display:grid;gap:8px;font-size:13px;font-weight:500;color:var(--mute)}
+.os-note em{font-style:normal;font-weight:400}
+.os-note textarea{width:100%;min-height:84px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;resize:vertical;outline:0;font-size:14.5px;font-weight:400;color:var(--ink)}
+.os-note textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(168,134,85,.18)}
+.os-msg{font-size:13.5px}
+.os-msg:not(:empty){padding:10px 14px;border-radius:10px;background:#fdf0d5;color:#6b4300}
+.os-msg.err:not(:empty){background:#fdecea;color:#8a1c15}
+.os-f{display:flex;justify-content:flex-end;gap:10px;padding:16px 24px 22px}
+.os-btn{display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 20px;border:1px solid var(--line);border-radius:99px;background:#fff;font-weight:500;font-size:14px;white-space:nowrap}
+.os-btn:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}
+.os-btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.os-btn.dark:hover:not(:disabled){background:#000;color:#fff}
+.os-btn:disabled{opacity:.45;cursor:default}
+.os-opt input:disabled{cursor:not-allowed}
+.os-opt input:disabled+.pill{opacity:.3}
+.os-opt:hover input:disabled+.pill{opacity:.3}
+@media (max-width:760px){
+  .os-dlg{width:100%;margin:auto 0 0;max-height:92dvh;border-radius:20px 20px 0 0;border-bottom:0}
+  .os-h,.os-body{padding-left:20px;padding-right:20px}
+  .os-f{padding:16px 20px calc(20px + env(safe-area-inset-bottom,0px))}
+  .os-f .os-btn{flex:1}
 }
