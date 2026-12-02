@@ -53,8 +53,9 @@
     for (let v = 0; v <= top + 1; v += step) g += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" class="gl"/><text x="' + (m.l - 10) + '" y="' + (Y(v) + 4) + '" text-anchor="end" class="ax">' + fmt.compact(v) + '</text>';
     const ticks = Math.min(n, W < 520 ? 3 : 7); const idx = [...new Set(Array.from({ length: ticks }, (_, k) => Math.round(k * (n - 1) / (ticks - 1))))];
     g += idx.map(i => '<text x="' + X(i) + '" y="' + (H - 6) + '" text-anchor="' + (i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle') + '" class="ax">' + lab(cur[i].t) + '</text>').join('');
-    host.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" aria-hidden="true"><defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".12"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>' + g +
-      '<path d="' + smooth(pc) + 'L' + X(n - 1) + ' ' + Y(0) + 'L' + X(0) + ' ' + Y(0) + 'Z" fill="url(#gArea)"/><path d="' + smooth(pp) + '" class="l-prev"/><path d="' + smooth(pc) + '" class="l-cur"/>' +
+    host.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" aria-hidden="true"><defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".12"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>' +
+      (W < 520 ? '<linearGradient id="gFadeH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000"/><stop offset=".07" stop-color="#fff"/><stop offset=".93" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="mFade" maskUnits="userSpaceOnUse" x="0" y="0" width="' + W + '" height="' + H + '"><rect x="' + m.l + '" y="0" width="' + iw + '" height="' + H + '" fill="url(#gFadeH)"/></mask>' : '') + '</defs>' + g +
+      '<path d="' + smooth(pc) + 'L' + X(n - 1) + ' ' + Y(0) + 'L' + X(0) + ' ' + Y(0) + 'Z" fill="url(#gArea)"' + (W < 520 ? ' mask="url(#mFade)"' : '') + '/><path d="' + smooth(pp) + '" class="l-prev"/><path d="' + smooth(pc) + '" class="l-cur"/>' +
       '<line id="chX" class="cross" y1="' + m.t + '" y2="' + (m.t + ih) + '" hidden/><circle id="chP" r="4" class="pt-prev" hidden/><circle id="chC" r="5" class="pt-cur" hidden/></svg><div class="tip" id="chTip" hidden></div>';
     const tip = $('#chTip'), X1 = $('#chX'), C = $('#chC'), P1 = $('#chP');
     host.tabIndex = 0; host.setAttribute('role', 'img');
@@ -90,24 +91,60 @@
   };
   function attention() {
     const o = data.recentOrders || [], a = data.attention || {}, n = (re, k) => o.filter(x => re.test(x[k])).length;
-    const items = [
-      ['fulfil', a.toFulfil ?? n(/^(pending|processing)$/i, 'fulfilmentStatus'), 'Orders to fulfil'],
-      ['pay', a.pendingPayments ?? n(/^pending$/i, 'paymentStatus'), 'Payments pending'],
-      ['cancel', a.cancelled ?? n(/^cancelled$/i, 'fulfilmentStatus'), 'Cancelled orders']
+    const items = [   /* [icon, count, label, Orders-page tab to open] */
+      ['fulfil', a.toFulfil ?? n(/^(pending|processing)$/i, 'fulfilmentStatus'), 'Orders to fulfil', 'processing'],
+      ['pay', a.pendingPayments ?? n(/^pending$/i, 'paymentStatus'), 'Payments pending', 'pending'],
+      ['cancel', a.cancelled ?? n(/^cancelled$/i, 'fulfilmentStatus'), 'Cancelled orders', 'cancelled']
     ];
-    $('#ovAttn').innerHTML = items.map(i => '<li><a href="/admin/admin-orders.html" data-soon="Orders"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + AT_IC[i[0]] + '</svg>' + i[1] + '</b><span>' + i[2] + '</span></a></li>').join('');
+    $('#ovAttn').innerHTML = items.map(i => '<li><a href="/admin/admin-orders.html?status=' + i[3] + '"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + AT_IC[i[0]] + '</svg>' + i[1] + '</b><span>' + i[2] + '</span></a></li>').join('');
   }
 
   /* ---------- recent orders ---------- */
   const cls = s => s.toLowerCase();
   function orders() {
-    $('#ovOrders').innerHTML = data.recentOrders.map(o => '<tr><td data-l="Order"><a class="oid" href="/admin/admin-orders.html#' + esc(o.id) + '" data-soon="Order details">#' + esc(o.id) + '</a></td><td data-l="Customer">' + esc(o.customer) + '</td><td data-l="Date">' + fmt.date(o.date) + '</td><td data-l="Payment">' + esc(o.paymentMethod) +
+    $('#ovOrders').innerHTML = data.recentOrders.map(o => '<tr><td data-l="Order"><a class="oid" href="/admin/admin-order-details.html?id=' + encodeURIComponent(o.id) + '">#' + esc(o.id) + '</a></td><td data-l="Customer">' + esc(o.customer) + '</td><td data-l="Date">' + fmt.date(o.date) + '</td><td data-l="Payment">' + esc(o.paymentMethod) +
       '</td><td data-l="Payment status"><span class="pill ' + cls(o.paymentStatus) + '">' + o.paymentStatus + '</span></td><td data-l="Fulfilment"><span class="pill ' + cls(o.fulfilmentStatus) + '">' + o.fulfilmentStatus + '</span></td><td data-l="Total" class="num">' + fmt.naira(o.total) + '</td></tr>').join('');
+    syncMore('orders', data.recentOrders.length);
+  }
+
+  /* ---------- "Show more / Show less" for lists (Recent orders + Top products) ----------
+     Only the first SHOWN rows are visible until the card is opened (.open on the card; see admin.css). */
+  const MORE = {}, phone = window.matchMedia('(max-width:760px)');   /* phone: orders show 4 first, everything else 5 */
+  function addMore(key, titleSel, listId, shown) {
+    const card = $(titleSel).closest('.card'), b = document.createElement('button');
+    b.type = 'button'; b.className = 'ov-more'; b.hidden = true; b.setAttribute('aria-controls', listId);
+    card.classList.add('has-more'); card.appendChild(b);
+    const m = MORE[key] = { card, b, open: false, n: 0, shown };
+    b.addEventListener('click', () => {
+      m.open = !m.open; syncMore(key);
+      if (!m.open && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
+  }
+  function syncMore(key, n) {
+    const m = MORE[key]; if (!m) return;
+    if (n !== undefined) m.n = n;
+    const extra = m.n - m.shown();
+    m.b.hidden = extra <= 0;
+    m.card.classList.toggle('open', m.open);
+    m.b.setAttribute('aria-expanded', m.open);
+    m.b.innerHTML = '<span>' + (m.open ? 'Show less' : 'Show more') + '</span>' + (m.open ? '' : '<em>' + extra + ' more</em>') +
+      '<svg class="ic sm chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
   }
 
   /* ---------- top products ---------- */
   function products() {
     $('#ovProducts').innerHTML = data.topProducts.map(p => '<li><a href="/admin/admin-products.html#' + p.id + '" data-soon="Product details"><img src="' + esc(p.image) + '" alt="" width="48" height="48" loading="lazy" onerror="this.style.visibility=\'hidden\'"><span class="tp-n"><b>' + esc(p.name) + '</b><small>' + p.unitsSold + ' sold</small></span><span class="tp-r"><b>' + fmt.naira(p.revenue) + '</b><em class="' + (p.change >= 0 ? 'up' : 'down') + '">' + icon(p.change >= 0 ? 'up' : 'dn', 'sm') + Math.abs(p.change) + '%</em></span></a></li>').join('');
+    syncMore('products', data.topProducts.length);
+  }
+
+  /* ---------- low stock (watches running out; fewest left first) ---------- */
+  function stock() {
+    const l = data.lowStock || [];
+    $('#ovStock').innerHTML = l.length ? l.map(p => {
+      const out = p.stock <= 0, cls = out ? 'out' : p.stock <= 2 ? 'crit' : 'low';
+      return '<li><a href="/admin/admin-products.html#' + esc(String(p.id)) + '" data-soon="Product details"><img src="' + esc(p.image) + '" alt="" width="48" height="48" loading="lazy" onerror="this.style.visibility=\'hidden\'"><span class="stk-n"><b>' + esc(p.name) + '</b><small>' + fmt.naira(p.price) + '</small></span><span class="stk-b ' + cls + '">' + (out ? 'Out of stock' : p.stock + ' left') + '</span></a></li>';
+    }).join('') : '<li class="stk-empty">All products are well stocked.</li>';
+    syncMore('stock', l.length);
   }
 
   /* ---------- store health ---------- */
@@ -123,7 +160,7 @@
     const t = ++token; document.body.classList.add('loading');
     try { const d = await A.getOverview(range); if (t !== token) return; data = d; }
     catch (e) { $('#ovError').hidden = false; document.body.classList.remove('loading'); return; }
-    $('#ovError').hidden = true; kpis(); chart(); attention(); orders(); products(); health(); document.body.classList.remove('loading');
+    $('#ovError').hidden = true; kpis(); chart(); attention(); orders(); products(); health(); stock(); document.body.classList.remove('loading');
     syncRange(); document.querySelectorAll('#ovSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === range));
     $('#ovChartSub').textContent = RANGES[range];
   }
@@ -164,6 +201,10 @@
     await window.Admin.mount({ page: 'overview' });
     greeting();
     rangeMenu();
+    addMore('orders', '#hOrders', 'ovOrders', () => phone.matches ? 4 : 5);
+    addMore('products', '#hTop', 'ovProducts', () => 5);
+    addMore('stock', '#hStock', 'ovStock', () => 4);
+    phone.addEventListener('change', () => syncMore('orders'));
     $('#ovSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setRange(b.dataset.r); });
     let w = 0; new ResizeObserver(() => { const n = $('#ovChart').clientWidth; if (data && n && n !== w) { w = n; chart(); } }).observe($('#ovChart'));
     const refreshLive = () => A.getLiveVisitors().then(live).catch(() => { });

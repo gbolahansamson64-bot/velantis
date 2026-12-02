@@ -321,3 +321,90 @@ td{padding:13px 10px;border-bottom:1px solid #f0eee9;white-space:nowrap}tr:last-
   .tp-n b,.tp-r b{font-size:13px}.tp-n small,.tp-r em{font-size:11.5px}
   .ring b{font-size:17px}
 }
+
+/* ---------- MOBILE: RECENT ORDERS (<=760px) ----------
+   Each order is a tidy 3-line card (all columns come from the same table cells, no JS needed):
+     line 1: order id ............................ total
+     line 2: customer ............................ date
+     line 3: [payment status] [fulfilment] ... payment method
+   Labels are hidden because the values explain themselves. */
+@media (max-width:760px){
+  #ovOrders tr{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"oid oid total" "cust cust date" "ps ful pay";align-items:center;column-gap:8px;row-gap:6px;padding:16px 0;border-bottom:1px solid #f0eee9}
+  #ovOrders tr:last-child{border-bottom:0}
+  #ovOrders td{display:block;min-width:0;padding:0;border:0;white-space:nowrap}
+  #ovOrders td::before{display:none}
+
+  #ovOrders td:nth-child(1){grid-area:oid}
+  #ovOrders td:nth-child(2){grid-area:cust;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:500;color:var(--ink)}
+  #ovOrders td:nth-child(3){grid-area:date;justify-self:end;font-size:12px;color:var(--mute)}
+  #ovOrders td:nth-child(4){grid-area:pay;justify-self:end;font-size:12px;color:var(--mute)}
+  #ovOrders td:nth-child(5){grid-area:ps;margin-top:4px}
+  #ovOrders td:nth-child(6){grid-area:ful;margin-top:4px}
+  #ovOrders td:nth-child(7){grid-area:total;justify-self:end;font-size:14.5px;font-weight:600;text-align:right}
+  #ovOrders td:nth-child(4){margin-top:4px}
+
+  #ovOrders .oid{font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--ink)}
+  #ovOrders .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 9px;font-size:11.5px;line-height:1.3}
+  #ovOrders .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.75}
+}
+
+/* ---------- RECENT ORDERS: "Show more / Show less" (all screen sizes) ----------
+   Only the first 5 rows (orders / top products) show until the card is opened (JS adds .open to the card). */
+.orders:not(.open) #ovOrders tr:nth-child(n+6){display:none}
+.has-more:not(.open) #ovProducts li:nth-child(n+6){display:none}
+.has-more:not(.open) #ovStock li:nth-child(n+5){display:none}
+
+/* ---------- LOW STOCK (full-width card at the bottom of row-b) ---------- */
+.lowstock{grid-column:1/-1}
+.stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.stk a{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;transition:border-color .15s}
+.stk a:hover{border-color:var(--gold)}
+.stk img{width:48px;height:48px;border-radius:10px;object-fit:cover;background:#f0eee9;flex:none}
+.stk-n{flex:1;min-width:0}.stk-n b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stk-n small{color:var(--mute);font-size:13px}
+.stk-b{flex:none;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.stk-b.low{background:#fdf1dd;color:#9a5b00}.stk-b.crit{background:#fde8e6;color:#b42318}.stk-b.out{background:#eceae6;color:#5b564e}
+.stk-empty{grid-column:1/-1;padding:6px 0;font-size:14px;color:var(--mute)}
+@media (max-width:860px){.row-b>.orders{order:-2}.row-b>.lowstock{order:-1}}
+@media (max-width:760px){
+  .stk{grid-template-columns:minmax(0,1fr);gap:0}
+  .stk a{padding:12px 0;gap:12px;border:0;border-top:1px solid #f0eee9;border-radius:0}
+  .stk li:first-child a{border-top:0;padding-top:4px}
+  .stk img{width:42px;height:42px;border-radius:8px}
+  .stk-n b{font-size:14px}.stk-n small{font-size:12px}
+}
+.ov-more{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:42px;margin-top:14px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14px;font-weight:500;color:var(--ink);transition:border-color .15s,color .15s,background .15s}
+.ov-more[hidden]{display:none}
+.ov-more:hover{border-color:var(--gold);color:var(--gold);background:#faf9f6}
+.ov-more em{font-style:normal;font-size:12.5px;font-weight:400;color:var(--mute)}
+.ov-more .chev{transition:transform .2s}.has-more.open .ov-more .chev{transform:rotate(180deg)}
+@media (max-width:760px){.ov-more{height:40px;margin-top:10px;font-size:13.5px}
+  /* phones only: Recent orders show 4 first (desktop/tablet keep 5) */
+  .orders:not(.open) #ovOrders tr:nth-child(n+5){display:none}}
+
+/* ---------- PHONES: hide the Live visitors card (the visitors pill at the top already shows the count; the full card will live on the Live visitors page) ---------- */
+@media (max-width:760px){.row-a>.card.live{display:none}}
+
+/* ---------- PHONES: more breathing room between the Overview sections ---------- */
+@media (max-width:760px){
+  .adm-content{padding-bottom:48px}
+  .ov-head{margin:16px 0 22px}
+  .kpis{margin-bottom:22px}
+  .row-a>.card:first-child{padding:12px 0 8px}
+  .m-attn{margin-top:22px;padding:20px var(--pad)}
+  .m-attn ul{gap:12px}
+  .adm-content .row-b>.card{padding:32px 0}
+  .adm-content .row-b>.card:first-child{border-top:0}
+  .adm-content .row-b .card-h{margin-bottom:18px}
+  .adm-content .row-b .card-h h2{gap:10px}
+  #ovOrders tr{padding:18px 0;row-gap:8px}
+  .adm-content .tp a{padding:13px 0;gap:14px}
+  .adm-content .checks li{padding:9px 0}
+  .health-top{margin-bottom:12px}
+  .stk a{padding:14px 0}
+  .ov-more{margin-top:18px}
+}
+
+/* ---------- PHONES: soft edges on the key-numbers strip (no more text sliced at the screen edge) ---------- */
+@media (max-width:760px){
+  .kpis{scroll-snap-type:x mandatory;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--pad),#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 var(--pad),#000 calc(100% - 36px),transparent)}
+}

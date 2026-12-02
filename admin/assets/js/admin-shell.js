@@ -13,7 +13,7 @@
 
   const NAV = [
     { id: 'overview',  label: 'Overview',      icon: 'home',      href: '/admin/admin-home.html',          built: true },
-    { id: 'orders',    label: 'Orders',        icon: 'bag',       href: '/admin/admin-orders.html',        badge: 'orders' },
+    { id: 'orders',    label: 'Orders',        icon: 'bag',       href: '/admin/admin-orders.html',        built: true, badge: 'orders' },
     { id: 'products',  label: 'Products',      icon: 'tag',       href: '/admin/admin-products.html' },
     { id: 'customers', label: 'Customers',     icon: 'users',     href: '/admin/admin-customers.html' },
     { id: 'analytics', label: 'Analytics',     icon: 'chart',     href: '/admin/admin-analytics.html' },

@@ -84,16 +84,44 @@
     { hrs: 74, customer: 'Daniel Uche',     method: 'Flutterwave',   pay: 'Paid',    ful: 'Delivered',  items: [[25, 1]] },
     { hrs: 98, customer: 'Amaka Obi',       method: 'Bank Transfer', pay: 'Pending', ful: 'Cancelled',  items: [[4, 1]] }
   ];
+  /* Full list for the Orders page: 107 orders over the last 90 days, newest first. The first 6 are the hand-made ones above.
+     Counts for the last 30 days: 38 orders, 34 paid, 4 payment-pending, 27 delivered, 5 shipped, 3 processing, 1 cancelled. */
+  const CUSTOMERS = ['Blessing Eze', 'Samuel Okeke', 'Ngozi Adeyemi', 'Ibrahim Musa', 'Funke Alade', 'Chukwuemeka Nwosu', 'Aisha Bello', 'Tobi Ogunleye', 'Kelechi Obi', 'Zainab Yusuf', 'Emeka Okoro', 'Temitope Ajayi', 'Grace Ibe', 'Segun Balogun', 'Halima Sani', 'Victor Nnamdi', 'Yetunde Fashola', 'David Okon', 'Precious Udoh', 'Ayo Adewale', 'Mariam Lawal', 'Obinna Eze', 'Damilola Ojo', 'Ruth Ekanem'];
+  const METHODS = ['Paystack', 'Flutterwave', 'Bank Transfer'];
+  const orng = rng(2026);
+  const RAW = ORDER_DEFS.map(o => ({ hrs: o.hrs, customer: o.customer, method: o.method, pay: o.pay, ful: o.ful, items: o.items.map(([id, q]) => [id, q]) }));
+  const HRS_7D = [110, 128, 150], PAY_PENDING = [9, 20], PAID_OPEN = { 6: 'Processing', 7: 'Shipped', 8: 'Shipped', 10: 'Shipped', 11: 'Shipped' };
+  for (let i = 6; i < 107; i++) {
+    const hrs = i < 9 ? HRS_7D[i - 6] : i < 38 ? Math.round(175 + (i - 9) * (520 / 28) + orng() * 10) : Math.round(725 + (i - 38) * (1420 / 68) + orng() * 12);
+    let pay = 'Paid', ful = 'Delivered';
+    if (i < 38) { if (PAY_PENDING.includes(i)) { pay = 'Pending'; ful = 'Pending'; } else if (PAID_OPEN[i]) ful = PAID_OPEN[i]; }
+    else if (i % 15 === 0) { pay = 'Pending'; ful = 'Cancelled'; }
+    const r = orng(), n = r < .72 ? 1 : r < .92 ? 2 : 3, items = [];
+    for (let k = 0; k < n; k++) { const p = CATALOGUE[Math.floor(orng() * CATALOGUE.length)]; if (!items.some(x => x[0] === p.id)) items.push([p.id, orng() < .12 ? 2 : 1]); }
+    RAW.push({ hrs, customer: CUSTOMERS[Math.floor(orng() * CUSTOMERS.length)], method: METHODS[Math.floor(orng() * 3)], pay, ful, items });
+  }
   const pad = n => String(n).padStart(2, '0'), seq = {};
-  const ORDERS = ORDER_DEFS.slice().reverse().map(o => {            /* oldest first so the daily counter runs upwards */
+  const ALL_ORDERS = RAW.slice().reverse().map(o => {                /* oldest first so the daily counter runs upwards */
     const d = new Date(now - o.hrs * HOUR), day = '' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
     seq[day] = (seq[day] || 0) + 1;
+    const items = o.items.map(([id, q]) => ({ id, name: byId[id].name, image: byId[id].img, qty: q, price: byId[id].price }));
     return { id: 'VL-' + day + '-' + String(seq[day]).padStart(3, '0'), customer: o.customer, date: d.toISOString(), paymentMethod: o.method,
-      paymentStatus: o.pay, fulfilmentStatus: o.ful, total: o.items.reduce((s, [id, q]) => s + byId[id].price * q, 0) };
+      paymentStatus: o.pay, fulfilmentStatus: o.ful, items, total: items.reduce((t, x) => t + x.price * x.qty, 0) };
   }).reverse();
+  const ORDERS = ALL_ORDERS.slice(0, 6);                             /* what the Overview "Recent orders" shows */
+
+  const RANGE_MS = { today: DAY, '7d': 7 * DAY, '30d': 30 * DAY, '90d': 90 * DAY };
+  const inRange = (o, range) => now - Date.parse(o.date) <= (RANGE_MS[range] || RANGE_MS['30d']);
+  const STATUS_MATCH = {
+    all: () => true, paid: o => o.paymentStatus === 'Paid', pending: o => o.paymentStatus === 'Pending',
+    processing: o => o.fulfilmentStatus === 'Processing', shipped: o => o.fulfilmentStatus === 'Shipped',
+    delivered: o => o.fulfilmentStatus === 'Delivered', cancelled: o => o.fulfilmentStatus === 'Cancelled'
+  };
 
   /* [productId, units sold in the last 30 days, % change vs previous period] */
-  const TOP_30D = [[9, 6, 18], [1, 5, 12], [2, 4, 10], [16, 2, 6], [17, 6, 8]];
+  /* [productId, units left in stock] - watches running low, fewest first (same ids as the CATALOGUE above) */
+  const LOW_STOCK = [[29, 0], [16, 1], [9, 2], [25, 3], [7, 4], [23, 5]];
+  const TOP_30D = [[9, 6, 18], [1, 5, 12], [2, 4, 10], [16, 2, 6], [17, 6, 8], [25, 1, 5], [4, 3, 9], [13, 4, -4]];
 
   const api = {
     admin: { name: 'Gbolly', role: 'Store owner', initial: 'G' },
@@ -113,6 +141,7 @@
         topProducts: TOP_30D.map(([id, u, ch]) => { const units = Math.max(1, Math.round(u * f)); return { id, name: byId[id].name, image: byId[id].img, unitsSold: units, revenue: units * byId[id].price, change: ch }; })
           .sort((a, b) => b.revenue - a.revenue),
         recentOrders: ORDERS,
+        lowStock: LOW_STOCK.map(([id, stock]) => ({ id, name: byId[id].name, image: byId[id].img, price: byId[id].price, stock })),
         storeHealth: [
           { id: 'catalogue', label: 'Product catalogue ready', done: true },
           { id: 'delivery',  label: 'Delivery settings',       done: true },
@@ -120,6 +149,64 @@
           { id: 'payments',  label: 'Payment configuration',   done: false, hint: 'Connect Paystack or Flutterwave' },
           { id: 'chat',      label: 'Live chat configuration', done: false, hint: 'Choose who answers chats' }
         ]
+      };
+    },
+
+    /* Orders page list. query = { range, status, q, method, page, pageSize }
+       status: all | paid | pending (payment) | processing | shipped | delivered | cancelled (fulfilment)
+       counts are for the chosen range + search + method, so the tabs always add up. */
+    orders(query) {
+      const o = query || {}, size = Math.max(1, +o.pageSize || 8), q = (o.q || '').toLowerCase().trim();
+      const base = ALL_ORDERS.filter(x => inRange(x, o.range) && (!o.method || x.paymentMethod === o.method) && (!q || x.id.toLowerCase().includes(q) || x.customer.toLowerCase().includes(q)));
+      const counts = {}; Object.keys(STATUS_MATCH).forEach(k => counts[k] = base.filter(STATUS_MATCH[k]).length);
+      const list = base.filter(STATUS_MATCH[o.status] || STATUS_MATCH.all), pages = Math.max(1, Math.ceil(list.length / size)), page = Math.min(pages, Math.max(1, +o.page || 1));
+      return { items: list.slice((page - 1) * size, page * size), total: list.length, page, pageSize: size, counts };
+    },
+
+    /* Order details page: GET /api/admin/orders/:id  (null = not found). Contact details, address, payment reference and the
+       timeline are SAMPLE values made up from the order so the page looks real; the backend must send the real ones. */
+    order(id) {
+      const o = ALL_ORDERS.find(x => x.id.toLowerCase() === String(id || '').trim().toLowerCase()); if (!o) return null;
+      let h = 0; for (const c of o.id + o.customer) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+      const t0 = Date.parse(o.date), cap = t => Math.min(t, now), MIN = 6e4;
+      const PLACES = [['12 Admiralty Way, Lekki Phase 1', 'Lagos', 'Lagos'], ['45 Ogui Road', 'Enugu', 'Enugu'], ['8 Aminu Kano Crescent, Wuse 2', 'Abuja', 'FCT'], ['23 Ikorodu Road, Yaba', 'Lagos', 'Lagos'], ['5 Rumuola Road', 'Port Harcourt', 'Rivers'], ['17 Ring Road, Bodija', 'Ibadan', 'Oyo']];
+      const pl = PLACES[h % PLACES.length], paid = o.paymentStatus === 'Paid', f = o.fulfilmentStatus, cancelled = f === 'Cancelled';
+      const tl = [{ label: 'Order placed', time: t0 }];
+      if (paid) tl.push({ label: 'Payment received via ' + o.paymentMethod, time: cap(t0 + 4 * MIN) });
+      else if (!cancelled) tl.push({ label: 'Awaiting payment', time: cap(t0 + MIN) });
+      if (paid && !cancelled) tl.push({ label: 'Order is being prepared', time: cap(t0 + 40 * MIN) });
+      if (f === 'Shipped' || f === 'Delivered') tl.push({ label: 'Order shipped', time: cap(t0 + 14 * HOUR) });
+      if (f === 'Delivered') tl.push({ label: 'Order delivered', time: cap(t0 + 52 * HOUR) });
+      if (cancelled) tl.push({ label: 'Order cancelled', time: cap(t0 + 26 * HOUR), tone: 'bad' });
+      tl.sort((a, b) => a.time - b.time).reverse();
+      const subtotal = o.items.reduce((t, x) => t + x.price * x.qty, 0);
+      return Object.assign({}, o, {
+        email: o.customer.toLowerCase().replace(/[^a-z ]/g, '').trim().replace(/\s+/g, '.') + '@example.com',
+        phone: '+234 ' + ['803', '805', '807', '810', '812', '901', '902', '908'][h % 8] + ' ' + (100 + h % 900) + ' ' + (1000 + (h >> 3) % 9000),
+        shippingAddress: { line1: pl[0], city: pl[1], state: pl[2], country: 'Nigeria' },
+        paymentRef: (o.paymentMethod === 'Paystack' ? 'PSK' : o.paymentMethod === 'Flutterwave' ? 'FLW' : 'TRF') + '-' + h.toString(36).toUpperCase().padStart(8, '0').slice(0, 8),
+        subtotal, shipping: o.total - subtotal, timeline: tl
+      });
+    },
+
+    /* Orders page cards: GET /api/admin/orders/summary?range=...  */
+    ordersSummary(range) {
+      const r = RANGES[range] || RANGES['30d'], list = ALL_ORDERS.filter(x => inRange(x, range));
+      const paid = list.filter(x => x.paymentStatus === 'Paid').length, pend = list.filter(x => x.paymentStatus === 'Pending').length;
+      const cancelled = list.filter(x => x.fulfilmentStatus === 'Cancelled').length, pendOnly = list.filter(x => x.paymentStatus === 'Pending' && x.fulfilmentStatus !== 'Cancelled').length;
+      const PEND_D = { today: -12.5, '7d': 25, '30d': 20, '90d': -6.3 };
+      const ACT = { Processing: 'was placed', Shipped: 'was shipped', Delivered: 'was delivered', Cancelled: 'was cancelled', Pending: 'is waiting for payment' };
+      return {
+        range, label: r.label, compareLabel: r.vs,
+        kpis: [
+          { id: 'orders',    label: 'Total orders',     value: list.length, format: 'number',   delta: r.d[1],          spark: spark(r.seed + 5) },
+          { id: 'sales',     label: 'Total sales',      value: r.sales,     format: 'currency', delta: r.d[0],          spark: spark(r.seed + 6) },
+          { id: 'completed', label: 'Completed orders', value: paid,        format: 'number',   delta: r.d[1] + .8,     spark: spark(r.seed + 7) },
+          { id: 'pending',   label: 'Pending orders',   value: pend,        format: 'number',   delta: PEND_D[range] === undefined ? 20 : PEND_D[range], invert: true, spark: spark(r.seed + 8) }
+        ],
+        /* every order counted once: cancelled first, then payment-pending, the rest are paid */
+        statusBreakdown: [{ id: 'paid', label: 'Paid', count: list.length - cancelled - pendOnly }, { id: 'pending', label: 'Pending', count: pendOnly }, { id: 'cancelled', label: 'Cancelled', count: cancelled }],
+        activity: ALL_ORDERS.slice(0, 4).map(x => ({ orderId: x.id, action: x.paymentStatus === 'Pending' && x.fulfilmentStatus !== 'Cancelled' ? ACT.Pending : ACT[x.fulfilmentStatus], time: Date.parse(x.date) }))
       };
     },
 
@@ -146,7 +233,7 @@
       q = (q || '').toLowerCase().trim(); if (!q) return [];
       const money = n => '₦' + n.toLocaleString('en-US');
       const p = CATALOGUE.filter(x => x.name.toLowerCase().includes(q)).slice(0, 4).map(x => ({ type: 'Product', label: x.name, sub: money(x.price), href: '/admin/admin-products.html#' + x.id, soon: 'Products', img: x.img }));
-      const o = ORDERS.filter(x => x.id.toLowerCase().includes(q) || x.customer.toLowerCase().includes(q)).slice(0, 3).map(x => ({ type: 'Order', label: x.id, sub: x.customer + ' · ' + money(x.total), href: '/admin/admin-orders.html#' + x.id, soon: 'Orders' }));
+      const o = ORDERS.filter(x => x.id.toLowerCase().includes(q) || x.customer.toLowerCase().includes(q)).slice(0, 3).map(x => ({ type: 'Order', label: x.id, sub: x.customer + ' · ' + money(x.total), href: '/admin/admin-order-details.html?id=' + encodeURIComponent(x.id) }));
       return o.concat(p);
     }
   };

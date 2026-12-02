@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Orders | Velantis Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/images/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
+<meta name="theme-color" content="#0e0d0c">
+<style>
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/cormorant-garamond-latin.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/jost-latin.woff2) format('woff2')}
+</style>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/jost-latin.woff2" crossorigin>
+<!-- shared admin styles first, then the styles that only the Orders page needs -->
+<link rel="stylesheet" href="/admin/assets/css/admin.css">
+<link rel="stylesheet" href="/admin/assets/css/admin-orders.css">
+</head>
+<body class="adm-body" data-page="orders">
+<a class="skip" href="#admMain">Skip to content</a>
+
+<div class="adm">
+  <!-- sidebar + top bar are built by admin-shell.js so every admin page shares them -->
+  <aside class="adm-sb" id="admSidebar" aria-label="Sidebar"></aside>
+
+  <div class="adm-main">
+    <header class="adm-top" id="admTop"></header>
+
+    <main class="adm-content" id="admMain">
+      <div class="ord-head">
+        <div>
+          <h1>Orders</h1>
+          <p class="ov-sub">Manage and track all customer orders from your store.</p>
+        </div>
+        <div class="range" id="ordRangeDd">
+          <span class="sr" id="ordRangeLbl">Date range</span>
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <!-- our own dropdown (same as the Overview page) -->
+          <button type="button" class="dd-btn" id="ordRange" aria-haspopup="listbox" aria-expanded="false" aria-controls="ordRangeMenu" aria-labelledby="ordRangeLbl ordRangeVal"><span id="ordRangeVal">Last 30 days</span></button>
+          <ul class="pop dd-menu" id="ordRangeMenu" role="listbox" tabindex="-1" aria-labelledby="ordRangeLbl" hidden>
+            <li role="option" id="ordR-today" data-v="today">Today</li>
+            <li role="option" id="ordR-7d" data-v="7d">Last 7 days</li>
+            <li role="option" id="ordR-30d" data-v="30d">Last 30 days</li>
+            <li role="option" id="ordR-90d" data-v="90d">Last 90 days</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="alert" id="ordError" role="alert" hidden>The orders could not be loaded. Check admin-api.js and try again.</p>
+
+      <!-- A. key numbers (same cards as the Overview) -->
+      <section class="kpis" id="ordKpis" aria-label="Order totals"></section>
+
+      <!-- B. the orders list: status tabs, search, filter, table, pages -->
+      <section class="card ord-card" aria-label="All orders">
+        <div class="ord-top">
+          <div class="ord-tabs" id="ordTabs" role="tablist" aria-label="Order status"></div>
+          <div class="ord-tools">
+            <label class="o-search"><span class="sr">Search orders</span>
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="ordSearch" type="search" placeholder="Search orders…" autocomplete="off">
+            </label>
+            <div class="rel o-filter">
+              <button type="button" class="o-fbtn" id="ordFilterBtn" aria-haspopup="true" aria-expanded="false" aria-controls="ordFilter">
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 3H2l8 9.46V19l4 2v-8.54z"/></svg>Filter<span class="o-fn" id="ordFilterN" hidden>1</span>
+              </button>
+              <div class="pop o-fpop" id="ordFilter" hidden>
+                <div class="o-fhead"><b>Payment method</b><button type="button" class="link" id="ordFilterClear">Clear</button></div>
+                <div class="o-chips" id="ordMethods"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-w ord-tbl">
+          <table>
+            <caption class="sr">Orders</caption>
+            <thead><tr><th scope="col">Order ID</th><th scope="col">Customer</th><th scope="col">Date</th><th scope="col">Items</th><th scope="col">Total</th><th scope="col">Payment status</th><th scope="col">Fulfilment status</th><th scope="col" class="o-th-act">Actions</th></tr></thead>
+            <tbody id="ordRows"></tbody>
+          </table>
+        </div>
+
+        <div class="ord-foot">
+          <p id="ordShowing" aria-live="polite"></p>
+          <nav class="ord-pager" id="ordPager" aria-label="Pagination"></nav>
+        </div>
+      </section>
+
+      <!-- C. bottom row: status split, recent activity, analytics promo -->
+      <div class="ord-row">
+        <section class="card" aria-labelledby="hOStatus">
+          <div class="card-h"><h2 id="hOStatus">Orders by status</h2><a class="more" href="/admin/admin-analytics.html" data-soon="Analytics">View details <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></div>
+          <div class="dn-wrap">
+            <div class="dn" id="ordDonut" role="img" aria-label="Orders by status"></div>
+            <ul class="dn-leg" id="ordLegend"></ul>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="hOAct">
+          <div class="card-h"><h2 id="hOAct">Recent activity</h2><a class="more" href="/admin/admin-orders.html" data-soon="Activity">View all <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></div>
+          <ul class="tl" id="ordActivity"></ul>
+        </section>
+
+        <aside class="promo" aria-label="Analytics">
+          <img src="/products/product-data9.webp" alt="" loading="lazy" onerror="this.style.display='none'">
+          <div class="promo-t">
+            <h2>Turn browsers into buyers</h2>
+            <p>Keep your store active and watch your sales grow.</p>
+            <a class="promo-b" href="/admin/admin-analytics.html" data-soon="Analytics">View analytics <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- one floating "..." menu shared by every row (so the table's scroll area never clips it) -->
+<div class="pop menu o-menu" id="ordMenu" hidden></div>
+<div class="adm-scrim" id="admScrim"></div>
+<div class="toast" id="admToast" role="status" aria-live="polite"></div>
+
+<!-- order matters: sample data -> data provider -> shared shell -> this page -->
+<script src="/admin/assets/js/admin-demo-data.js"></script>
+<script src="/admin/assets/js/admin-api.js"></script>
+<script src="/admin/assets/js/admin-shell.js"></script>
+<script src="/admin/assets/js/admin-orders.js"></script>
+</body>
+</html>

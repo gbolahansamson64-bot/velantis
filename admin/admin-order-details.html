@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Order details | Velantis Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/images/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
+<meta name="theme-color" content="#0e0d0c">
+<style>
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/cormorant-garamond-latin.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/jost-latin.woff2) format('woff2')}
+</style>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/jost-latin.woff2" crossorigin>
+<!-- shared admin styles first, then the styles that only the Order details page needs -->
+<link rel="stylesheet" href="/admin/assets/css/admin.css">
+<link rel="stylesheet" href="/admin/assets/css/admin-order-details.css">
+</head>
+<body class="adm-body" data-page="orders">
+<a class="skip" href="#admMain">Skip to content</a>
+
+<div class="adm">
+  <!-- sidebar + top bar are built by admin-shell.js so every admin page shares them -->
+  <aside class="adm-sb" id="admSidebar" aria-label="Sidebar"></aside>
+
+  <div class="adm-main">
+    <header class="adm-top" id="admTop"></header>
+
+    <main class="adm-content" id="admMain">
+      <a class="od-back" href="/admin/admin-orders.html"><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>Back to orders</a>
+
+      <p class="alert" id="odError" role="alert" hidden>The order could not be loaded. Check admin-api.js and try again.</p>
+
+      <!-- shown when the id in the link is missing or unknown -->
+      <section class="card od-nf" id="odNotFound" hidden>
+        <h1>Order not found</h1>
+        <p>We could not find that order. It may have been removed, or the link is wrong.</p>
+        <a class="od-btn" href="/admin/admin-orders.html">View all orders</a>
+      </section>
+
+      <div id="odPage" hidden>
+        <!-- A. title, status pills, actions -->
+        <div class="od-head">
+          <div>
+            <h1 id="odTitle">Order</h1>
+            <p class="ov-sub" id="odPlaced"></p>
+            <div class="od-pills" id="odPills"></div>
+          </div>
+          <div class="od-actions">
+            <button type="button" class="od-btn" id="odPrint"><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>Print invoice</button>
+            <button type="button" class="od-btn dark" data-soon="Updating orders">Update status</button>
+          </div>
+        </div>
+
+        <!-- A2. quick facts, so the key numbers are visible without scrolling -->
+        <section class="od-stats" id="odStats" aria-label="Order summary"></section>
+
+        <div class="od-grid">
+          <div class="od-main">
+            <!-- B. items + totals -->
+            <section class="card" aria-labelledby="hItems">
+              <div class="card-h"><h2 id="hItems">Items <small id="odItemN"></small></h2></div>
+              <ul class="od-items" id="odItems"></ul>
+              <dl class="od-sum" id="odSum"></dl>
+            </section>
+
+            <!-- C. what has happened to the order, newest first -->
+            <section class="card" aria-labelledby="hTl">
+              <div class="card-h"><h2 id="hTl">Order timeline</h2></div>
+              <ul class="od-tl" id="odTimeline"></ul>
+            </section>
+          </div>
+
+          <aside class="od-side">
+            <section class="card" aria-labelledby="hCust">
+              <div class="card-h"><h2 id="hCust">Customer</h2></div>
+              <div id="odCustomer"></div>
+            </section>
+            <section class="card" aria-labelledby="hShip">
+              <div class="card-h"><h2 id="hShip">Delivery</h2></div>
+              <dl class="od-kv" id="odDelivery"></dl>
+            </section>
+            <section class="card" aria-labelledby="hPay">
+              <div class="card-h"><h2 id="hPay">Payment</h2></div>
+              <dl class="od-kv" id="odPayment"></dl>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="adm-scrim" id="admScrim"></div>
+<div class="toast" id="admToast" role="status" aria-live="polite"></div>
+
+<!-- order matters: sample data -> data provider -> shared shell -> this page -->
+<script src="/admin/assets/js/admin-demo-data.js"></script>
+<script src="/admin/assets/js/admin-api.js"></script>
+<script src="/admin/assets/js/admin-shell.js"></script>
+<script src="/admin/assets/js/admin-order-details.js"></script>
+</body>
+</html>

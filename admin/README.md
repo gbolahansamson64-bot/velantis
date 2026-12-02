@@ -7,6 +7,7 @@
 | `assets/css/admin.css` | All admin styles (does not load the shop's `style.css`) |
 | `assets/js/admin-shell.js` | Sidebar, top bar, search, notifications, profile menu, drawer, `NAV` list, formatting helpers |
 | `assets/js/admin-overview.js` | Draws the Overview from whatever `AdminAPI` returns |
+| `admin-order-details.html` + `assets/css/admin-order-details.css` + `assets/js/admin-order-details.js` | Order details page, opened as `admin-order-details.html?id=<order id>` from the Orders list |
 | `assets/js/admin-api.js` | **The only data layer.** One method per endpoint |
 | `assets/js/admin-demo-data.js` | **Temporary sample data.** Delete when the backend is live |
 
@@ -21,6 +22,7 @@ Script order on every page: demo data → api → shell → page script.
 | Method | Path | Returns |
 |---|---|---|
 | GET | `/overview?range=today\|7d\|30d\|90d` | `{ range, label, compareLabel, unit:'hour'\|'day', kpis[], sales:{current[],previous[]}, topProducts[], recentOrders[], storeHealth[] }` |
+| GET | `/orders/:id` | One order for the Order details page: `{ id, customer, email, phone, date, paymentMethod, paymentStatus, fulfilmentStatus, paymentRef, shippingAddress{line1,city,state,country}, items[{id,name,image,qty,price}], subtotal, shipping, total, timeline[{label,time(ms),tone?:'bad'}] }` (newest timeline entry first). Answer `404` if the order does not exist. |
 | GET | `/live-visitors` | `{ current, bars[30], locations[{name,pct}], activity[{label,n}] }` |
 | GET | `/notifications` | `[{ id, type:'order'\|'chat'\|'stock'\|'review', title, text, time(ms), unread }]` |
 | GET | `/nav-badges` | `{ orders, chat }` |

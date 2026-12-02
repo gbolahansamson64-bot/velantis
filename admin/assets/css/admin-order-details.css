@@ -1,0 +1,103 @@
+/* =====================================================================
+   admin-order-details.css — styles that only the Order details page needs.
+   Loaded AFTER admin.css, so it reuses the same colours and components
+   (cards, pills, buttons) and only adds what is new.
+   Wide screens: items + timeline on the left, customer / payment /
+   delivery on the right. Narrow screens: one column.
+   ===================================================================== */
+
+/* ---------- header ---------- */
+.od-back{display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;font-size:14px;font-weight:500;color:var(--mute)}
+.od-back .ic{transform:rotate(180deg)}
+.od-back:hover{color:var(--gold)}
+.od-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.od-head h1,.od-nf h1{font-family:var(--serif);font-size:clamp(32px,3.4vw,44px);letter-spacing:-.01em;line-height:1.05;overflow-wrap:anywhere}
+.od-head .ov-sub{margin-top:8px}
+.od-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.od-pills .pill{font-size:13px;padding:3px 12px}
+.od-pills .od-lbl{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.od-actions{display:flex;flex-wrap:wrap;gap:10px}
+.od-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;border:1px solid var(--line);border-radius:99px;background:#fff;font-weight:500;font-size:14px;white-space:nowrap}
+.od-btn:hover{border-color:var(--gold);color:var(--gold)}
+.od-btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.od-btn.dark:hover{background:#000;color:#fff}
+
+/* ---------- layout ---------- */
+/* keep the page a comfortable reading width on big screens */
+.od-back,.od-nf,#odPage{max-width:1240px}
+.od-head{align-items:center}
+
+/* quick facts strip */
+.od-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.od-stat{display:grid;gap:6px;align-content:center;min-width:0;padding:16px 20px;background:#fff;border:1px solid var(--line);border-radius:var(--r)}
+.od-stat span{font-size:12.5px;color:var(--mute)}
+.od-stat b{font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.od-stat.strong b{font-family:var(--serif);font-size:28px;line-height:1.05}
+
+.od-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+.od-main,.od-side{display:grid;gap:16px;min-width:0}
+
+/* ---------- items ---------- */
+.od-items li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.od-items li:first-child{padding-top:2px}
+.od-items img{width:64px;height:64px;border-radius:10px;object-fit:cover;background:#f0eee9}
+.od-iname{font-weight:500}
+.od-imeta{margin-top:2px;font-size:13.5px;color:var(--mute)}
+.od-iline{font-weight:600;text-align:right;white-space:nowrap}
+.od-sum{display:grid;gap:10px;margin:16px 0 0;padding:16px 20px;background:#faf9f6;border-radius:12px}
+.od-sum>div{display:flex;justify-content:space-between;gap:16px;font-size:14.5px}
+.od-sum dt{color:var(--mute)}
+.od-sum .tot{padding-top:12px;border-top:1px solid var(--line);font-size:17px;font-weight:600}
+.od-sum .tot dt{color:var(--ink)}
+
+/* ---------- timeline ---------- */
+.od-tl{position:relative;display:grid;gap:18px;padding-left:22px}
+.od-tl::before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:1px;background:var(--line)}
+.od-tl li{position:relative}
+.od-tl li::before{content:"";position:absolute;left:-22px;top:5px;width:11px;height:11px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px #fff}
+.od-tl li.bad::before{background:var(--red)}
+.od-tl p{font-size:14.5px}
+.od-tl small{color:var(--mute);font-size:12.5px}
+
+/* ---------- side cards ---------- */
+.od-who{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.od-av{width:40px;height:40px;border-radius:50%;background:#f0eee9;color:#4b4741;display:grid;place-items:center;font-weight:600;flex:none}
+.od-who b{font-weight:500}
+.od-kv{display:grid;gap:12px}
+.od-kv>div{display:grid;gap:2px;min-width:0}
+.od-kv dt{font-size:12.5px;color:var(--mute)}
+.od-kv dd{font-size:14.5px;overflow-wrap:anywhere}
+.od-kv a:hover{color:var(--gold)}
+.od-kv .pill{justify-self:start}
+
+/* ---------- not found ---------- */
+.od-nf{display:grid;gap:12px;justify-items:start;max-width:560px}
+.od-nf p{color:var(--mute)}
+/* the hidden attribute must win over the display rules above, or the box shows even when hidden */
+.od-nf[hidden],.alert[hidden]{display:none}
+
+/* ---------- smaller screens ---------- */
+@media (max-width:980px){.od-grid{grid-template-columns:minmax(0,1fr)}.od-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* phones: the shared CSS flattens cards, so sections are separated by a thin line instead */
+@media (max-width:760px){
+  .od-head{margin:6px 0 20px}
+  .od-head h1{font-size:32px}
+  .od-actions{width:100%}
+  .od-actions .od-btn{flex:1}
+  .od-grid,.od-main,.od-side{gap:0}
+  .adm-content .od-grid .card{padding:24px 0;border-top:1px solid var(--line)}
+  .od-items li{grid-template-columns:56px minmax(0,1fr) auto;gap:12px}
+  .od-items img{width:56px;height:56px}
+  .od-sum{max-width:none}
+}
+
+/* print invoice: only the order itself */
+@media print{
+  .adm-sb,.adm-top,.od-back,.od-actions,.adm-scrim,.toast{display:none!important}
+  .adm{display:block}
+  body.adm-body{background:#fff}
+  .adm-content{padding:0;max-width:none}
+  .od-grid{grid-template-columns:minmax(0,1fr)}
+  .card{break-inside:avoid;border-color:#ccc}
+}
