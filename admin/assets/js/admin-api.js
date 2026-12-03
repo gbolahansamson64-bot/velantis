@@ -96,6 +96,17 @@
        -> the updated product, same shape as GET /products/:id.  Answer 404 when it does not exist, 409 when ANOTHER product already
        uses the SKU, and 422 when a value is not allowed. Editing must NOT change past orders that contain the product. */
     updateProduct: (id, body) => send('PUT', '/products/' + encodeURIComponent(id), body, d => d.updateProduct(id, body)),
+    /* GET /api/admin/customers?status=&q=&sort=&page=&pageSize=  ->  { items[], total, page, pageSize, counts{ all, active, inactive, new } }
+       status: all | active | inactive | new.  sort: recent | spent | orders | name.  q matches name, email, phone or customer id.
+       counts are for the chosen q, so the tabs always add up.
+       each item: { id, name, email, phone, orders, spent, firstOrder(ISO), lastOrder(ISO), status('Active'|'Inactive'|'New') }
+       spent = what the customer paid in total (cancelled orders do not count). New = first order in the last 30 days and only one order;
+       Inactive = no order for 45 days; everyone else is Active. The Active tab / card counts every customer who is not Inactive (so New customers
+       are Active too and Active + Inactive = All); the New tab only counts the New ones. */
+    getCustomers: query => get('/customers?' + qs(query), d => d.customers(query)),
+    /* GET /api/admin/customers/summary?range=today|7d|30d|90d  ->  { compareLabel, unit('hour'|'day'), kpis[{ id: 'total'|'new'|'active'|'inactive', label, value, delta, invert?, spark[] }],
+       growth[{ t(ms), v }] (how many customers there were at each point of the range), topCustomers[{ id, name, spent, orders }] (3, biggest spenders first) } */
+    getCustomersSummary: range => get('/customers/summary?range=' + encodeURIComponent(range), d => d.customersSummary(range)),
     /* GET /api/admin/live-visitors  ->  { current, bars[], locations[], activity[] } */
     getLiveVisitors: () => get('/live-visitors', d => d.live()),
     /* GET /api/admin/notifications  ->  [{ id, type, title, text, time(ms), unread }] */

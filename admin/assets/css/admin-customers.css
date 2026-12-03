@@ -1,0 +1,246 @@
+/* =====================================================================
+   admin-customers.css — styles that only the Customers page needs.
+   Loaded AFTER admin.css, so it reuses the same colours and components
+   (cards, number cards, pills, dropdowns) and only adds what is new.
+   Dark mode works through the shared variables (--ctl, --chip, --head ...) set in
+   admin-theme.css; only the few "ink" boxes need their own dark rule at the bottom.
+   Phones (<=760px): the table turns into one tidy card per customer.
+   ===================================================================== */
+
+/* ---------- page header ---------- */
+.cu-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px}
+.cu-head h1{font-family:var(--serif);font-size:clamp(38px,4vw,52px);letter-spacing:-.01em;line-height:1}
+@media (min-width:1101px){.cu-head{margin-bottom:16px}.cu-head h1{font-size:clamp(32px,3vw,40px)}}
+.loading .cu-tbl,.loading .cu-grid,.loading .cu-tabs{opacity:.55;transition:opacity .2s}
+
+/* ---------- list card: tabs + tools ---------- */
+.cu-card{padding:0;margin-bottom:16px}
+.cu-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;padding:0 20px;border-bottom:1px solid var(--line)}
+.cu-tabs{display:flex;gap:2px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.cu-tabs::-webkit-scrollbar{display:none}
+.cu-tab{display:inline-flex;align-items:center;gap:8px;padding:16px 12px 14px;border-bottom:2px solid transparent;font-size:14px;font-weight:500;color:var(--sec,#4b4741);white-space:nowrap}
+.cu-tab:hover{color:var(--ink)}
+.cu-tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--gold)}
+.cu-n{min-width:22px;padding:1px 7px;border-radius:99px;background:var(--chip,#f0eee9);color:var(--mute);font-size:12px;text-align:center}
+.cu-n.n-all{background:var(--ink);color:#fff}
+.cu-n.n-active{background:#dff3e5;color:#176a35}.cu-n.n-new{background:#dcecfb;color:#1b5a9a}.cu-n.n-inactive{background:#fdecea;color:#b3261e}
+.cu-n.zero{background:var(--chip,#f0eee9);color:var(--mute)}
+.cu-tab[aria-selected=true] .cu-n{box-shadow:0 0 0 2px var(--card,#fff),0 0 0 3.5px currentColor}
+.cu-tools{display:flex;align-items:center;gap:10px;padding:10px 0}
+.cu-search{position:relative;display:block}
+.cu-search .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
+.cu-search input{width:240px;height:40px;border-radius:99px;border:1px solid var(--line);background:var(--ctl,#fff);color:var(--ink);padding:0 14px 0 40px;outline:0;font-size:14px}
+.cu-search input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(168,134,85,.18)}
+.cu-fbtn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:1px solid var(--line);border-radius:99px;background:var(--ctl,#fff);font-weight:500;font-size:14px}
+.cu-fbtn:hover,.cu-fbtn.on,.cu-fbtn[aria-expanded=true]{border-color:var(--gold)}
+.cu-fn{min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--ink);color:#fff;font-size:11px;display:grid;place-items:center}
+.cu-fn[hidden]{display:none}
+.cu-fpop{width:280px;padding:14px}
+.cu-fhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.cu-fhead b{font-weight:500}
+.cu-chips{display:flex;flex-wrap:wrap;gap:8px}
+.cu-chip{padding:6px 14px;border:1px solid var(--line);border-radius:99px;background:var(--ctl,#fff);font-size:13.5px;font-weight:500}
+.cu-chip:hover{border-color:var(--gold)}
+.cu-chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.cu-view{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--ctl,#fff)}
+.cu-view button{width:34px;height:32px;border-radius:7px;display:grid;place-items:center;color:var(--mute)}
+.cu-view button:hover{color:var(--ink)}
+.cu-view button[aria-pressed=true]{background:var(--ink);color:#fff}
+.rel{position:relative}
+
+/* ---------- table ---------- */
+.cu-card .table-w{margin:0;padding:0}
+.cu-card table{min-width:900px}
+.cu-card th,.cu-card td{padding:12px 14px;vertical-align:middle}
+.cu-card th:first-child,.cu-card td:first-child{padding-left:20px;width:44px}
+.cu-card th:last-child,.cu-card td:last-child{padding-right:20px}
+.cu-card input[type=checkbox]{width:16px;height:16px;accent-color:var(--ink);cursor:pointer}
+#cuRows tr:hover td{background:#fbfaf7}
+.cu-cust{display:inline-flex;align-items:center;gap:12px;font-weight:500}
+.cu-av{width:34px;height:34px;border-radius:50%;background:var(--chip,#f0eee9);color:var(--sec,#4b4741);display:grid;place-items:center;font-size:14px;font-weight:600;flex:none}
+.cu-card td a:hover{color:var(--gold)}
+.cu-total{font-weight:600}
+.cu-date{color:var(--mute)}
+.cu-th-act,.cu-act{text-align:right}
+.cu-more{width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:var(--ctl,#fff);display:inline-grid;place-items:center;vertical-align:middle}
+.cu-more:hover,.cu-more[aria-expanded=true]{border-color:var(--gold);color:var(--gold)}
+.cu-empty td{padding:52px 20px;text-align:center;color:var(--mute)}
+.cu-reset{margin-top:14px;height:38px;padding:0 18px;border:1px solid var(--line);border-radius:99px;background:var(--ctl,#fff);color:var(--ink);font-weight:500;font-size:14px}.cu-reset:hover{border-color:var(--gold);color:var(--gold)}
+.cu-menu{position:fixed;right:auto;top:0;left:0;width:210px;z-index:90}
+
+/* ---------- grid view ---------- */
+.cu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:0;padding:20px;list-style:none}
+.cu-grid[hidden]{display:none}
+.cu-gc{position:relative;display:grid;gap:10px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card,#fff);min-width:0}
+.cu-gc .cu-cust{min-width:0;padding-right:36px}
+.cu-gc .cu-cust b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cu-gc .cu-more{position:absolute;top:12px;right:12px}
+.cu-gl{display:grid;gap:3px;font-size:13.5px;color:var(--mute);min-width:0;overflow-wrap:anywhere}
+.cu-gf{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid var(--line)}
+.cu-gf b{font-weight:600}
+.cu-gempty{grid-column:1/-1;padding:40px 0;text-align:center;color:var(--mute)}
+
+/* ---------- footer: count + pages ---------- */
+.cu-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mute)}
+.cu-pager{display:flex;align-items:center;gap:6px}.cu-pager[hidden]{display:none}
+.cu-pg{min-width:32px;height:32px;padding:0 6px;border:1px solid var(--line);border-radius:8px;background:var(--ctl,#fff);display:inline-grid;place-items:center;font-size:13.5px;font-weight:500;color:var(--ink)}
+.cu-pg:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}
+.cu-pg:disabled{opacity:.4;cursor:default}
+.cu-pg[aria-current=page]{background:var(--ink);border-color:var(--ink);color:#fff}
+.cu-gap{padding:0 2px;color:var(--mute)}
+.cu-pgtxt{display:none;padding:0 6px;font-size:13px}
+
+/* ---------- bottom row ---------- */
+.cu-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+.cu-chart svg{display:block;width:100%;height:auto}
+.cu-gridl{stroke:var(--line);stroke-width:1}
+.cu-ax{fill:var(--mute);font-size:12px;font-family:inherit}
+.cu-area{fill:rgba(76,194,127,.14)}
+.cu-line{fill:none;stroke:#4cc27f;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.cu-dot{fill:#4cc27f;stroke:var(--card,#fff);stroke-width:2}
+.cu-top3{display:grid;margin:0;padding:0;list-style:none}
+.cu-top3 li{display:grid;grid-template-columns:44px 32px minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:12px 0}
+.cu-top3 li+li{border-top:1px solid var(--line)}
+.cu-rk{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:600;background:var(--chip,#f0eee9);color:var(--sec,#4b4741)}
+.cu-rk.r1{background:var(--gold);color:#fff}
+.cu-top3 .cu-av{width:32px;height:32px;font-size:13px}
+.cu-top3 .nm{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cu-top3 .sp{font-weight:600;white-space:nowrap}
+.cu-top3 .od{color:var(--mute);font-size:13.5px;white-space:nowrap;text-align:right;min-width:62px}
+.cu-none{padding:24px 0;color:var(--mute);text-align:center}
+
+@media (max-width:1280px){.cu-top{border-bottom:0}.cu-tabs{flex:1 1 100%;border-bottom:1px solid var(--line)}.cu-tools{flex:1 1 100%;justify-content:flex-end;padding:12px 0}}
+@media (max-width:980px){.cu-row{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- PHONES: one card per customer ----------
+     line 1: name ................ total spent
+     line 2: email
+     line 3: phone ............... last order date
+     line 4: [status] ............ "..." menu */
+@media (max-width:760px){
+  .cu-head{flex-wrap:wrap;align-items:center;gap:6px 12px;margin:16px 0 22px}
+  .cu-head>div:first-child{flex:1 1 auto}
+  .cu-head h1{font-size:34px}
+  .cu-head .ov-sub{font-size:13.5px;margin-top:6px}
+
+  .adm-content .cu-card{padding:0;margin-bottom:0}
+  .cu-top{display:block;padding:0;border-bottom:0}
+  .cu-tabs{margin:0 calc(-1 * var(--pad));padding:0 var(--pad);border-bottom:1px solid var(--line);-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+  .cu-tab{padding:12px}.cu-tab:first-child{padding-left:0}
+  .cu-tools{padding:16px 0 4px;gap:8px}
+  .cu-search{flex:1;min-width:0}
+  .cu-search input{width:100%;height:42px;border-radius:12px;background:var(--ctl,#f1f1f3);border-color:transparent}
+  .cu-fbtn{height:42px;border-radius:12px;padding:0 14px}
+  .cu-view{display:none}
+  .cu-fpop{position:fixed;left:var(--pad);right:var(--pad);top:auto;width:auto}
+
+  .cu-card table{min-width:0}
+  #cuRows tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"cust total" "mail mail" "phone date" "st act";align-items:center;column-gap:8px;row-gap:6px;padding:18px 0;border-bottom:1px solid var(--row,#f0eee9)}
+  #cuRows tr:last-child{border-bottom:0}
+  #cuRows td{display:block;min-width:0;padding:0;border:0;background:none;white-space:nowrap}
+  #cuRows td:nth-child(1){display:none}
+  #cuRows td:nth-child(2){grid-area:cust;overflow:hidden}
+  #cuRows td:nth-child(3){grid-area:mail;font-size:13.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
+  #cuRows td:nth-child(4){grid-area:phone;font-size:13.5px;color:var(--mute)}
+  #cuRows td:nth-child(5){grid-area:total;justify-self:end;font-size:14.5px}
+  #cuRows td:nth-child(6){grid-area:date;justify-self:end;font-size:12px}
+  #cuRows td:nth-child(7){grid-area:st;margin-top:6px}
+  #cuRows td:nth-child(8){grid-area:act;justify-self:end;margin-top:6px}
+  #cuRows .cu-more{width:30px;height:30px}
+  #cuRows .cu-cust{max-width:100%}#cuRows .cu-cust b{overflow:hidden;text-overflow:ellipsis;font-size:14.5px}
+  #cuRows .cu-av{width:28px;height:28px;font-size:12.5px}
+  #cuRows .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 9px;font-size:11.5px}
+  #cuRows .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.75}
+  #cuRows tr.cu-empty{display:block;padding:36px 0}
+  #cuRows tr.cu-empty td{display:block;padding:0;text-align:center;white-space:normal}
+  .cu-grid{padding:16px 0;grid-template-columns:minmax(0,1fr)}
+
+  .cu-foot{padding:16px 0 0;border-top:0}
+  .cu-pg.cu-num,.cu-gap{display:none}.cu-pgtxt{display:inline}
+
+  .adm-content .cu-row>.card{padding:32px 0;border-top:1px solid var(--line)}
+  .adm-content .cu-row>.card:first-child{margin-top:20px}
+  .cu-row{gap:0}
+  .cu-top3 li{grid-template-columns:40px 30px minmax(0,1fr) auto;gap:10px}  .cu-top3 .od{display:none}
+}
+
+/* ---------- dark mode: the few boxes that are "ink" coloured in light mode ---------- */
+@media screen{
+:root[data-theme=dark] :is(.cu-n.n-all,.cu-fn,.cu-chip[aria-pressed=true],.cu-view button[aria-pressed=true],.cu-pg[aria-current=page]){background:var(--ink);border-color:var(--ink);color:#1c1a17}
+:root[data-theme=dark] .cu-n.n-active{background:rgba(76,194,127,.16);color:#6ee79a}
+:root[data-theme=dark] .cu-n.n-new{background:rgba(59,150,230,.18);color:#7cbcf2}
+:root[data-theme=dark] .cu-n.n-inactive{background:rgba(240,98,95,.16);color:#f58a87}
+:root[data-theme=dark] .cu-rk.r1{color:#1c1a17}
+:root[data-theme=dark] #cuRows tr:hover td{background:#211f1d}
+:root[data-theme=dark] .cu-area{fill:rgba(76,194,127,.16)}
+}
+
+/* =====================================================================
+   TOP CUSTOMERS: "champagne and gold" card, made to look good in a screenshot.
+   A warm ivory-to-champagne background with a gold edge. Same look in light and dark mode.
+   To undo it, delete this whole block.
+   ===================================================================== */
+.cu-row>section[aria-labelledby=hTopC]{position:relative;overflow:hidden;padding:18px 22px 8px;color:#1c1a17;
+  background:radial-gradient(circle at 100% 0%,rgba(255,255,255,.95),transparent 52%),radial-gradient(circle at 0% 100%,rgba(168,134,85,.18),transparent 55%),linear-gradient(150deg,#fbf7ee 0%,#f4e9d3 55%,#ead9b8 100%);
+  border:1px solid rgba(168,134,85,.6);box-shadow:0 18px 40px -20px rgba(122,92,46,.45),inset 0 1px 0 rgba(255,255,255,.8)}
+.cu-row>section[aria-labelledby=hTopC]::before{content:"";position:absolute;top:0;left:12%;right:12%;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.cu-row>section[aria-labelledby=hTopC] .card-h{margin-bottom:4px}
+.cu-row>section[aria-labelledby=hTopC] .card-h h2{font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:.01em;color:#1c1a17}
+.cu-row>section[aria-labelledby=hTopC] .card-h h2 .ic{color:#e0a800;width:32px;height:32px;stroke-width:1.7;filter:drop-shadow(0 2px 3px rgba(184,134,11,.4))}
+.cu-row>section[aria-labelledby=hTopC] .more{color:#7a5c2e}
+.cu-row>section[aria-labelledby=hTopC] .more:hover{color:#1c1a17}
+.cu-row>section[aria-labelledby=hTopC] .cu-top3 li{padding:8px 0}
+.cu-row>section[aria-labelledby=hTopC] .cu-top3 li+li{border-top:1px solid rgba(168,134,85,.35)}
+.cu-row>section[aria-labelledby=hTopC] .cu-rk{background:rgba(255,255,255,.55);border:1px solid var(--gold);color:#7a5c2e}
+/* rank medals 1-3: dark tile + laurel medal (gold / silver / bronze), drawn in admin-customers.js */
+.cu-row>section[aria-labelledby=hTopC] .cu-rk.medal{width:44px;height:44px;border-radius:10px;border:1px solid #3a3733;color:inherit;background:linear-gradient(160deg,#25221f,#0f0e0d);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 14px -6px rgba(0,0,0,.5)}
+.cu-row>section[aria-labelledby=hTopC] .cu-rk.medal.r1{border-color:#e0912a;box-shadow:0 0 0 1px rgba(224,145,42,.35),0 0 16px rgba(224,145,42,.45),inset 0 0 12px rgba(224,145,42,.18)}
+.cu-row>section[aria-labelledby=hTopC] .cu-rk.medal.r2{border-color:#4a4d52}
+.cu-row>section[aria-labelledby=hTopC] .cu-rk.medal.r3{border-color:#5a3c2c}
+.cu-rk.medal svg{display:block;width:100%;height:100%}
+.cu-top3 .cu-rk:not(.medal){justify-self:center}
+.cu-row>section[aria-labelledby=hTopC] .cu-av{background:rgba(255,255,255,.6);color:#7a5c2e;border:1px solid rgba(168,134,85,.6)}
+.cu-row>section[aria-labelledby=hTopC] .cu-top3 .nm{font-family:var(--serif);font-size:17px;font-weight:600;letter-spacing:.01em;color:#1c1a17}
+.cu-row>section[aria-labelledby=hTopC] .cu-top3 .sp{font-size:14.5px;color:#7a5c2e}
+.cu-row>section[aria-labelledby=hTopC] .cu-top3 .od{color:#6f6a62}
+.cu-row>section[aria-labelledby=hTopC] .cu-top3 .od b{font-size:17px;font-weight:600;color:#b8801a;margin-right:2px}
+/* wording from the reference image: two-tone title, small tagline under it, thank-you line at the bottom */
+.cu-row>section[aria-labelledby=hTopC] .cu-gold{color:#c18a14}
+.cu-row>section[aria-labelledby=hTopC] .cu-sub,.cu-row>section[aria-labelledby=hTopC] .cu-thanks{margin:0;text-transform:uppercase;letter-spacing:.2em;font-size:10px;font-weight:500;color:#7a5c2e}
+.cu-row>section[aria-labelledby=hTopC] .cu-sub{margin:0 0 4px}
+.cu-row>section[aria-labelledby=hTopC] .cu-thanks{padding:8px 0 4px;border-top:1px solid rgba(168,134,85,.35);font-size:9.5px;color:#9a7a45}
+.cu-row>section[aria-labelledby=hTopC] .cu-none{color:#6f6a62}
+
+/* phones: the other cards are flat there, this one stays a rounded card */
+@media (max-width:760px){
+  .adm-content .cu-row>section[aria-labelledby=hTopC]{margin-top:24px;padding:16px 16px 8px;border:1px solid rgba(168,134,85,.6);border-radius:var(--r)}
+  .cu-row>section[aria-labelledby=hTopC] .card-h h2{font-size:20px}
+  .cu-row>section[aria-labelledby=hTopC] .card-h h2 .ic{width:28px;height:28px}
+  .cu-row>section[aria-labelledby=hTopC] .cu-top3 .nm{font-size:16px}
+  .cu-row>section[aria-labelledby=hTopC] .cu-top3 .sp{font-size:14px}
+  .cu-row>section[aria-labelledby=hTopC] .cu-rk.medal{width:40px;height:40px;border-radius:9px}
+}
+/* =====================================================================
+   PHONE FIX (<=760px): nothing may stick out past the right edge of the screen.
+   1) the date dropdown opens to the LEFT of its button (it used to open to the right and got cut off)
+   2) the small labels "CUSTOMER" / "TOTAL SPENT" that the shared table style adds in front of each cell are
+      switched off here, because the card layout above already shows the values in a fixed order
+   3) the page itself can never be wider than the screen
+   ===================================================================== */
+@media (max-width:760px){
+  .adm-main,.adm-content{min-width:0;max-width:100%}
+  .adm-content{overflow-x:clip}
+  .cu-head .range{position:relative}
+  .cu-head .dd-menu{left:auto!important;right:0!important;min-width:160px;max-width:calc(100vw - 2 * var(--pad,16px))}
+  #cuRows td::before,#cuRows td::after{content:none!important;display:none!important}
+  #cuRows tr,#cuRows td,.cu-card,.cu-row>.card,.kpis>.card{min-width:0;max-width:100%}
+  .cu-card .table-w{overflow-x:hidden}
+}
+
+/* =====================================================================
+   PHONE: the gap between the number cards (Total / New / Active / Inactive).
+   Change --kpi-gap to make it wider or tighter.
+   ===================================================================== */
+@media (max-width:760px){
+  #cuKpis{--kpi-gap:22px;gap:var(--kpi-gap);grid-auto-columns:max-content}
+  #cuKpis .kpi{flex:0 0 auto;width:auto;min-width:0;margin:0;padding-left:0;padding-right:0}
+}

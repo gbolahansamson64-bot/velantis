@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Customers | Velantis Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/images/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
+<meta name="theme-color" content="#0e0d0c">
+<!-- light is the default; if dark mode was chosen earlier, switch it on before the page paints (no flash) -->
+<script>try{if(localStorage.getItem('velantis_admin_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<style>
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/cormorant-garamond-latin.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/jost-latin.woff2) format('woff2')}
+</style>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/jost-latin.woff2" crossorigin>
+<!-- shared admin styles first, then the styles that only the Customers page needs -->
+<link rel="stylesheet" href="/admin/assets/css/admin.css">
+<link rel="stylesheet" href="/admin/assets/css/admin-customers.css">
+<!-- light / dark colours: always last so it can override the styles above -->
+<link rel="stylesheet" href="/admin/assets/css/admin-theme.css">
+</head>
+<body class="adm-body" data-page="customers">
+<a class="skip" href="#admMain">Skip to content</a>
+
+<div class="adm">
+  <!-- sidebar + top bar are built by admin-shell.js so every admin page shares them -->
+  <aside class="adm-sb" id="admSidebar" aria-label="Sidebar"></aside>
+
+  <div class="adm-main">
+    <header class="adm-top" id="admTop"></header>
+
+    <main class="adm-content" id="admMain">
+      <div class="cu-head">
+        <div>
+          <h1>Customers</h1>
+          <p class="ov-sub">Manage your customers and view their activity.</p>
+        </div>
+        <div class="range" id="cuRangeDd">
+          <span class="sr" id="cuRangeLbl">Date range</span>
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <button type="button" class="dd-btn" id="cuRange" aria-haspopup="listbox" aria-expanded="false" aria-controls="cuRangeMenu" aria-labelledby="cuRangeLbl cuRangeVal"><span id="cuRangeVal">Last 30 days</span></button>
+          <ul class="pop dd-menu" id="cuRangeMenu" role="listbox" tabindex="-1" aria-labelledby="cuRangeLbl" hidden>
+            <li role="option" id="cuR-today" data-v="today">Today</li>
+            <li role="option" id="cuR-7d" data-v="7d">Last 7 days</li>
+            <li role="option" id="cuR-30d" data-v="30d">Last 30 days</li>
+            <li role="option" id="cuR-90d" data-v="90d">Last 90 days</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="alert" id="cuError" role="alert" hidden>The customers could not be loaded. Check admin-api.js and try again.</p>
+
+      <!-- A. key numbers (same cards as the Overview) -->
+      <section class="kpis" id="cuKpis" aria-label="Customer totals"></section>
+
+      <!-- B. the customers list: status tabs, search, filter, view, table / grid, pages -->
+      <section class="card cu-card" aria-label="All customers">
+        <div class="cu-top">
+          <div class="cu-tabs" id="cuTabs" role="tablist" aria-label="Customer status"></div>
+          <div class="cu-tools">
+            <label class="cu-search"><span class="sr">Search customers</span>
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="cuSearch" type="search" placeholder="Search customers…" autocomplete="off">
+            </label>
+            <div class="rel">
+              <button type="button" class="cu-fbtn" id="cuFilterBtn" aria-haspopup="true" aria-expanded="false" aria-controls="cuFilter">
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 3H2l8 9.46V19l4 2v-8.54z"/></svg>Filter<span class="cu-fn" id="cuFilterN" hidden>1</span>
+              </button>
+              <div class="pop cu-fpop" id="cuFilter" hidden>
+                <div class="cu-fhead"><b>Sort by</b><button type="button" class="link" id="cuFilterClear">Clear</button></div>
+                <div class="cu-chips" id="cuSorts"></div>
+              </div>
+            </div>
+            <div class="cu-view" role="group" aria-label="View">
+              <button type="button" id="cuViewGrid" aria-pressed="false" aria-label="Grid view"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+              <button type="button" id="cuViewList" aria-pressed="true" aria-label="List view"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-w cu-tbl" id="cuTable">
+          <table>
+            <caption class="sr">Customers</caption>
+            <thead><tr><th scope="col" class="cu-chk"><input type="checkbox" id="cuAll" aria-label="Select all customers on this page"></th><th scope="col">Customer</th><th scope="col">Email</th><th scope="col">Phone</th><th scope="col">Total spent</th><th scope="col">Last order</th><th scope="col">Status</th><th scope="col" class="cu-th-act">Actions</th></tr></thead>
+            <tbody id="cuRows"></tbody>
+          </table>
+        </div>
+        <ul class="cu-grid" id="cuGrid" hidden></ul>
+
+        <div class="cu-foot">
+          <p id="cuShowing" aria-live="polite"></p>
+          <nav class="cu-pager" id="cuPager" aria-label="Pagination"></nav>
+        </div>
+      </section>
+
+      <!-- C. bottom row: growth chart + top customers -->
+      <div class="cu-row">
+        <section class="card" aria-labelledby="hGrow">
+          <div class="card-h"><h2 id="hGrow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17v-6"/><path d="M13 17V7"/><path d="M18 17v-4"/></svg>Customer growth <small id="cuGrowSub">Last 30 days</small></h2></div>
+          <div class="cu-chart" id="cuChart" role="img" aria-label="Customer growth"></div>
+        </section>
+
+        <section class="card" aria-labelledby="hTopC">
+          <div class="card-h"><h2 id="hTopC"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.7V17c0 .6-.5 1-1.1 1.2C7.8 18.7 7 20.2 7 22"/><path d="M14 14.7V17c0 .6.5 1 1.1 1.2 1.1.5 1.9 2 1.9 3.8"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>Top <span class="cu-gold">Customers</span></h2><a class="more" href="#cuTabs" id="cuViewAll">View all <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></div>
+          <p class="cu-sub">Our most valuable customers</p>
+          <ol class="cu-top3" id="cuTop"></ol>
+          <p class="cu-thanks">Thank you for being part of Velantis</p>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- one floating "..." menu shared by every row -->
+<div class="pop menu cu-menu" id="cuMenu" hidden></div>
+<div class="adm-scrim" id="admScrim"></div>
+<div class="toast" id="admToast" role="status" aria-live="polite"></div>
+
+<!-- order matters: sample data -> data provider -> shared shell -> this page -->
+<script src="/admin/assets/js/admin-demo-data.js"></script>
+<script src="/admin/assets/js/admin-api.js"></script>
+<script src="/admin/assets/js/admin-shell.js"></script>
+<script src="/admin/assets/js/admin-customers.js"></script>
+</body>
+</html>

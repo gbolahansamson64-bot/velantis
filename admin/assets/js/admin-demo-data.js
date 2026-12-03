@@ -223,6 +223,27 @@
   const optionList = () => Object.keys(OPT_LABEL).map(id => ({ id, label: OPT_LABEL[id], values: OPTS[id].slice() }));
   const TOP_30D = [[9, 6, 18], [1, 5, 12], [2, 4, 10], [16, 2, 6], [17, 6, 8], [25, 1, 5], [4, 3, 9], [13, 4, -4]];
 
+  /* ---- Customers page (DEMO ONLY): one customer per name found in the sample orders, plus a few older ones.
+     Email and phone are made up from the name. The real backend sends the real customers (see admin-api.js). ---- */
+  const OLDER = [['Ifeanyi Chukwu', 62, 3, 54000], ['Hauwa Garba', 75, 2, 41500], ['Segun Balogun', 88, 4, 96000], ['Adaeze Nnamdi', 104, 1, 22500], ['Kunle Afolabi', 131, 2, 38000], ['Bisi Ogundipe', 160, 1, 15500], ['Musa Danjuma', 47, 2, 61000], ['Yetunde Coker', 52, 3, 72500]];
+  function customerList() {
+    const map = {};
+    ALL_ORDERS.forEach(o => {
+      const t = Date.parse(o.date), c = map[o.customer] || (map[o.customer] = { name: o.customer, orders: 0, spent: 0, first: Infinity, last: 0 });
+      c.orders++; c.first = Math.min(c.first, t); c.last = Math.max(c.last, t);
+      if (o.fulfilmentStatus !== 'Cancelled') c.spent += o.total;
+    });
+    OLDER.forEach(([name, days, orders, spent]) => { if (!map[name]) map[name] = { name, orders, spent, first: now - (days + orders * 20) * DAY, last: now - days * DAY }; });
+    return Object.values(map).sort((a, b) => b.last - a.last).map((c, i) => {
+      let h = 0; for (const ch of c.name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      const fresh = now - c.first <= 30 * DAY && c.orders <= 1, recent = now - c.last <= 45 * DAY;
+      return { id: 'CU-' + (1001 + i), name: c.name, email: c.name.toLowerCase().replace(/[^a-z ]/g, '').trim().replace(/\s+/g, '') + '@gmail.com',
+        phone: '0' + ['803', '806', '810', '813', '816', '703', '705', '708'][h % 8] + String(1000000 + h % 8999999), orders: c.orders, spent: c.spent,
+        firstOrder: new Date(c.first).toISOString(), lastOrder: new Date(c.last).toISOString(), status: fresh ? 'New' : recent ? 'Active' : 'Inactive' };
+    });
+  }
+  const CSORT = { recent: (a, b) => Date.parse(b.lastOrder) - Date.parse(a.lastOrder), spent: (a, b) => b.spent - a.spent, orders: (a, b) => b.orders - a.orders || b.spent - a.spent, name: (a, b) => a.name.localeCompare(b.name) };
+
   const api = {
     admin: { name: 'Gbolly', role: 'Store owner', initial: 'G' },
     store: { online: true, url: '/index.html' },
@@ -501,6 +522,37 @@
         { id: 4, type: 'review', title: 'New 5-star review',          text: 'Classic Steel · Tunde A.',                                    time: now - 30 * HOUR, unread: false }
       ];
     },
+    /* Customers page list: GET /api/admin/customers?status=&q=&sort=&page=&pageSize=  (see admin-api.js for the shape)
+       status: all | active | inactive | new.  sort: recent | spent | orders | name.  counts are for the chosen q, so the tabs always add up. */
+    customers(query) {
+      const o = query || {}, size = Math.max(1, +o.pageSize || 8), q = String(o.q || '').toLowerCase().trim();
+      const base = customerList().filter(c => !q || c.name.toLowerCase().includes(q) || c.email.includes(q) || c.phone.includes(q) || c.id.toLowerCase().includes(q));
+      const is = { active: c => c.status !== 'Inactive', inactive: c => c.status === 'Inactive', new: c => c.status === 'New' };   /* New customers are active too, so Active + Inactive = All */
+      const counts = { all: base.length }; Object.keys(is).forEach(k => counts[k] = base.filter(is[k]).length);
+      const list = base.filter(is[o.status] || (() => true)).sort(CSORT[o.sort] || CSORT.recent);
+      const pages = Math.max(1, Math.ceil(list.length / size)), page = Math.min(pages, Math.max(1, +o.page || 1));
+      return { items: list.slice((page - 1) * size, page * size), total: list.length, page, pageSize: size, counts };
+    },
+
+    /* Customers page cards, growth chart and top customers: GET /api/admin/customers/summary?range=... */
+    customersSummary(range) {
+      const r = RANGES[range] || RANGES['30d'], list = customerList(), span = r.unit === 'hour' ? HOUR : DAY;
+      const end = r.unit === 'hour' ? Math.floor(now / HOUR) * HOUR : new Date(now).setHours(0, 0, 0, 0);
+      const newly = list.filter(c => now - Date.parse(c.firstOrder) <= r.n * span).length;
+      const pts = Array.from({ length: r.n }, (_, i) => { const t = end - (r.n - 1 - i) * span; return { t, v: list.filter(c => Date.parse(c.firstOrder) < t + span).length }; });
+      return {
+        range, label: r.label, compareLabel: r.vs, unit: r.unit,
+        kpis: [
+          { id: 'total',    label: 'Total customers',    value: list.length,                                          delta: r.d[1] + 4.2,  spark: spark(r.seed + 9) },
+          { id: 'new',      label: 'New customers',      value: newly,                                                delta: r.d[1] + 10,   spark: spark(r.seed + 10) },
+          { id: 'active',   label: 'Active customers',   value: list.filter(c => c.status !== 'Inactive').length,     delta: r.d[0] - 1.8,  spark: spark(r.seed + 11) },
+          { id: 'inactive', label: 'Inactive customers', value: list.filter(c => c.status === 'Inactive').length,     delta: -4.2, invert: true, spark: spark(r.seed + 12) }
+        ],
+        growth: pts,
+        topCustomers: list.slice().sort(CSORT.spent).slice(0, 3).map(c => ({ id: c.id, name: c.name, spent: c.spent, orders: c.orders }))
+      };
+    },
+
     badges() { return { orders: 6, chat: 3 }; },
 
     search(q) {
