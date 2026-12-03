@@ -49,9 +49,9 @@
             <li role="option" id="ovR-90d" data-v="90d">Last 90 days</li>
           </ul>
         </div>
-        <!-- mobile only: visitors pill + report button (hidden on desktop by admin.css) -->
+        <!-- visitors pill + Report button (the Report button opens the Sales report page) -->
         <span class="vis-pill"><i></i><b id="ovVisN">–</b> visitors</span>
-        <a class="rep-btn" href="/admin/admin-reports.html" data-soon="Reports"><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 17v-3M12 17v-5M16 17v-2"/></svg>Report</a>
+        <a class="rep-btn" href="/admin/admin-reports.html"><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 17v-3M12 17v-5M16 17v-2"/></svg>Report</a>
       </div>
 
       <p class="alert" id="ovError" role="alert" hidden>The dashboard data could not be loaded. Check admin-api.js and try again.</p>
@@ -74,18 +74,6 @@
 
         <!-- mobile only: "needs attention" band under the chart (hidden on desktop by admin.css) -->
         <section class="m-attn" aria-label="Needs attention"><ul id="ovAttn"></ul></section>
-
-        <!-- C. live visitors: TEMPORARY sample values from admin-demo-data.js until real visitor tracking is connected -->
-        <section class="card live" aria-labelledby="hLive">
-          <div class="card-h"><h2 id="hLive"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Live visitors</h2><span class="live-tag"><i></i>LIVE</span></div>
-          <p class="live-n" id="ovLiveN">–</p>
-          <p class="live-s"><i></i>visitors right now</p>
-          <div class="bars" id="ovLiveBars" role="img" aria-label="Visitors over the last 30 minutes"></div>
-          <h3 class="mini">Top locations</h3>
-          <ul class="locs" id="ovLocs"></ul>
-          <h3 class="mini">Visitor activity</h3>
-          <ul class="acts" id="ovActivity"></ul>
-        </section>
       </div>
 
       <div class="row-b">

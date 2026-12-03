@@ -244,3 +244,16 @@
   #cuKpis{--kpi-gap:22px;gap:var(--kpi-gap);grid-auto-columns:max-content}
   #cuKpis .kpi{flex:0 0 auto;width:auto;min-width:0;margin:0;padding-left:0;padding-right:0}
 }
+
+/* ---------- delete customer: red menu item + confirm popup (same reds as the Products page) ---------- */
+.cu-menu a.danger{color:#b42318}
+.cu-menu a.danger .ic{color:inherit}
+.cu-menu a.danger:hover{background:#fdecea}
+.cu-warn{font-size:14.5px;line-height:1.55;color:var(--ink)}
+.os-btn.danger{background:#b42318;border-color:#b42318;color:#fff}
+.os-btn.danger:hover:not(:disabled){background:#8f1b12;border-color:#8f1b12;color:#fff}
+@media (min-width:761px){.cu-dlg{width:min(480px,calc(100vw - 32px))}}
+:root[data-theme=dark] .cu-menu a.danger{color:#ff8a84}
+:root[data-theme=dark] .cu-menu a.danger:hover{background:#3a1f1d}
+:root[data-theme=dark] .os-btn.danger{background:#d9473f;border-color:#d9473f;color:#fff}
+:root[data-theme=dark] .os-btn.danger:hover:not(:disabled){background:#e5625b;border-color:#e5625b;color:#fff}

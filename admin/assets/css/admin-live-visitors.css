@@ -1,0 +1,103 @@
+/* =====================================================================
+   admin-live-visitors.css — styles that only the Live visitors page needs.
+   Colours come from the shared variables in admin.css (--card, --line, --mute ...),
+   so light / dark mode follow automatically. Cards, number cards, the table and
+   the pulsing LIVE tag are the same classes the other pages use.
+   ===================================================================== */
+.lv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.lv-head h1{font-family:var(--serif);font-size:clamp(38px,4vw,52px);letter-spacing:-.01em;line-height:1}
+.lv-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lv-upd{font-size:13px;color:var(--mute);white-space:nowrap}
+.lv-tools .os-btn{height:46px;gap:8px}.lv-tools .os-btn .ic{width:16px;height:16px}
+@media (min-width:1101px){.lv-tools .os-btn{height:38px;padding:0 16px;font-size:13.5px}}
+.lv-paused .live-tag{background:var(--chip,#efede8);color:var(--mute)}
+.lv-paused .live-tag i{background:var(--mute);animation:none}
+.lv-sub{margin-top:3px;font-size:12.5px;color:var(--mute)}
+
+.lv-row{display:grid;gap:16px;margin-bottom:16px}
+.lv-row-a{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}
+.lv-row-d{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+@media (max-width:1100px){.lv-row-a{grid-template-columns:minmax(0,1fr)}}
+
+/* last 30 minutes */
+.lv-bars{display:flex;align-items:flex-end;gap:4px;height:150px;border-bottom:1px solid var(--line)}
+.lv-bars i{flex:1;min-height:3px;background:var(--chart);border-radius:3px 3px 0 0;opacity:.55;transition:height .5s}
+.lv-bars i:last-child{opacity:1;background:#22c55e}
+.lv-axis{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--mute)}
+
+/* a list of names with a share bar under each (stages, locations, sources, devices, pages) */
+.lv-list{display:grid;gap:13px}
+.lv-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:baseline;font-size:14px}
+.lv-list li>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lv-list li>b{font-weight:500}.lv-list li>b small{font-weight:400;color:var(--mute);margin-left:4px}
+.lv-list li>em{grid-column:1/-1;display:block;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.lv-list li>em i{display:block;height:100%;border-radius:99px;background:var(--gold);transition:width .5s}
+.lv-list .lv-none{display:block;color:var(--mute);padding:8px 0}
+.lv-list .st-browse>em i{background:var(--chart)}.lv-list .st-view>em i{background:var(--gold)}
+.lv-list .st-cart>em i{background:#d98a1f}.lv-list .st-checkout>em i{background:#22c55e}
+
+/* visitors table */
+.lv-chips{display:flex;gap:6px;flex-wrap:wrap}
+.lv-chip{height:32px;padding:0 13px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:13px;font-weight:500;white-space:nowrap}
+.lv-chip small{color:var(--mute);margin-left:5px;font-size:12px}
+.lv-chip:hover{border-color:var(--gold)}
+.lv-chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.lv-chip[aria-pressed=true] small{color:inherit;opacity:.75}
+.lv-vis{margin-bottom:16px}
+.lv-vis table{min-width:760px}
+.lv-vis td{vertical-align:middle}
+.lv-who{display:flex;align-items:center;gap:10px;font-weight:500}
+.lv-who .avatar{width:30px;height:30px;font-size:12px;background:var(--chip,#efede8);color:var(--ink)}
+.lv-t{font-variant-numeric:tabular-nums;color:var(--mute)}
+.lv-pg{max-width:230px;overflow:hidden;text-overflow:ellipsis}
+.lv-st{display:inline-block;padding:2px 11px;border-radius:99px;font-size:12.5px;font-weight:500}
+.lv-st.browse{background:#dcecfb;color:#1b5a9a}.lv-st.view{background:#f3ead9;color:#7a5a24}
+.lv-st.cart{background:#fdf0d5;color:#8a5a00}.lv-st.checkout{background:#dff3e5;color:#176a35}
+.lv-empty td{padding:40px 10px;text-align:center;color:var(--mute);white-space:normal}
+.lv-more{display:block;margin:14px auto 0;font-size:13.5px;font-weight:500;color:var(--gold)}
+.lv-more:hover{text-decoration:underline}
+.lv-row-new td{animation:lvnew 1.6s ease-out}
+@keyframes lvnew{from{background:rgba(34,197,94,.16)}to{background:transparent}}
+
+/* dark mode (the colours that are not variables) */
+@media screen{
+  :root[data-theme=dark] .lv-st.browse{background:rgba(91,184,218,.16);color:#8fd0e8}
+  :root[data-theme=dark] .lv-st.view{background:rgba(194,157,104,.18);color:#dcbb89}
+  :root[data-theme=dark] .lv-st.cart{background:rgba(217,138,31,.18);color:#f0b765}
+  :root[data-theme=dark] .lv-st.checkout{background:rgba(76,194,127,.16);color:#6fd69b}
+  :root[data-theme=dark] .lv-chip{background:var(--ctl)}
+  :root[data-theme=dark] .lv-chip[aria-pressed=true]{background:#f2eee7;border-color:#f2eee7;color:#1c1a17}
+}
+
+/* PHONES: flat sections like the other pages, chips scroll sideways */
+@media (max-width:760px){
+  .lv-head{margin:6px 0 16px}
+  .lv-head h1{font-size:30px}
+  .lv-tools{width:100%;justify-content:space-between}
+  .lv-tools .os-btn{height:38px;padding:0 14px;font-size:13.5px}
+  .lv-row{gap:0;margin-bottom:0}
+  .lv-row>.card,.lv-vis{border-top:1px solid var(--line)!important}
+  .lv-bars{height:110px}
+  /* each visitor becomes a tidy 3-line card (the shared phone table rules would stack bare cells without labels):
+       line 1: visitor ............................ time on site
+       line 2: location, device, where they came from
+       line 3: stage ............................. page they are on */
+  .lv-vis .table-w{margin:0;padding:0;overflow:visible}
+  .lv-vis table{min-width:0}
+  #lvRows tr{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"who who time" "loc dev src" "st pg pg";align-items:center;column-gap:10px;row-gap:6px;padding:14px 0;border-bottom:1px solid var(--line)}
+  #lvRows tr:last-child{border-bottom:0}
+  #lvRows td{display:block;min-width:0;padding:0;border:0;white-space:nowrap;font-size:13px;color:var(--mute)}
+  #lvRows td::before{display:none}
+  #lvRows td:nth-child(1){grid-area:who;color:var(--ink);font-size:14.5px}
+  #lvRows td:nth-child(2){grid-area:loc}
+  #lvRows td:nth-child(3){grid-area:dev}
+  #lvRows td:nth-child(4){grid-area:src;justify-self:end}
+  #lvRows td:nth-child(5){grid-area:pg;justify-self:end;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  #lvRows td:nth-child(6){grid-area:time;justify-self:end}
+  #lvRows td:nth-child(7){grid-area:st;margin-top:2px}
+  #lvRows tr.lv-empty{display:block;text-align:center}
+  #lvRows tr.lv-empty td{display:block;padding:30px 0;white-space:normal}
+  .lv-chips{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none;padding-bottom:2px}
+  .lv-chips::-webkit-scrollbar{display:none}
+}
+@media (prefers-reduced-motion:reduce){.lv-row-new td{animation:none}}

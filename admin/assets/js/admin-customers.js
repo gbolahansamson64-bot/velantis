@@ -22,6 +22,7 @@
   const svg = (p, c) => '<svg class="ic' + (c ? ' ' + c : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>';
   const DOTS = svg('<circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/>');
   const ARR_L = svg('<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>', 'sm'), ARR_R = svg('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>', 'sm');
+  const TRASH = svg('<path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="m19 6-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>');
   const USERX = svg('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5M22 8l-5 5"/>');
   const KPI_IC = { total: () => icon('users'), new: () => icon('bag'), active: () => icon('check'), inactive: () => USERX };
   const initial = n => (String(n).trim().charAt(0) || '?').toUpperCase();
@@ -224,7 +225,7 @@
       if (from === b) return close();
       const c = byId[b.dataset.id]; if (!c) return;
       closePops(); from = b; b.setAttribute('aria-expanded', 'true');
-      menu.innerHTML = '<a href="mailto:' + esc(c.email) + '">' + icon('chat') + 'Email customer</a><a href="tel:' + esc(c.phone) + '">' + icon('pulse') + 'Call customer</a><a href="#" data-copy="' + esc(c.email) + '">' + icon('file') + 'Copy email</a>';
+      menu.innerHTML = '<a href="mailto:' + esc(c.email) + '">' + icon('chat') + 'Email customer</a><a href="tel:' + esc(c.phone) + '">' + icon('pulse') + 'Call customer</a><a href="#" data-copy="' + esc(c.email) + '">' + icon('file') + 'Copy email</a><a href="#" class="danger" data-del="' + esc(c.id) + '">' + TRASH + 'Delete customer</a>';
       menu.hidden = false;
       const r = b.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
       menu.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px';
@@ -234,8 +235,46 @@
       e.stopPropagation();
       const c = e.target.closest('[data-copy]');
       if (c) { e.preventDefault(); try { navigator.clipboard.writeText(c.dataset.copy).then(() => toast('Email copied'), () => toast(c.dataset.copy)); } catch (err) { toast(c.dataset.copy); } close(); return; }
+      const d = e.target.closest('[data-del]');
+      if (d) { e.preventDefault(); close(); confirmDelete(d.dataset.del); return; }
       if (e.target.closest('a')) close();
     });
+  }
+
+  /* ---------- deleting a customer (always asks first) ---------- */
+  let delBusy = false;
+  function confirmDelete(id) {
+    const c = byId[id]; if (!c) return;
+    const dlg = $('#cuDel');
+    $('#cuDelP').textContent = c.name + ' · ' + c.email;
+    $('#cuDelW').textContent = 'This permanently deletes ' + c.name + '\u2019s customer account and cannot be undone. Their past orders are not deleted and stay in your Orders list.';
+    $('#cuDelM').textContent = '';
+    const yes = $('#cuDelYes'); yes.disabled = false; yes.textContent = 'Delete customer';
+    dlg.dataset.id = id; delBusy = false; dlg.showModal(); $('#cuDelNo').focus();
+  }
+  async function doDelete() {
+    if (delBusy) return;
+    const dlg = $('#cuDel'), id = dlg.dataset.id, name = byId[id] ? byId[id].name : 'Customer', yes = $('#cuDelYes');
+    delBusy = true; yes.disabled = true; yes.textContent = 'Deleting\u2026'; $('#cuDelM').textContent = '';
+    try {
+      await A.deleteCustomer(id);
+      delBusy = false; dlg.close(); picked.delete(id);
+      toast(name + ' was deleted');
+      await Promise.all([loadList(), loadSummary()]);
+      if (!Object.keys(byId).length && page > 1) { page--; await loadList(); }   /* the last customer on this page was deleted: go back one page */
+    } catch (err) {
+      delBusy = false; yes.disabled = false; yes.textContent = 'Delete customer';
+      const gone = /\b404\b/.test(String(err && err.message));
+      $('#cuDelM').textContent = gone ? 'This customer could not be found. They may already have been removed.' : 'The customer could not be deleted. Please try again.';
+      if (gone) loadList();
+    }
+  }
+  function delDialog() {
+    const dlg = $('#cuDel'), close = () => { if (!delBusy) dlg.close(); };
+    $('#cuDelX').addEventListener('click', close); $('#cuDelNo').addEventListener('click', close);
+    dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
+    dlg.addEventListener('cancel', e => { if (delBusy) e.preventDefault(); });
+    $('#cuDelYes').addEventListener('click', doDelete);
   }
 
   function closePops() { rangeMenu.close && rangeMenu.close(); filterPanel.close && filterPanel.close(); rowMenu.close && rowMenu.close(); }
@@ -243,7 +282,7 @@
   /* ---------- start ---------- */
   async function init() {
     await window.Admin.mount({ page: 'customers' });
-    rangeMenu(); filterPanel(); rowMenu(); setView('list');
+    rangeMenu(); filterPanel(); rowMenu(); delDialog(); setView('list');
     $('#cuSearch').value = q;
 
     $('#cuTabs').addEventListener('click', e => { const b = e.target.closest('.cu-tab'); if (b && b.dataset.s !== status) { status = b.dataset.s; reloadList(); } });

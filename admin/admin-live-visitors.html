@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Live visitors | Velantis Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/images/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
+<meta name="theme-color" content="#0e0d0c">
+<!-- light is the default; if dark mode was chosen earlier, switch it on before the page paints (no flash) -->
+<script>try{if(localStorage.getItem('velantis_admin_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<style>
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/cormorant-garamond-latin.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/jost-latin.woff2) format('woff2')}
+</style>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/jost-latin.woff2" crossorigin>
+<!-- shared admin styles first, then the styles that only the Live visitors page needs -->
+<link rel="stylesheet" href="/admin/assets/css/admin.css">
+<link rel="stylesheet" href="/admin/assets/css/admin-live-visitors.css">
+<!-- light / dark colours: always last so it can override the styles above -->
+<link rel="stylesheet" href="/admin/assets/css/admin-theme.css">
+</head>
+<body class="adm-body" data-page="live">
+<a class="skip" href="#admMain">Skip to content</a>
+
+<div class="adm">
+  <!-- sidebar + top bar are built by admin-shell.js so every admin page shares them -->
+  <aside class="adm-sb" id="admSidebar" aria-label="Sidebar"></aside>
+
+  <div class="adm-main">
+    <header class="adm-top" id="admTop"></header>
+
+    <main class="adm-content" id="admMain">
+      <div class="lv-head">
+        <div>
+          <h1>Live visitors</h1>
+          <p class="ov-sub">Who is on the store right now, where they came from and what they are looking at.</p>
+        </div>
+        <div class="lv-tools">
+          <span class="live-tag" id="lvTag"><i></i>LIVE</span>
+          <span class="lv-upd" id="lvUpdated" aria-live="off">Connecting…</span>
+          <button type="button" class="os-btn" id="lvPause" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span id="lvPauseTxt">Pause updates</span></button>
+        </div>
+      </div>
+
+      <p class="alert" id="lvError" role="alert" hidden>Live visitors could not be loaded. Check admin-api.js and try again.</p>
+
+      <!-- A. key numbers -->
+      <section class="kpis" id="lvKpis" aria-label="Live numbers"></section>
+
+      <!-- B. the last 30 minutes + where visitors are in the shop -->
+      <div class="lv-row lv-row-a">
+        <section class="card" aria-labelledby="hLvTrend">
+          <div class="card-h"><h2 id="hLvTrend"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Last 30 minutes <small>visitors per minute</small></h2></div>
+          <div class="lv-bars" id="lvBars" role="img" aria-label="Visitors over the last 30 minutes"></div>
+          <div class="lv-axis" aria-hidden="true"><span>30 min ago</span><span>15 min</span><span>Now</span></div>
+        </section>
+
+        <section class="card" aria-labelledby="hLvStage">
+          <div class="card-h"><h2 id="hLvStage"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Where they are in the shop</h2></div>
+          <ul class="lv-list" id="lvStages"></ul>
+        </section>
+      </div>
+
+      <!-- C. every visitor on the site right now -->
+      <section class="card lv-vis" aria-labelledby="hLvVis">
+        <div class="card-h">
+          <h2 id="hLvVis"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg>On the site now <small id="lvCount"></small></h2>
+          <div class="lv-chips" id="lvChips" role="group" aria-label="Filter visitors by stage"></div>
+        </div>
+        <div class="table-w">
+          <table>
+            <caption class="sr">Visitors on the site right now</caption>
+            <thead><tr><th scope="col">Visitor</th><th scope="col">Location</th><th scope="col">Device</th><th scope="col">Came from</th><th scope="col">Looking at</th><th scope="col">On site</th><th scope="col">Stage</th></tr></thead>
+            <tbody id="lvRows"></tbody>
+          </table>
+        </div>
+        <button type="button" class="lv-more" id="lvMore" hidden></button>
+      </section>
+
+      <!-- D. where they are from, how they arrived, what they use, what they read -->
+      <div class="lv-row lv-row-d">
+        <section class="card" aria-labelledby="hLvLoc"><div class="card-h"><h2 id="hLvLoc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Locations</h2></div><ul class="lv-list" id="lvLoc"></ul></section>
+        <section class="card" aria-labelledby="hLvSrc"><div class="card-h"><h2 id="hLvSrc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>Came from</h2></div><ul class="lv-list" id="lvSrc"></ul></section>
+        <section class="card" aria-labelledby="hLvDev"><div class="card-h"><h2 id="hLvDev"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>Devices</h2></div><ul class="lv-list" id="lvDev"></ul></section>
+        <section class="card" aria-labelledby="hLvPg"><div class="card-h"><h2 id="hLvPg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5z"/><path d="M14 2v6h6"/></svg>Pages being viewed</h2></div><ul class="lv-list" id="lvPages"></ul></section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="adm-scrim" id="admScrim"></div>
+<div class="toast" id="admToast" role="status" aria-live="polite"></div>
+
+<!-- order matters: sample data -> data provider -> shared shell -> this page -->
+<script src="/admin/assets/js/admin-demo-data.js"></script>
+<script src="/admin/assets/js/admin-api.js"></script>
+<script src="/admin/assets/js/admin-shell.js"></script>
+<script src="/admin/assets/js/admin-live-visitors.js"></script>
+</body>
+</html>

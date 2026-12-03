@@ -19,7 +19,7 @@
    ===================================================================== */
 (() => {
   'use strict';
-  const DAY = 864e5, HOUR = 36e5, now = Date.now();
+  const DAY = 864e5, HOUR = 36e5, now = Date.now(), LIVE_STATE = {};
 
   /* Read-only snapshot of the 30 watches in assets/js/shop.js (PRODUCTS) with the
      picture paths from the #shPics list in shop.html. The real catalogue will come
@@ -226,7 +226,10 @@
   /* ---- Customers page (DEMO ONLY): one customer per name found in the sample orders, plus a few older ones.
      Email and phone are made up from the name. The real backend sends the real customers (see admin-api.js). ---- */
   const OLDER = [['Ifeanyi Chukwu', 62, 3, 54000], ['Hauwa Garba', 75, 2, 41500], ['Segun Balogun', 88, 4, 96000], ['Adaeze Nnamdi', 104, 1, 22500], ['Kunle Afolabi', 131, 2, 38000], ['Bisi Ogundipe', 160, 1, 15500], ['Musa Danjuma', 47, 2, 61000], ['Yetunde Coker', 52, 3, 72500]];
-  function customerList() {
+  /* deleted customers: remembered in the browser for the demo only (the real backend deletes the account for good) */
+  const CUDEL_KEY = 'velantis_admin_demo_customers_deleted';
+  let CUGONE; try { CUGONE = JSON.parse(localStorage.getItem(CUDEL_KEY)) || []; } catch (e) { CUGONE = []; }
+  function customerList(withDeleted) {
     const map = {};
     ALL_ORDERS.forEach(o => {
       const t = Date.parse(o.date), c = map[o.customer] || (map[o.customer] = { name: o.customer, orders: 0, spent: 0, first: Infinity, last: 0 });
@@ -240,7 +243,7 @@
       return { id: 'CU-' + (1001 + i), name: c.name, email: c.name.toLowerCase().replace(/[^a-z ]/g, '').trim().replace(/\s+/g, '') + '@gmail.com',
         phone: '0' + ['803', '806', '810', '813', '816', '703', '705', '708'][h % 8] + String(1000000 + h % 8999999), orders: c.orders, spent: c.spent,
         firstOrder: new Date(c.first).toISOString(), lastOrder: new Date(c.last).toISOString(), status: fresh ? 'New' : recent ? 'Active' : 'Inactive' };
-    });
+    }).filter(c => withDeleted || !CUGONE.includes(c.name));   /* ids are given out BEFORE the filter, so deleting one never renumbers the others */
   }
   const CSORT = { recent: (a, b) => Date.parse(b.lastOrder) - Date.parse(a.lastOrder), spent: (a, b) => b.spent - a.spent, orders: (a, b) => b.orders - a.orders || b.spent - a.spent, name: (a, b) => a.name.localeCompare(b.name) };
 
@@ -505,13 +508,45 @@
       return api.product(p.id);
     },
 
-    /* TEMPORARY: replace with real visitor tracking (see README). Values wobble slightly each call so the card feels live. */
+    /* TEMPORARY: replace with real visitor tracking (see README). A small simulation: visitors arrive, move through the shop and leave
+       between calls, so the Overview card and the Live visitors page both feel live. Shape = GET /api/admin/live-visitors (see admin-api.js). */
     live() {
-      const rnd = Math.random, total = 16 + Math.round(rnd() * 5), bars = Array.from({ length: 30 }, (_, i) => 6 + Math.round(rnd() * 8 + i * .3));
-      bars[29] = total;
-      return { current: total, bars,
-        locations: [{ name: 'Lagos', pct: 42 }, { name: 'Akure', pct: 34 }, { name: 'Abuja', pct: 24 }],
-        activity: [{ label: 'Browsing the shop', n: Math.round(total * .5) }, { label: 'Viewing a product', n: Math.round(total * .28) }, { label: 'Cart open', n: Math.round(total * .16) }, { label: 'At checkout', n: Math.max(1, Math.round(total * .06)) }] };
+      const rnd = Math.random, pick = a => a[Math.floor(rnd() * a.length)], t = Date.now();
+      const CITIES = [['Lagos', 'Nigeria', 40], ['Akure', 'Nigeria', 22], ['Abuja', 'Nigeria', 14], ['Ibadan', 'Nigeria', 8], ['Port Harcourt', 'Nigeria', 6], ['Benin City', 'Nigeria', 4], ['Enugu', 'Nigeria', 3], ['London', 'United Kingdom', 2], ['Houston', 'United States', 1]];
+      const SRC = ['Instagram', 'Direct', 'Google', 'WhatsApp', 'TikTok', 'Facebook'], DEV = [['Phone', 'Chrome'], ['Phone', 'Safari'], ['Phone', 'Chrome'], ['Computer', 'Chrome'], ['Computer', 'Safari'], ['Tablet', 'Safari']];
+      const pageOf = st => {
+        if (st === 'browse') return pick([['/', 'Home page'], ['/shop.html', 'Shop · all watches'], ['/shop.html', 'Shop · all watches']]);
+        if (st === 'cart') return ['/cart.html', 'Cart'];
+        if (st === 'checkout') return ['/checkout.html', 'Checkout'];
+        const p = pick(PRODUCTS); return ['/product.html?id=' + p.id, p.name];
+      };
+      const spawn = ago => {
+        const c = (() => { let r = rnd() * CITIES.reduce((n, x) => n + x[2], 0); return CITIES.find(x => (r -= x[2]) < 0) || CITIES[0]; })(), d = pick(DEV), r = rnd();
+        const st = r < .5 ? 'browse' : r < .78 ? 'view' : r < .94 ? 'cart' : 'checkout', pg = pageOf(st);
+        return { id: Math.floor(rnd() * 65535).toString(16).toUpperCase().padStart(4, '0'), city: c[0], country: c[1], device: d[0], browser: d[1], source: pick(SRC), stage: st, page: pg[0], pageLabel: pg[1], since: t - ago };
+      };
+      const S = LIVE_STATE;
+      if (!S.vis) { S.vis = Array.from({ length: 18 + Math.round(rnd() * 4) }, () => spawn(rnd() * 14 * 6e4)); S.bars = Array.from({ length: 30 }, (_, i) => 8 + Math.round(rnd() * 8 + i * .3)); S.tick = t; S.peak = { n: 26, time: t - 3 * HOUR }; }
+      const steps = Math.min(6, Math.floor((t - S.tick) / 8000));
+      for (let k = 0; k < steps; k++) {
+        S.vis = S.vis.filter(v => rnd() > (t - v.since > 9 * 6e4 ? .16 : .05));                 /* some leave, longer visits leave more often */
+        S.vis.forEach(v => { if (rnd() < .22) { const nx = { browse: 'view', view: rnd() < .5 ? 'cart' : 'browse', cart: rnd() < .5 ? 'checkout' : 'view', checkout: 'checkout' }[v.stage], pg = pageOf(nx); v.stage = nx; v.page = pg[0]; v.pageLabel = pg[1]; } });
+        for (let n = rnd() < .65 ? 1 + (rnd() < .3) : 0; n > 0 && S.vis.length < 30; n--) S.vis.push(spawn(0));
+        while (S.vis.length < 11) S.vis.push(spawn(0));
+      }
+      if (steps) S.tick = t;
+      if (t - S.barT >= 6e4 || !S.barT) { if (S.barT) S.bars.shift(), S.bars.push(S.vis.length); S.barT = t; }
+      S.bars[29] = S.vis.length;
+      if (S.vis.length > S.peak.n) S.peak = { n: S.vis.length, time: t };
+      const V = S.vis.map(v => Object.assign({}, v)), total = V.length, tally = k => { const m = {}; V.forEach(v => m[v[k]] = (m[v[k]] || 0) + 1); return m; };
+      const pct = m => Object.keys(m).map(k => ({ label: k, pct: Math.round(m[k] / total * 100) })).sort((a, b) => b.pct - a.pct);
+      const st = tally('stage'), pg = tally('pageLabel');
+      return { current: total, updated: t, bars: S.bars.slice(), peak: S.peak, avgSession: Math.round(V.reduce((n, v) => n + (t - v.since), 0) / total / 1000),
+        locations: pct(tally('city')).slice(0, 3).map(x => ({ name: x.label, pct: x.pct })),
+        activity: [['browse', 'Browsing the shop'], ['view', 'Viewing a product'], ['cart', 'Cart open'], ['checkout', 'At checkout']].map(a => ({ label: a[1], n: st[a[0]] || 0 })),
+        stages: ['browse', 'view', 'cart', 'checkout'].map(id => ({ id, n: st[id] || 0 })),
+        visitors: V, sources: pct(tally('source')), devices: pct(tally('device')),
+        pages: Object.keys(pg).map(k => ({ label: k, n: pg[k] })).sort((a, b) => b.n - a.n) };
     },
 
     notifications() {
@@ -534,6 +569,15 @@
       return { items: list.slice((page - 1) * size, page * size), total: list.length, page, pageSize: size, counts };
     },
 
+    /* Customers page "Delete customer": DELETE /api/admin/customers/:id  ->  { deleted: 1 }. Their orders are kept. */
+    deleteCustomer(id) {
+      const c = customerList(true).find(x => x.id === id);
+      if (!c || CUGONE.includes(c.name)) throw new Error('Admin API 404');
+      CUGONE.push(c.name);
+      try { localStorage.setItem(CUDEL_KEY, JSON.stringify(CUGONE)); } catch (e) { }
+      return { deleted: 1 };
+    },
+
     /* Customers page cards, growth chart and top customers: GET /api/admin/customers/summary?range=... */
     customersSummary(range) {
       const r = RANGES[range] || RANGES['30d'], list = customerList(), span = r.unit === 'hour' ? HOUR : DAY;
@@ -550,6 +594,25 @@
         ],
         growth: pts,
         topCustomers: list.slice().sort(CSORT.spent).slice(0, 3).map(c => ({ id: c.id, name: c.name, spent: c.spent, orders: c.orders }))
+      };
+    },
+
+    /* Sales report page: GET /api/admin/reports/sales?range=...  (see admin-api.js for the shape). Built from the same sample orders as the Orders page. */
+    salesReport(range) {
+      const key = RANGE_MS[range] ? range : '30d', list = ALL_ORDERS.filter(o => inRange(o, key));
+      const cancelled = o => o.fulfilmentStatus === 'Cancelled', isSale = o => o.paymentStatus === 'Paid' && !cancelled(o), isPending = o => o.paymentStatus !== 'Paid' && !cancelled(o);
+      const total = a => a.reduce((t, o) => t + o.total, 0);
+      const sales = list.filter(isSale), pending = list.filter(isPending), gone = list.filter(cancelled), mine = {};
+      sales.forEach(o => o.items.forEach(i => { const p = mine[i.id] || (mine[i.id] = { id: i.id, name: i.name, image: i.image, unitsSold: 0, revenue: 0 }); p.unitsSold += i.qty; p.revenue += i.price * i.qty; }));
+      return {
+        range: key, label: RANGES[key].label, from: now - RANGE_MS[key], to: now,
+        summary: { totalSales: total(sales), orders: list.length, paidOrders: sales.length, pendingOrders: pending.length, cancelledOrders: gone.length,
+          averageOrder: sales.length ? Math.round(total(sales) / sales.length) : 0, pendingAmount: total(pending) },
+        byStatus: [{ label: 'Paid', orders: sales.length, amount: total(sales) }, { label: 'Pending', orders: pending.length, amount: total(pending) }, { label: 'Cancelled', orders: gone.length, amount: total(gone) }],
+        byMethod: METHODS.map(m => { const a = sales.filter(o => o.paymentMethod === m); return { label: m, orders: a.length, amount: total(a) }; }),
+        topProducts: Object.values(mine).sort((a, b) => b.revenue - a.revenue).slice(0, 5),
+        orders: list.map(o => ({ id: o.id, customer: o.customer, date: o.date, paymentMethod: o.paymentMethod, paymentStatus: o.paymentStatus, fulfilmentStatus: o.fulfilmentStatus, total: o.total,
+          items: o.items.map(i => ({ name: i.name, qty: i.qty, price: i.price })) }))
       };
     },
 
@@ -583,7 +646,7 @@
           { label: 'Conversion rate',     current: r.conv,  previous: pConv,   delta: pct(r.conv, pConv),   format: 'percent' }
         ],
         funnel: [{ label: 'Visitors', value: visitors }, { label: 'Viewed a product', value: Math.min(visitors, views) }, { label: 'Added to cart', value: Math.min(views, cart) }, { label: 'Reached checkout', value: Math.min(cart, check) }, { label: 'Placed an order', value: Math.min(check, orders) }],
-        sources: [{ label: 'Instagram', pct: 31 }, { label: 'Direct', pct: 24 }, { label: 'Google search', pct: 19 }, { label: 'WhatsApp', pct: 16 }, { label: 'Other', pct: 10 }],
+        sources: [{ label: 'Instagram', pct: 27 }, { label: 'Direct', pct: 21 }, { label: 'Google search', pct: 16 }, { label: 'Facebook', pct: 15 }, { label: 'WhatsApp', pct: 13 }, { label: 'Other', pct: 8 }],
         categories: Object.entries(cat).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value),
         topProducts: top
       };

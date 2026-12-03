@@ -1,0 +1,48 @@
+/* =====================================================================
+   admin-reports.css — styles that only the Reports (Sales report) page needs.
+   Colours come from the shared variables in admin.css (--card, --line, --mute ...),
+   so light / dark mode follow automatically. Cards, number cards, pills, the
+   best-sellers list and the orders table are the same classes the other pages use.
+   ===================================================================== */
+.rp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.rp-head h1{font-family:var(--serif);font-size:clamp(38px,4vw,52px);letter-spacing:-.01em;line-height:1}
+.rp-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rp-tools .os-btn{height:46px;gap:8px}.rp-tools .os-btn .ic{width:16px;height:16px}
+@media (min-width:1101px){.rp-tools .os-btn{height:38px;padding:0 16px;font-size:13.5px}}
+.rp-sub{margin-top:3px;font-size:12.5px;color:var(--mute)}
+.rp-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:16px}
+.rp-t{min-width:0;font-size:14px}
+.rp-t th.r,.rp-t td.r,.rp-orders th.r,.rp-orders td.r{text-align:right}
+.rp-t td{padding:12px 10px}
+.rp-note{margin-top:12px;font-size:12.5px;color:var(--mute)}
+.rp-none{padding:18px 0;color:var(--mute);font-size:14px}
+.rp-total{font-weight:600}
+.rp-orders td a{font-weight:500}.rp-orders td a:hover{color:var(--gold)}
+.rp-orders .rp-empty td{padding:40px 10px;text-align:center;color:var(--mute);white-space:normal}
+.loading .rp-row,.loading .rp-orders{opacity:.55;transition:opacity .2s}
+.rp-print{display:none}
+
+/* print / Save as PDF: only the report itself */
+@media print{
+  .adm-sb,.adm-top,.rp-head,.adm-scrim,.toast{display:none!important}
+  .adm{display:block}
+  body.adm-body{background:#fff}
+  .adm-content{padding:0;max-width:none}
+  .rp-print{display:block;margin-bottom:16px}
+  .rp-print h1{font-family:var(--serif);font-size:30px;line-height:1.1}
+  .rp-print p{margin-top:4px;color:#555;font-size:13px}
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .rp-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .card{break-inside:avoid;border-color:#ccc}
+  .rp-orders{break-inside:auto}
+  tr{break-inside:avoid}
+  .table-w{overflow:visible}
+}
+/* PHONES: stack the buttons under the title, full width */
+@media (max-width:760px){
+  .rp-head{margin:6px 0 16px}
+  .rp-head h1{font-size:30px}
+  .rp-tools{width:100%}
+  .rp-tools .os-btn{flex:1 1 auto;height:38px;padding:0 14px;font-size:13.5px}
+  .rp-row{grid-template-columns:minmax(0,1fr);gap:0;margin-bottom:0}
+}

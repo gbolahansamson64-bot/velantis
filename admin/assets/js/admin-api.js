@@ -116,7 +116,25 @@
     /* GET /api/admin/customers/summary?range=today|7d|30d|90d  ->  { compareLabel, unit('hour'|'day'), kpis[{ id: 'total'|'new'|'active'|'inactive', label, value, delta, invert?, spark[] }],
        growth[{ t(ms), v }] (how many customers there were at each point of the range), topCustomers[{ id, name, spent, orders }] (3, biggest spenders first) } */
     getCustomersSummary: range => get('/customers/summary?range=' + encodeURIComponent(range), d => d.customersSummary(range)),
-    /* GET /api/admin/live-visitors  ->  { current, bars[], locations[], activity[] } */
+    /* DELETE /api/admin/customers/:id  ->  { deleted: 1 }
+       Permanently deletes the customer account (used by the row menu "Delete customer" on the Customers page, which asks "Are you sure?" first).
+       Answer 404 when the customer does not exist. Deleting a customer must NOT delete their past orders: those stay in Orders for the shop's records. */
+    /* GET /api/admin/reports/sales?range=today|7d|30d|90d  ->  the Sales report page (and its CSV / PDF):
+       { range, label, from(ms), to(ms),
+         summary{ totalSales, orders, paidOrders, pendingOrders, cancelledOrders, averageOrder, pendingAmount },
+         byStatus[{ label:'Paid'|'Pending'|'Cancelled', orders, amount }], byMethod[{ label, orders, amount }] (paid orders only),
+         topProducts[{ id, name, image, unitsSold, revenue }] (top 5 by revenue, paid orders only),
+         orders[{ id, customer, date(ISO), paymentMethod, paymentStatus, fulfilmentStatus, total, items[{ name, qty, price }] }] (EVERY order in the range, newest first) }
+       A SALE = paymentStatus 'Paid' and not Cancelled. Pending = not paid and not cancelled. Cancelled = fulfilmentStatus 'Cancelled' (even if it was paid: that one needs a refund).
+       totalSales, averageOrder, byMethod and topProducts count sales only. The CSV and the print view are built in the browser from this same response. */
+    getSalesReport: range => get('/reports/sales?range=' + encodeURIComponent(range), d => d.salesReport(range)),
+    deleteCustomer: id => send('DELETE', '/customers/' + encodeURIComponent(id), null, d => d.deleteCustomer(id)),
+    /* GET /api/admin/live-visitors  ->  the Overview card AND the Live visitors page:
+       { current, updated(ms), bars[30] (visitors per minute, oldest first, last = now), peak{ n, time(ms) } (busiest moment today), avgSession(seconds),
+         locations[{ name, pct }] (top 3, Overview), activity[{ label, n }] (Overview),
+         stages[{ id:'browse'|'view'|'cart'|'checkout', n }],
+         visitors[{ id, name?, city, country, device:'Phone'|'Computer'|'Tablet', browser?, source, stage, page(path), pageLabel, since(ms: when they arrived) }],
+         sources[{ label, pct }], devices[{ label, pct }], pages[{ label, n }] } */
     getLiveVisitors: () => get('/live-visitors', d => d.live()),
     /* GET /api/admin/notifications  ->  [{ id, type, title, text, time(ms), unread }] */
     getNotifications: () => get('/notifications', d => d.notifications()),

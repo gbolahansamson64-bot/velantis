@@ -8,6 +8,8 @@
 | `assets/js/admin-shell.js` | Sidebar, top bar, search, notifications, profile menu, drawer, `NAV` list, formatting helpers |
 | `assets/js/admin-overview.js` | Draws the Overview from whatever `AdminAPI` returns |
 | `admin-order-details.html` + `assets/css/admin-order-details.css` + `assets/js/admin-order-details.js` | Order details page, opened as `admin-order-details.html?id=<order id>` from the Orders list |
+| `admin-reports.html` + `assets/css/admin-reports.css` + `assets/js/admin-reports.js` | Sales report page (opened by the Overview "Report" button and the sidebar). The CSV download and the print / Save-as-PDF view are built in the browser from `GET /reports/sales` |
+| `admin-live-visitors.html` + `assets/css/admin-live-visitors.css` + `assets/js/admin-live-visitors.js` | Live visitors page: numbers, last 30 minutes, stages, who is on the site now (filter by stage), locations, sources, devices, pages. Polls `GET /live-visitors` every 8 s; "Pause updates" stops it |
 | `assets/js/admin-api.js` | **The only data layer.** One method per endpoint |
 | `assets/js/admin-demo-data.js` | **Temporary sample data.** Delete when the backend is live |
 
@@ -23,7 +25,8 @@ Script order on every page: demo data → api → shell → page script.
 |---|---|---|
 | GET | `/overview?range=today\|7d\|30d\|90d` | `{ range, label, compareLabel, unit:'hour'\|'day', kpis[], sales:{current[],previous[]}, topProducts[], recentOrders[], storeHealth[] }` |
 | GET | `/orders/:id` | One order for the Order details page: `{ id, customer, email, phone, date, paymentMethod, paymentStatus, fulfilmentStatus, paymentRef, shippingAddress{line1,city,state,country}, items[{id,name,image,qty,price}], subtotal, shipping, total, timeline[{label,time(ms),tone?:'bad'}] }` (newest timeline entry first). Answer `404` if the order does not exist. |
-| GET | `/live-visitors` | `{ current, bars[30], locations[{name,pct}], activity[{label,n}] }` |
+| GET | `/reports/sales?range=today\|7d\|30d\|90d` | Sales report: `{ range, label, from(ms), to(ms), summary{ totalSales, orders, paidOrders, pendingOrders, cancelledOrders, averageOrder, pendingAmount }, byStatus[{ label, orders, amount }], byMethod[{ label, orders, amount }], topProducts[{ id, name, image, unitsSold, revenue }], orders[{ id, customer, date, paymentMethod, paymentStatus, fulfilmentStatus, total, items[{ name, qty, price }] }] }`. A sale = paid and not cancelled; totals, byMethod and topProducts count sales only; `orders` lists every order in the range, newest first. |
+| GET | `/live-visitors` | `{ current, updated(ms), bars[30], peak{n,time(ms)}, avgSession(s), locations[{name,pct}], activity[{label,n}], stages[{id:'browse'\|'view'\|'cart'\|'checkout',n}], visitors[{id,name?,city,country,device,browser?,source,stage,page,pageLabel,since(ms)}], sources[{label,pct}], devices[{label,pct}], pages[{label,n}] }` (Overview uses `current/bars/locations/activity`; the Live visitors page uses all of it) |
 | GET | `/notifications` | `[{ id, type:'order'\|'chat'\|'stock'\|'review', title, text, time(ms), unread }]` |
 | GET | `/nav-badges` | `{ orders, chat }` |
 | GET | `/search?q=` | `[{ type, label, sub, href, img? }]` |

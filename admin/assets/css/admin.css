@@ -92,7 +92,7 @@ ul{list-style:none}h1,h2,h3{font-weight:600}
 .spark-l{fill:none;stroke:var(--chart);stroke-width:1.4;vector-effect:non-scaling-stroke}.spark-a{fill:rgba(62,159,194,.1)}
 .loading .kpis,.loading .chart{opacity:.55;transition:opacity .2s}
 
-.row-a{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;margin-bottom:16px}
+.row-a{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-bottom:16px}
 .row-b{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr) minmax(0,.85fr);gap:16px}
 
 /* ---------- sales chart ---------- */
@@ -200,7 +200,7 @@ td{padding:13px 10px;border-bottom:1px solid #f0eee9;white-space:nowrap}tr:last-
   .ov-head{margin-bottom:16px}.ov-head h1{font-size:clamp(32px,3vw,40px)}.ov-hi{font-size:clamp(18px,1.7vw,22px);margin-top:6px}.ov-sub{font-size:13px}
   .range select{height:38px;font-size:13.5px;padding:0 36px 0 38px}.range .ic{left:12px}.range::after{right:15px}
   .card{padding:16px}.card-h{margin-bottom:10px}.card-h h2{font-size:15.5px;gap:8px}.card-h h2 small{font-size:12px}.more{font-size:13px}
-  .kpis{gap:12px;margin-bottom:12px}.row-a{gap:12px;margin-bottom:12px;grid-template-columns:minmax(0,1fr) 300px}.row-b{gap:12px}
+  .kpis{gap:12px;margin-bottom:12px}.row-a{gap:12px;margin-bottom:12px;grid-template-columns:minmax(0,1fr)}.row-b{gap:12px}
   .kpi{padding:14px;gap:8px 12px}.kpi-ic{width:38px;height:38px}.kpi-ic .ic{width:17px;height:17px}
   .kpi h3{font-size:12.5px}.kpi-v{font-size:clamp(20px,1.7vw,25px)}.delta{font-size:12px}.spark{height:30px}
   .legend{font-size:12px}.seg button{padding:3px 10px;font-size:12px}.tip{font-size:12px}
@@ -218,6 +218,22 @@ td{padding:13px 10px;border-bottom:1px solid #f0eee9;white-space:nowrap}tr:last-
    swipeable key numbers, flat chart, grey "needs attention" band, then flat sections.
    Desktop and tablet are untouched. */
 .vis-pill,.rep-btn,.m-attn{display:none}
+/* ---------- DESKTOP + TABLET: the visitors pill and Report button now show next to the date range too (phones keep their own rules below) ---------- */
+@media (min-width:761px){
+  .vis-pill,.rep-btn{display:inline-flex;align-items:center;gap:8px;flex:none;height:46px;padding:0 18px;border:1px solid var(--line);border-radius:99px;background:var(--card,#fff);font-size:14px;font-weight:500;white-space:nowrap}
+  .vis-pill i{width:8px;height:8px;border-radius:50%;background:#22c55e}
+  .vis-pill b{font-weight:500}
+  .rep-btn{gap:6px}.rep-btn:hover{border-color:var(--gold);color:var(--gold)}
+  .ov-head{gap:12px}
+  .ov-head>div:first-child{flex:1 1 auto;min-width:0}
+}
+@media (min-width:761px) and (max-width:1100px){
+  .ov-head{flex-direction:row;flex-wrap:wrap;align-items:center}
+  .ov-head>div:first-child{flex:1 0 100%}
+}
+@media (min-width:1101px){
+  .vis-pill,.rep-btn{height:38px;padding:0 16px;font-size:13.5px}
+}
 @media (max-width:760px){
   body.adm-body{background:#fff}
   .adm-content{--pad:clamp(16px,2.4vw,40px);padding:14px var(--pad) 40px}
@@ -382,7 +398,6 @@ td{padding:13px 10px;border-bottom:1px solid #f0eee9;white-space:nowrap}tr:last-
   .orders:not(.open) #ovOrders tr:nth-child(n+5){display:none}}
 
 /* ---------- PHONES: hide the Live visitors card (the visitors pill at the top already shows the count; the full card will live on the Live visitors page) ---------- */
-@media (max-width:760px){.row-a>.card.live{display:none}}
 
 /* ---------- PHONES: more breathing room between the Overview sections ---------- */
 @media (max-width:760px){

@@ -115,6 +115,18 @@
 
 <!-- one floating "..." menu shared by every row -->
 <div class="pop menu cu-menu" id="cuMenu" hidden></div>
+<!-- "Delete customer" confirm popup (opened from the row menu; always asks first) -->
+<dialog class="os-dlg cu-dlg" id="cuDel" aria-labelledby="cuDelT">
+  <div class="os-h">
+    <div><h2 id="cuDelT">Delete this customer?</h2><p id="cuDelP"></p></div>
+    <button type="button" class="os-x" id="cuDelX" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="os-body">
+    <p class="cu-warn" id="cuDelW"></p>
+    <p class="os-msg err" id="cuDelM" role="status" aria-live="polite"></p>
+  </div>
+  <footer class="os-f"><button type="button" class="os-btn" id="cuDelNo">Cancel</button><button type="button" class="os-btn danger" id="cuDelYes">Delete customer</button></footer>
+</dialog>
 <div class="adm-scrim" id="admScrim"></div>
 <div class="toast" id="admToast" role="status" aria-live="polite"></div>
 

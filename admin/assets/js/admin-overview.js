@@ -73,13 +73,10 @@
     host.onfocus = () => show(+(host.dataset.i || n - 1));
   }
 
-  /* ---------- live visitors (TEMPORARY sample values until real tracking exists) ---------- */
+  /* ---------- live visitors pill in the page header ----------
+     The full Live visitors view has its own page (admin-live-visitors.html); here only the visitor count is kept up to date. */
   function live(v) {
-    $('#ovLiveN').textContent = v.current; const vn = $('#ovVisN'); if (vn) vn.textContent = v.current;
-    const max = Math.max(...v.bars);
-    $('#ovLiveBars').innerHTML = v.bars.map(b => '<i style="height:' + Math.round(b / max * 100) + '%"></i>').join('');
-    $('#ovLocs').innerHTML = v.locations.map(l => '<li>' + icon('pin', 'sm') + '<span>' + esc(l.name) + '</span><b>' + l.pct + '%</b></li>').join('');
-    $('#ovActivity').innerHTML = v.activity.map(a => '<li><span>' + esc(a.label) + '</span><b>' + a.n + '</b></li>').join('');
+    const vn = $('#ovVisN'); if (vn) vn.textContent = v.current;
   }
 
   /* ---------- mobile "needs attention" band (shown only on phones) ----------

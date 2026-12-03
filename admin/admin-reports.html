@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Reports | Velantis Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/images/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
+<meta name="theme-color" content="#0e0d0c">
+<!-- light is the default; if dark mode was chosen earlier, switch it on before the page paints (no flash) -->
+<script>try{if(localStorage.getItem('velantis_admin_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<style>
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/cormorant-garamond-latin.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/jost-latin.woff2) format('woff2')}
+</style>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/jost-latin.woff2" crossorigin>
+<!-- shared admin styles first, then the styles that only the Reports page needs -->
+<link rel="stylesheet" href="/admin/assets/css/admin.css">
+<link rel="stylesheet" href="/admin/assets/css/admin-reports.css">
+<!-- light / dark colours: always last so it can override the styles above -->
+<link rel="stylesheet" href="/admin/assets/css/admin-theme.css">
+</head>
+<body class="adm-body" data-page="reports">
+<a class="skip" href="#admMain">Skip to content</a>
+
+<div class="adm">
+  <!-- sidebar + top bar are built by admin-shell.js so every admin page shares them -->
+  <aside class="adm-sb" id="admSidebar" aria-label="Sidebar"></aside>
+
+  <div class="adm-main">
+    <header class="adm-top" id="admTop"></header>
+
+    <main class="adm-content" id="admMain">
+      <!-- only shown when printing / saving as PDF -->
+      <div class="rp-print"><h1>Velantis · Sales report</h1><p id="rpPrintRange"></p></div>
+
+      <div class="rp-head">
+        <div>
+          <h1>Sales report</h1>
+          <p class="ov-sub" id="rpPeriod">Sales, orders and best sellers for the period you pick.</p>
+        </div>
+        <div class="rp-tools">
+          <div class="range" id="rpRangeDd">
+            <span class="sr" id="rpRangeLbl">Date range</span>
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <button type="button" class="dd-btn" id="rpRange" aria-haspopup="listbox" aria-expanded="false" aria-controls="rpRangeMenu" aria-labelledby="rpRangeLbl rpRangeVal"><span id="rpRangeVal">Last 30 days</span></button>
+            <ul class="pop dd-menu" id="rpRangeMenu" role="listbox" tabindex="-1" aria-labelledby="rpRangeLbl" hidden>
+              <li role="option" id="rpR-today" data-v="today">Today</li>
+              <li role="option" id="rpR-7d" data-v="7d">Last 7 days</li>
+              <li role="option" id="rpR-30d" data-v="30d">Last 30 days</li>
+              <li role="option" id="rpR-90d" data-v="90d">Last 90 days</li>
+            </ul>
+          </div>
+          <button type="button" class="os-btn" id="rpCsv" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Download CSV</button>
+          <button type="button" class="os-btn dark" id="rpPrint" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print / Save as PDF</button>
+        </div>
+      </div>
+
+      <p class="alert" id="rpError" role="alert" hidden>The report could not be loaded. Check admin-api.js and try again.</p>
+
+      <!-- A. key numbers -->
+      <section class="kpis" id="rpKpis" aria-label="Sales totals"></section>
+
+      <!-- B. how the money splits: by payment status, by payment method, best sellers -->
+      <div class="rp-row">
+        <section class="card" aria-labelledby="hRpStatus">
+          <div class="card-h"><h2 id="hRpStatus"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Payment status</h2></div>
+          <table class="rp-t"><caption class="sr">Orders by payment status</caption>
+            <thead><tr><th scope="col">Status</th><th scope="col" class="r">Orders</th><th scope="col" class="r">Amount</th></tr></thead>
+            <tbody id="rpStatus"></tbody></table>
+          <p class="rp-note">Only paid orders count as sales. Cancelled orders are never counted.</p>
+        </section>
+
+        <section class="card" aria-labelledby="hRpMethod">
+          <div class="card-h"><h2 id="hRpMethod"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg>Sales by payment method</h2></div>
+          <table class="rp-t"><caption class="sr">Sales by payment method</caption>
+            <thead><tr><th scope="col">Method</th><th scope="col" class="r">Orders</th><th scope="col" class="r">Sales</th></tr></thead>
+            <tbody id="rpMethod"></tbody></table>
+        </section>
+
+        <section class="card" aria-labelledby="hRpTop">
+          <div class="card-h"><h2 id="hRpTop"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r=".6" fill="currentColor"/></svg>Best-selling watches</h2></div>
+          <ul class="tp" id="rpTop"></ul>
+        </section>
+      </div>
+
+      <!-- C. every order in the period (this is also what the CSV contains) -->
+      <section class="card rp-orders" aria-labelledby="hRpOrders">
+        <div class="card-h"><h2 id="hRpOrders"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>All orders <small id="rpCount"></small></h2></div>
+        <div class="table-w">
+          <table>
+            <caption class="sr">All orders in this period</caption>
+            <thead><tr><th scope="col">Order</th><th scope="col">Date</th><th scope="col">Customer</th><th scope="col">Payment method</th><th scope="col">Payment</th><th scope="col">Fulfilment</th><th scope="col" class="r">Total</th></tr></thead>
+            <tbody id="rpRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="adm-scrim" id="admScrim"></div>
+<div class="toast" id="admToast" role="status" aria-live="polite"></div>
+
+<!-- order matters: sample data -> data provider -> shared shell -> this page -->
+<script src="/admin/assets/js/admin-demo-data.js"></script>
+<script src="/admin/assets/js/admin-api.js"></script>
+<script src="/admin/assets/js/admin-shell.js"></script>
+<script src="/admin/assets/js/admin-reports.js"></script>
+</body>
+</html>
