@@ -90,10 +90,10 @@
     if (!dlg) build();
     st = { id: order.id, method: order.paymentMethod, pay: order.paymentStatus, ful: order.fulfilmentStatus, onSaved: o && o.onSaved };
     $('#osSub').textContent = '#' + order.id + (order.customer ? ' · ' + order.customer : '');
-    /* gateway orders: payment status is read-only (the gateway sets it); bank transfers: the admin confirms it */
-    $('#osPay').innerHTML = st.method === MANUAL
-      ? opts('pay', PAY, st.pay) + '<p class="os-ro">Only mark as paid after you have confirmed the money in your bank account.</p>'
-      : '<span class="pill ' + cls(st.pay) + '">' + esc(st.pay) + '</span><p class="os-ro">Updated automatically by ' + esc(st.method || 'the payment gateway') + ' when the customer pays.</p>';
+    /* payment status is never edited by an admin: the payment gateway's webhook sets it */
+    $('#osPay').innerHTML =
+      '<span class="pill ' + cls(st.pay) + '">' + esc(st.pay) + '</span>' +
+      '<p class="os-ro">Updated automatically by ' + esc(st.method || 'the payment gateway') + ' when the customer pays.</p>';
     $('#osFul').innerHTML = opts('ful', FUL, st.ful, st.ful === 'Delivered' ? ['Cancelled'] : []);   /* a delivered order can no longer be cancelled */
     $('#osNote').value = '';
     $('#osSave').textContent = 'Save changes';
