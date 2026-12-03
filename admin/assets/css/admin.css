@@ -453,3 +453,17 @@ body:has(.os-dlg[open]){overflow:hidden}
   .os-f{padding:16px 20px calc(20px + env(safe-area-inset-bottom,0px))}
   .os-f .os-btn{flex:1}
 }
+/* OVERVIEW, PHONES: moderate space between the number cards */
+@media (max-width:760px){
+  #ovKpis{
+    gap:40px !important;
+    column-gap:40px !important;
+    grid-auto-columns:max-content !important;
+  }
+  #ovKpis .kpi{
+    flex:0 0 auto !important;
+    width:auto !important;
+    min-width:0 !important;
+    padding-right:0 !important;
+  }
+}

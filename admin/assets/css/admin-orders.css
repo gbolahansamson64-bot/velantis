@@ -172,3 +172,33 @@
   .promo{margin-top:12px;min-height:170px}
   .promo-t{padding:20px}
 }
+/* PHONES: zoom the whole Orders page out a bit (mobile only) */
+@media (max-width:760px){
+  .adm-content{zoom:.88}
+}
+/* PHONES: keep the date-range dropdown inside the screen */
+@media (max-width:760px){
+  #ordRangeDd{position:relative}
+  #ordRangeMenu{
+    left:auto !important;
+    right:0 !important;
+    min-width:100%;
+    width:max-content;
+    max-width:calc(100vw - 2 * var(--pad, 16px) - 8px);
+    box-sizing:border-box;
+  }
+}
+/* PHONES: moderate space between the number cards */
+@media (max-width:760px){
+  #ordKpis{
+    gap:40px !important;
+    column-gap:40px !important;
+    grid-auto-columns:max-content !important;
+  }
+  #ordKpis .kpi{
+    flex:0 0 auto !important;
+    width:auto !important;
+    min-width:0 !important;
+    padding-right:0 !important;
+  }
+}
