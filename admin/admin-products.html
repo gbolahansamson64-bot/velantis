@@ -8,32 +8,20 @@
 <link rel="icon" type="image/png" sizes="48x48" href="/assets/images/favicon-48.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
 <meta name="theme-color" content="#0e0d0c">
+<!-- light is the default; if dark mode was chosen earlier, switch it on before the page paints (no flash) -->
 <script>try{if(localStorage.getItem('velantis_admin_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <style>
 @font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/cormorant-garamond-latin.woff2) format('woff2')}
 @font-face{font-family:'Jost';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/jost-latin.woff2) format('woff2')}
 </style>
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/jost-latin.woff2" crossorigin>
+<!-- shared admin styles first, then the styles that only the Products page needs -->
 <link rel="stylesheet" href="/admin/assets/css/admin.css">
 <link rel="stylesheet" href="/admin/assets/css/admin-products.css">
+<!-- light / dark colours: always last so it can override the styles above -->
 <link rel="stylesheet" href="/admin/assets/css/admin-theme.css">
 <style>
-/* Small safety styles for this page's layout and the delete pop-up. The look of the table, cards, pills and chips comes from admin-products.css. */
-.prd-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-.prd-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.prd-tools .rel{position:relative}
-.prd-search{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--ctl,#fff)}
-.prd-search input{border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:14px;min-width:160px}
-.prd-tools .pop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:220px;padding:12px}
-.prd-bulk{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
-.prd-bulk[hidden],.p-grid[hidden],.prd-tbl[hidden]{display:none}
-.p-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;list-style:none;margin:0;padding:0}
-.prd-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
-.prd-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-.prd-org{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.prd-row2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;margin-top:16px}
-@media (max-width:900px){.prd-row2{grid-template-columns:minmax(0,1fr)}}
-/* DELETE POP-UP: red "danger" design */
+/* DELETE POP-UP: red "danger" design (only this pop-up is styled here; everything else lives in admin-products.css) */
 .prd-dlg{position:fixed;inset:0;margin:auto;width:min(440px,92vw);padding:0;border:1px solid #fecdca;border-radius:18px;background:var(--card,#fff);color:var(--ink);box-shadow:0 30px 70px -20px rgba(120,20,10,.45);overflow:visible}
 .prd-dlg::backdrop{background:rgba(40,10,8,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .prd-dlg form{position:relative;padding:28px 24px 22px;text-align:center}
@@ -64,6 +52,7 @@
 <a class="skip" href="#admMain">Skip to content</a>
 
 <div class="adm">
+  <!-- sidebar + top bar are built by admin-shell.js so every admin page shares them -->
   <aside class="adm-sb" id="admSidebar" aria-label="Sidebar"></aside>
 
   <div class="adm-main">
@@ -73,82 +62,95 @@
       <div class="prd-head">
         <div>
           <h1>Products</h1>
-          <p class="ov-sub">Manage the watches in your VELANTIS store.</p>
+          <p class="ov-sub">Manage your watch catalogue, collections and inventory.</p>
         </div>
         <div class="prd-actions">
-          <a class="prd-btn dark" href="admin-add-product.html">+ Add product</a>
+          <a class="prd-btn dark" href="admin-add-product.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add product</a>
+          <button type="button" class="prd-btn" id="prdAddCol"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Add collection</button>
         </div>
       </div>
 
       <p class="alert" id="prdError" role="alert" hidden>The products could not be loaded. Check admin-api.js and try again.</p>
 
       <!-- A. the 4 number cards -->
-      <section class="kpis" id="prdKpis" aria-label="Product totals"></section>
+      <section class="kpis prd-kpis" id="prdKpis" aria-label="Product totals"></section>
 
-      <!-- B. the products list -->
-      <section class="card prd-card" aria-label="All products" style="margin-top:16px;padding:20px">
-        <div class="prd-top">
-          <div class="p-tabs" id="prdTabs" role="tablist" aria-label="Product status"></div>
-          <div class="prd-tools">
-            <label class="prd-search"><span class="sr">Search products</span>
-              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.3-4.3"/></svg>
-              <input id="prdSearch" type="search" placeholder="Search products…" autocomplete="off">
-            </label>
-            <div class="rel">
-              <button type="button" class="prd-btn" id="prdFilterBtn" aria-haspopup="true" aria-expanded="false" aria-controls="prdFilter">Filter <span class="o-fn" id="prdFilterN" hidden>1</span></button>
-              <div class="pop" id="prdFilter" hidden>
-                <div class="o-fhead"><b>Style</b></div>
-                <div class="p-chips" id="prdStyles"></div>
-                <div class="o-fhead" style="margin-top:12px"><b>Stock</b></div>
-                <div class="p-chips" id="prdStocks"></div>
-                <button type="button" class="link" id="prdFilterClear" style="margin-top:12px">Clear</button>
-              </div>
+      <!-- B. the products list: status tabs, search, filter, sort, view, table / grid, pages -->
+      <section class="card prd-card" aria-label="All products">
+        <div class="p-tabs" id="prdTabs" role="tablist" aria-label="Product status"></div>
+
+        <div class="p-tools">
+          <label class="p-search"><span class="sr">Search products</span>
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="prdSearch" type="search" placeholder="Search products…" autocomplete="off">
+          </label>
+
+          <div class="rel">
+            <button type="button" class="p-tbtn" id="prdFilterBtn" aria-haspopup="true" aria-expanded="false" aria-controls="prdFilter">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 3H2l8 9.46V19l4 2v-8.54z"/></svg>Filter<span class="p-fn" id="prdFilterN" hidden>1</span>
+              <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="pop p-fpop" id="prdFilter" hidden>
+              <div class="p-fhead"><b>Style</b><button type="button" class="link" id="prdFilterClear">Clear</button></div>
+              <div class="p-chips" id="prdStyles"></div>
+              <div class="p-fhead second"><b>Stock</b></div>
+              <div class="p-chips" id="prdStocks"></div>
             </div>
-            <div class="rel">
-              <button type="button" class="prd-btn" id="prdSortBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="prdSort">Sort: <span id="prdSortVal">Most popular</span></button>
-              <div class="pop" id="prdSort" role="menu" hidden></div>
-            </div>
-            <div class="p-view" role="group" aria-label="View">
-              <button type="button" class="prd-btn" id="prdViewList" aria-pressed="true" aria-label="List view"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button>
-              <button type="button" class="prd-btn" id="prdViewGrid" aria-pressed="false" aria-label="Grid view"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
-            </div>
+          </div>
+
+          <div class="rel p-sortw">
+            <button type="button" class="p-tbtn" id="prdSortBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="prdSort">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h13M3 12h9M3 18h5"/><path d="m17 15 3 3 3-3"/><path d="M20 6v12"/></svg><span class="p-sl">Sort by:</span><span id="prdSortVal">Most popular</span>
+              <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="pop p-sortpop" id="prdSort" role="menu" hidden></div>
+          </div>
+
+          <div class="p-view" role="group" aria-label="View">
+            <button type="button" id="prdViewGrid" aria-pressed="false" aria-label="Grid view"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+            <button type="button" id="prdViewList" aria-pressed="true" aria-label="List view"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button>
           </div>
         </div>
 
         <!-- shown when rows are ticked -->
-        <div class="prd-bulk" id="prdBulk" hidden>
+        <div class="p-bulk" id="prdBulk" hidden>
           <b id="prdBulkN">0 selected</b>
-          <button type="button" class="prd-btn" data-st="Active">Set as active</button>
-          <button type="button" class="prd-btn" data-st="Draft">Move to draft</button>
-          <button type="button" class="prd-btn" data-st="Archived">Archive</button>
-          <button type="button" class="prd-btn" id="prdBulkDel">Delete</button>
+          <button type="button" class="p-bb" data-st="Active">Set as active</button>
+          <button type="button" class="p-bb" data-st="Draft">Move to draft</button>
+          <button type="button" class="p-bb" data-st="Archived">Archive</button>
+          <button type="button" class="p-bb danger" id="prdBulkDel">Delete</button>
           <button type="button" class="link" id="prdBulkClear">Clear</button>
         </div>
 
         <div class="table-w prd-tbl" id="prdTable">
           <table>
             <caption class="sr">Products</caption>
-            <thead><tr><th scope="col" class="p-chk"><input type="checkbox" id="prdAll" aria-label="Select all products on this page"></th><th scope="col">Product</th><th scope="col">Product ID</th><th scope="col">Status</th><th scope="col">Price</th><th scope="col">Inventory</th><th scope="col">Style</th><th scope="col">Rating</th><th scope="col">Updated</th><th scope="col" class="p-act"><span class="sr">Actions</span></th></tr></thead>
+            <thead><tr><th scope="col" class="p-chk"><input type="checkbox" id="prdAll" aria-label="Select all products on this page"></th><th scope="col">Product</th><th scope="col">Product ID</th><th scope="col">Status</th><th scope="col">Price</th><th scope="col">Inventory</th><th scope="col">Style</th><th scope="col">Rating</th><th scope="col">Updated</th><th scope="col" class="p-th-act">Actions</th></tr></thead>
             <tbody id="prdRows"></tbody>
           </table>
         </div>
         <ul class="p-grid" id="prdGrid" hidden></ul>
 
-        <div class="prd-foot">
+        <div class="p-foot">
           <p id="prdShowing" aria-live="polite"></p>
           <nav class="p-pager" id="prdPager" aria-label="Pagination"></nav>
         </div>
       </section>
 
       <!-- C. collections + product organisation -->
-      <div class="prd-row2">
-        <section class="card" aria-labelledby="hCols" style="padding:20px">
-          <div class="card-h"><h2 id="hCols">Collections</h2></div>
-          <div class="prd-cols" id="prdCols"></div>
+      <div class="p-row">
+        <section class="card" aria-labelledby="hCols">
+          <div class="card-h">
+            <h2 id="hCols"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Collections</h2>
+            <a class="more" href="admin-collections.html">View all <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+          </div>
+          <div class="col-grid" id="prdCols"></div>
         </section>
-        <section class="card" aria-labelledby="hOrg" style="padding:20px">
-          <div class="card-h"><h2 id="hOrg">Product organisation</h2></div>
-          <ul class="prd-org" id="prdOrg"></ul>
+
+        <section class="card" aria-labelledby="hOrg">
+          <div class="card-h"><h2 id="hOrg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r=".6" fill="currentColor"/></svg>Product organisation</h2></div>
+          <p class="org-sub">Keep product details consistent across your catalogue.</p>
+          <ul class="org" id="prdOrg"></ul>
         </section>
       </div>
     </main>
@@ -156,7 +158,43 @@
 </div>
 
 <!-- one floating "..." menu shared by every row and card -->
-<div class="pop menu" id="prdMenu" hidden></div>
+<div class="pop menu p-menu" id="prdMenu" hidden></div>
+
+<!-- "Add collection" pop-up (same look as the order Update status pop-up) -->
+<dialog class="os-dlg col-dlg" id="colDlg" aria-labelledby="colTitle">
+  <form id="colForm" novalidate>
+    <header class="os-h">
+      <div><h2 id="colTitle">Add collection</h2><p>A collection groups your watches by style, like Classic or Sport.</p></div>
+      <button type="button" class="os-x" id="colX" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </header>
+    <div class="os-body">
+      <label class="os-note"><span>Collection name</span><input class="col-in" id="colName" maxlength="30" autocomplete="off" placeholder="e.g. Heritage"></label>
+      <p class="col-hint">To put a watch in this collection, pick its name as the Style when you add or edit the watch.</p>
+      <p class="os-msg" id="colMsg" role="status" aria-live="polite"></p>
+    </div>
+    <footer class="os-f"><button type="button" class="os-btn" id="colCancel">Cancel</button><button type="submit" class="os-btn dark" id="colSave">Add collection</button></footer>
+  </form>
+</dialog>
+
+<!-- Product organisation pop-up: add / remove the choices of Gender, Strap type or Colour -->
+<dialog class="os-dlg po-dlg" id="poDlg" aria-labelledby="poTitle">
+  <form id="poForm" novalidate>
+    <header class="os-h">
+      <div><h2 id="poTitle">Options</h2><p id="poSub"></p></div>
+      <button type="button" class="os-x" id="poX" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </header>
+    <div class="os-body">
+      <ul class="po-list" id="poList"></ul>
+      <div class="os-note">
+        <label for="poIn">Add a value</label>
+        <span class="po-add"><input class="po-in" id="poIn" maxlength="24" autocomplete="off" placeholder="e.g. Women"><button type="button" class="os-btn" id="poAdd">Add</button></span>
+      </div>
+      <p class="po-hint" id="poHint"></p>
+      <p class="os-msg" id="poMsg" role="status" aria-live="polite"></p>
+    </div>
+    <footer class="os-f"><button type="button" class="os-btn" id="poCancel">Cancel</button><button type="submit" class="os-btn dark" id="poSave">Save changes</button></footer>
+  </form>
+</dialog>
 
 <!-- "Are you sure?" pop-up for deleting -->
 <dialog class="prd-dlg" id="prdDel" aria-labelledby="prdDelT">

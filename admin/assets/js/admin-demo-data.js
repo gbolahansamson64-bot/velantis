@@ -138,6 +138,18 @@
   /* [productId, units left in stock] - watches running low, fewest first (same ids as the CATALOGUE above) */
   /* ---- Products page: sample inventory, styles and statuses for the 30 watches above ---- */
   const STYLE_IDS = { Classic: [1, 4, 6, 11, 15, 19, 24, 27], Elegant: [2, 5, 8, 9, 13, 17, 21], Sport: [3, 10, 14, 18, 23, 26, 28, 30], Bold: [7, 12, 16, 20, 22, 25, 29] };
+  /* Collections page (demo only: renames and deletes are remembered in this browser; the real backend stores them in the database) */
+  const BASE_COLS = Object.keys(STYLE_IDS), REN_KEY = 'velantis_admin_demo_col_renames', GONE_KEY = 'velantis_admin_demo_col_deleted';
+  let RENAMES, GONE;
+  try { RENAMES = JSON.parse(localStorage.getItem(REN_KEY)) || {}; } catch (e) { RENAMES = {}; }
+  try { GONE = JSON.parse(localStorage.getItem(GONE_KEY)) || []; } catch (e) { GONE = []; }
+  const saveCols = () => { try { localStorage.setItem(REN_KEY, JSON.stringify(RENAMES)); localStorage.setItem(GONE_KEY, JSON.stringify(GONE)); } catch (e) { } };
+  const colId = n => String(n).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || encodeURIComponent(String(n).toLowerCase());
+  const ren = v => { const k = Object.keys(RENAMES).find(x => x.toLowerCase() === String(v || '').toLowerCase()); return k ? RENAMES[k] : v; };
+  const hasCol = n => Object.prototype.hasOwnProperty.call(STYLE_IDS, n);
+  const colByID = id => Object.keys(STYLE_IDS).find(k => colId(k) === String(id));
+  function renameKey(from, to) { const e = Object.entries(STYLE_IDS); e.forEach(([k]) => delete STYLE_IDS[k]); e.forEach(([k, v]) => { STYLE_IDS[k === from ? to : k] = v; }); }   /* keeps the card order */
+  Object.entries(RENAMES).forEach(([from, to]) => { if (hasCol(from)) renameKey(from, to); });
   const STYLE = {}; Object.entries(STYLE_IDS).forEach(([name, ids]) => ids.forEach(id => STYLE[id] = name));
   const STOCK = { 29: 0, 21: 0, 14: 0, 16: 1, 9: 2, 25: 3, 7: 4, 23: 5, 12: 5 };   /* every other watch has 6+ in stock */
   const DRAFTS = [27, 28, 30], PROD_KEY = 'velantis_admin_demo_products', PROD_OK = ['Active', 'Draft', 'Archived'];
@@ -175,7 +187,7 @@
   let NEWP; try { NEWP = DEMO_SAVE ? (JSON.parse(localStorage.getItem(NEW_KEY)) || []) : []; } catch (e) { NEWP = []; }
   if (!DEMO_SAVE) { try { localStorage.removeItem(NEW_KEY); indexedDB.deleteDatabase('velantis_demo_media'); } catch (e) { } }   /* clears the test watches saved earlier in this browser */
   const saveNew = () => { try { localStorage.setItem(NEW_KEY, JSON.stringify(NEWP)); } catch (e) { } };
-  const styleName = v => Object.keys(STYLE_IDS).find(k => k.toLowerCase() === String(v || '').toLowerCase()) || 'Classic';
+  const styleName = v => Object.keys(STYLE_IDS).find(k => k.toLowerCase() === String(ren(v) || '').toLowerCase()) || Object.keys(STYLE_IDS)[0];
   function addNew(a) {
     const st = styleName(a.style), c = PCHANGES[a.id], img = (a.images && a.images[0]) || '';
     PRODUCTS.push({ id: a.id, sku: a.sku, name: a.title, image: img, price: a.price, style: st, stock: a.stock || 0, rating: 0, reviews: 0, status: c ? c.s : a.status, updated: c ? c.t : a.created });
@@ -183,6 +195,32 @@
   }
   NEWP.forEach(addNew);
   purge(DELETED);
+  /* Edit product page (demo only): changes to the sample watches are remembered in this browser so the Products list reflects them.
+     The shop page (shop.js) is NOT changed. The real backend saves edits in the database instead. */
+  const EDIT_KEY = 'velantis_admin_demo_edits';
+  let EDITS; try { EDITS = JSON.parse(localStorage.getItem(EDIT_KEY)) || {}; } catch (e) { EDITS = {}; }
+  const saveEdits = () => { try { localStorage.setItem(EDIT_KEY, JSON.stringify(EDITS)); } catch (e) { } };
+  function applyEdit(p, e) {
+    p.name = e.title; p.sku = e.sku; p.price = e.price == null ? 0 : e.price; p.stock = e.stock == null ? 0 : e.stock;
+    if ('image' in e) p.image = e.image || '';
+    const st = styleName(e.style);
+    if (st !== p.style) { Object.values(STYLE_IDS).forEach(a => { const j = a.indexOf(p.id); if (j >= 0) a.splice(j, 1); }); STYLE_IDS[st].push(p.id); p.style = st; }
+    const k = LOW_STOCK.findIndex(r => r[0] === p.id); if (k >= 0) LOW_STOCK.splice(k, 1);
+    if (p.stock <= 5) { LOW_STOCK.push([p.id, p.stock]); LOW_STOCK.sort((a, b) => a[1] - b[1] || a[0] - b[0]); }
+  }
+  Object.keys(EDITS).forEach(id => { const p = PRODUCTS.find(x => x.id === +id); if (p) applyEdit(p, EDITS[id]); });
+  /* collections added with the "Add collection" button (demo only: remembered in this browser; the real backend stores them in the database) */
+  const COL_KEY = 'velantis_admin_demo_collections';
+  let COLS; try { COLS = JSON.parse(localStorage.getItem(COL_KEY)) || []; } catch (e) { COLS = []; }
+  COLS.forEach(n => { if (!Object.prototype.hasOwnProperty.call(STYLE_IDS, n)) STYLE_IDS[n] = []; });
+  GONE.forEach(n => { if (hasCol(n) && !STYLE_IDS[n].length) delete STYLE_IDS[n]; });   /* deleted collections (only empty ones can be deleted) */
+  /* Product organisation (demo only: remembered in this browser; the real backend stores these lists in the database).
+     The defaults are the choices the Add product page always had. */
+  const OPT_KEY = 'velantis_admin_demo_options', OPT_LABEL = { gender: 'Gender', strap: 'Strap type', colour: 'Colour' };
+  const OPT_DEFAULT = { gender: ['Men', 'Unisex'], strap: ['Metal', 'Leather', 'Silicone'], colour: ['Silver', 'Black', 'Gold', 'Blue', 'Green'] };
+  let OPTS; try { OPTS = JSON.parse(localStorage.getItem(OPT_KEY)) || {}; } catch (e) { OPTS = {}; }
+  Object.keys(OPT_DEFAULT).forEach(k => { if (!Array.isArray(OPTS[k]) || !OPTS[k].length) OPTS[k] = OPT_DEFAULT[k].slice(); });
+  const optionList = () => Object.keys(OPT_LABEL).map(id => ({ id, label: OPT_LABEL[id], values: OPTS[id].slice() }));
   const TOP_30D = [[9, 6, 18], [1, 5, 12], [2, 4, 10], [16, 2, 6], [17, 6, 8], [25, 1, 5], [4, 3, 9], [13, 4, -4]];
 
   const api = {
@@ -313,12 +351,10 @@
           { id: 'low',        label: 'Low stock',    value: PRODUCTS.filter(p => stockState(p.stock) === 'low').length, change: -1, invert: true, spark: spark(63) },
           { id: 'out',        label: 'Out of stock', value: PRODUCTS.filter(p => stockState(p.stock) === 'out').length, change: -1, invert: true, spark: spark(64) }
         ],
-        collections: Object.entries(STYLE_IDS).map(([name, ids]) => ({ id: name.toLowerCase(), name, count: ids.length, images: ids.slice(0, 3).map(id => byId[id].img) })),
+        collections: Object.entries(STYLE_IDS).map(([name, ids]) => ({ id: colId(name), name, count: ids.length, images: ids.slice(0, 3).map(id => byId[id].img) })),
         organisation: [
           { id: 'style',  label: 'Style',      values: Object.keys(STYLE_IDS) },
-          { id: 'gender', label: 'Gender',     values: ['Men', 'Unisex'] },
-          { id: 'strap',  label: 'Strap type', values: ['Metal', 'Leather', 'Silicone'] },
-          { id: 'colour', label: 'Colour',     values: ['Black', 'Silver', 'Gold', 'Blue'] }
+          ...optionList()
         ]
       };
     },
@@ -353,6 +389,99 @@
       const a = Object.assign({}, body, { id, sku, images: body.image ? [body.image] : [], created: Date.now() }); delete a.image;
       NEWP.push(a); saveNew(); addNew(a);
       return { id, sku, name: a.title, status: a.status, price: a.price, stock: a.stock, style: styleName(a.style), updated: a.created };
+    },
+
+    /* Add collection button: POST /api/admin/collections  { name }  ->  { id, name, count, images }  (see admin-api.js) */
+    createCollection(body) {
+      const name = String((body && body.name) || '').replace(/\s+/g, ' ').trim();
+      if (name.length < 2 || name.length > 30 || !/^[\p{L}\p{N} '&-]+$/u.test(name)) throw new Error('Admin API 422');
+      if (Object.keys(STYLE_IDS).some(k => k.toLowerCase() === name.toLowerCase())) throw new Error('Admin API 409');
+      const gi = GONE.findIndex(k => k.toLowerCase() === name.toLowerCase()); if (gi >= 0) { GONE.splice(gi, 1); saveCols(); }   /* creating a deleted name again brings it back */
+      STYLE_IDS[name] = []; COLS.push(name);
+      try { localStorage.setItem(COL_KEY, JSON.stringify(COLS)); } catch (e) { }
+      return { id: colId(name), name, count: 0, images: [] };
+    },
+
+    /* Collections page: GET /api/admin/collections  ->  { items[{ id, name, count, images }] } */
+    collections() {
+      return { items: Object.entries(STYLE_IDS).map(([name, ids]) => ({ id: colId(name), name, count: ids.length, images: ids.slice(0, 3).map(id => byId[id].img) })) };
+    },
+    /* GET /api/admin/collections/:id  ->  the collection and the watches in it */
+    collection(id) {
+      const name = colByID(id); if (!name) throw new Error('Admin API 404');
+      const ids = STYLE_IDS[name];
+      return { id: colId(name), name, count: ids.length, images: ids.slice(0, 3).map(i => byId[i].img),
+        products: PRODUCTS.filter(p => p.style === name).map(p => ({ id: p.id, sku: p.sku, name: p.name, image: p.image, status: p.status })) };
+    },
+    /* PUT /api/admin/collections/:id  { name }  ->  the updated collection. Renaming also renames the Style of its watches. */
+    updateCollection(id, body) {
+      const old = colByID(id); if (!old) throw new Error('Admin API 404');
+      const name = String((body && body.name) || '').replace(/\s+/g, ' ').trim();
+      if (name.length < 2 || name.length > 30 || !/^[\p{L}\p{N} '&-]+$/u.test(name)) throw new Error('Admin API 422');
+      if (Object.keys(STYLE_IDS).some(k => k !== old && k.toLowerCase() === name.toLowerCase())) throw new Error('Admin API 409');
+      if (name !== old) {
+        renameKey(old, name);
+        PRODUCTS.forEach(p => { if (p.style === old) p.style = name; });
+        const ci = COLS.indexOf(old);
+        if (ci >= 0) { COLS[ci] = name; try { localStorage.setItem(COL_KEY, JSON.stringify(COLS)); } catch (e) { } }
+        const from = Object.keys(RENAMES).find(k => RENAMES[k] === old); RENAMES[from || old] = name; saveCols();
+      }
+      const ids = STYLE_IDS[name];
+      return { id: colId(name), name, count: ids.length, images: ids.slice(0, 3).map(i => byId[i].img) };
+    },
+    /* DELETE /api/admin/collections/:id  ->  { deleted: 1 }. Only an empty collection, and never the last one (409). */
+    deleteCollection(id) {
+      const name = colByID(id); if (!name) throw new Error('Admin API 404');
+      if (STYLE_IDS[name].length || Object.keys(STYLE_IDS).length <= 1) throw new Error('Admin API 409');
+      delete STYLE_IDS[name];
+      const origin = Object.keys(RENAMES).find(k => RENAMES[k] === name) || name;
+      Object.keys(RENAMES).forEach(k => { if (RENAMES[k] === name) delete RENAMES[k]; });
+      const ci = COLS.indexOf(name);
+      if (ci >= 0) { COLS.splice(ci, 1); try { localStorage.setItem(COL_KEY, JSON.stringify(COLS)); } catch (e) { } }
+      else if (BASE_COLS.includes(origin) && !GONE.includes(origin)) GONE.push(origin);
+      saveCols();
+      return { deleted: 1 };
+    },
+
+    /* Product organisation: GET /api/admin/product-options  ->  [{ id, label, values[] }] */
+    productOptions() { return optionList(); },
+    /* PUT /api/admin/product-options/:id  { values }  ->  { id, label, values[] }. Watches that already use a removed value keep it. */
+    updateProductOption(id, values) {
+      if (!Object.prototype.hasOwnProperty.call(OPT_LABEL, id)) throw new Error('Admin API 404');
+      if (!Array.isArray(values)) throw new Error('Admin API 422');
+      const list = values.map(v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim());
+      if (list.length < 1 || list.length > 12 || list.some(v => !v || v.length > 24 || !/^[\p{L}\p{N} '&-]+$/u.test(v))) throw new Error('Admin API 422');
+      if (new Set(list.map(v => v.toLowerCase())).size !== list.length) throw new Error('Admin API 422');
+      OPTS[id] = list;
+      try { localStorage.setItem(OPT_KEY, JSON.stringify(OPTS)); } catch (e) { }
+      return { id, label: OPT_LABEL[id], values: list.slice() };
+    },
+
+    /* Edit product page: GET /api/admin/products/:id  (see admin-api.js for the shape).
+       Demo: the sample watches have no description / details of their own, so sensible starting values are filled in. */
+    product(id) {
+      const p = PRODUCTS.find(x => String(x.id) === String(id)); if (!p) throw new Error('Admin API 404');
+      const e = Object.assign({}, EDITS[p.id]); delete e.image;
+      const base = {
+        id: p.id, title: p.name, handle: p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''),
+        description: p.name + ' is a ' + p.style.toLowerCase() + ' wristwatch from the VELANTIS collection.', features: [], sizes: ['42mm'],
+        style: p.style, type: 'Wristwatch', vendor: 'VELANTIS', comparePrice: null, trackQuantity: true, lowStockThreshold: 5, continueSelling: false,
+        tags: [], badge: '', physical: true, weight: null, dimensions: null, details: { gender: 'Men', strap: 'Metal', colour: 'Silver' }, seo: { title: '', description: '' }, video: ''
+      };
+      return Object.assign(base, e, { id: p.id, status: p.status, style: p.style, sku: p.sku, title: p.name, price: p.price, stock: p.stock, images: p.image ? [p.image] : [], updated: p.updated });
+    },
+
+    /* Edit product page: PUT /api/admin/products/:id  (see admin-api.js for the body). Demo: kept in this browser. */
+    updateProduct(id, body) {
+      const p = PRODUCTS.find(x => String(x.id) === String(id)); if (!p) throw new Error('Admin API 404');
+      const sku = String((body && body.sku) || '').trim();
+      if (!body || String(body.title || '').trim().length < 2 || !sku || !PROD_OK.includes(body.status)) throw new Error('Admin API 422');
+      if (PRODUCTS.some(x => x.id !== p.id && x.sku.toLowerCase() === sku.toLowerCase())) throw new Error('Admin API 409');
+      const t = Date.now(), e = Object.assign({}, body, { sku });
+      EDITS[p.id] = e; saveEdits(); applyEdit(p, e);
+      p.status = body.status; p.updated = t; PCHANGES[p.id] = { s: body.status, t };
+      try { localStorage.setItem(PROD_KEY, JSON.stringify(PCHANGES)); } catch (err) { }
+      return api.product(p.id);
     },
 
     /* TEMPORARY: replace with real visitor tracking (see README). Values wobble slightly each call so the card feels live. */

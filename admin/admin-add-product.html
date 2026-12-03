@@ -41,6 +41,27 @@
 .np-in,.np-sel,.np-ta{width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--ctl,#fff);color:var(--ink);padding:0 12px;font:inherit;font-size:14px;outline:0}
 .np-ta{padding:10px 12px;resize:vertical;line-height:1.5}
 .np-in:focus,.np-sel:focus,.np-ta:focus,.np-ed:focus-within,.np-tags:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(168,134,85,.18)}
+/* DROP-DOWNS: the VELANTIS look (admin-select.js). The real <select> is kept, hidden, so the page's own code keeps working. */
+.ui-native{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;margin:-1px!important;padding:0!important;border:0!important;overflow:hidden;clip:rect(0 0 0 0);opacity:0;pointer-events:none}
+.ui-sel{position:relative}
+.ui-sel-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;padding:0 12px 0 14px;border:1px solid var(--line);border-radius:10px;background:var(--ctl,#fff);color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.ui-sel-btn:hover:not(:disabled){border-color:var(--gold)}
+.ui-sel-btn:focus-visible,.ui-sel-btn[aria-expanded=true]{border-color:var(--gold);box-shadow:0 0 0 3px rgba(168,134,85,.18);outline:0}
+.ui-sel-btn:disabled{opacity:.55;cursor:not-allowed}
+.ui-sel-btn .ui-v{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ui-sel-btn .ui-c{width:16px;height:16px;flex:none;color:var(--mute);transition:transform .2s}
+.ui-sel-btn[aria-expanded=true] .ui-c{transform:rotate(180deg);color:var(--gold)}
+.np-f.bad .ui-sel-btn{border-color:var(--red)}
+.ui-sel-menu{position:fixed;z-index:200;box-sizing:border-box;margin:0;padding:6px;list-style:none;overflow:auto;overscroll-behavior:contain;background:var(--pop,#fff);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 44px rgba(20,18,14,.18);outline:0;transform-origin:top center;animation:uiSelIn .14s ease-out}
+.ui-sel-menu[hidden]{display:none}
+.ui-sel-menu.up{transform-origin:bottom center}
+@keyframes uiSelIn{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+.ui-sel-menu li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:8px;font-size:14px;color:var(--ink);cursor:pointer}
+.ui-sel-menu li.active{background:var(--hov,#f5f4f1)}
+.ui-sel-menu li[aria-selected=true]{font-weight:500}
+.ui-sel-menu li[aria-selected=true]::after{content:"";flex:none;width:5px;height:10px;border:solid var(--gold);border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px)}
+.ui-sel-menu li[aria-disabled=true]{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){.ui-sel-menu{animation:none}.ui-sel-btn .ui-c{transition:none}}
 .np-in:disabled{opacity:.5}
 .np-pre{position:relative;display:block}
 .np-pre b{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-weight:500;color:var(--mute);pointer-events:none}
@@ -265,10 +286,10 @@
                   <label class="np-f"><span>Strap type</span><select class="np-sel" id="npStrap"><option>Metal</option><option>Leather</option><option>Silicone</option></select></label>
                   <label class="np-f"><span>Colour</span><select class="np-sel" id="npColour"><option>Silver</option><option>Black</option><option>Gold</option><option>Blue</option><option>Green</option></select></label>
                 </div>
-                <div class="np-f" data-f="sizes" style="margin-top:14px"><span>Case sizes <small>(shown on the shop as the watch&rsquo;s case size)</small></span>
-                  <div class="p-chips" id="npSizes"><button type="button" class="p-chip" data-v="40mm" aria-pressed="true">40mm</button><button type="button" class="p-chip" data-v="42mm" aria-pressed="true">42mm</button><button type="button" class="p-chip" data-v="44mm" aria-pressed="true">44mm</button></div>
+                <label class="np-f" data-f="sizes" style="margin-top:14px"><span>Case size <small>(the size of this watch, shown on its page)</small></span>
+                  <span class="np-pre"><input class="np-in" id="npSize" type="number" inputmode="decimal" min="20" max="60" step="0.5" placeholder="42" style="padding:0 44px 0 12px"><b style="left:auto;right:14px">mm</b></span>
                   <em class="np-err"></em>
-                </div>
+                </label>
               </section>
             </div>
           </div>
@@ -338,6 +359,7 @@
 <script src="/admin/assets/js/admin-demo-data.js"></script>
 <script src="/admin/assets/js/admin-api.js"></script>
 <script src="/admin/assets/js/admin-shell.js"></script>
+<script src="/admin/assets/js/admin-select.js"></script>
 <script src="/admin/assets/js/admin-add-product.js"></script>
 </body>
 </html>

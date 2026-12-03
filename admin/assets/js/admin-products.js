@@ -5,6 +5,8 @@
      AdminAPI.getProductsSummary() -> the 4 number cards, collections, product organisation
      AdminAPI.getProducts({ status, q, style, stock, sort, page, pageSize }) -> the list + tab counts
      AdminAPI.updateProductStatus(ids, status) -> row menu + bulk bar (Active / Draft / Archived)
+     AdminAPI.createCollection({ name }) -> the "Add collection" button (a collection is a style: it then appears in the Style lists)
+     Edit product (row menu, or tapping a product name) -> opens admin-add-product.html?id=<id>, the Add product page in edit mode
      AdminAPI.deleteProducts(ids) -> row menu "Delete product" + bulk bar "Delete" (asks "Are you sure?" first)
    "Low stock" (1 to 5 left) and "Out of stock" (0 left) are worked out here from item.stock.
    ===================================================================== */
@@ -54,6 +56,8 @@
   const stockTxt = p => '<span class="p-stock"><i class="sd ' + stockState(p.stock) + '"></i>' + p.stock + ' in stock</span>';
   const img = (p, n) => '<img src="' + esc(p.image) + '" alt="" width="' + n + '" height="' + n + '" loading="lazy" onerror="this.style.visibility=\'hidden\'">';
   const moreBtn = p => '<button type="button" class="p-more" data-id="' + p.id + '" aria-haspopup="true" aria-expanded="false" aria-label="More actions for ' + esc(p.name) + '">' + svg(IC.dots) + '</button>';
+  /* the Edit product page is the Add product page opened with ?id= */
+  const editUrl = p => 'admin-add-product.html?id=' + encodeURIComponent(p.id);
   const hasFilters = () => !!(q || style || stock || status !== 'all');
 
   /* ---------- the 4 number cards ---------- */
@@ -75,12 +79,97 @@
     styles = list.map(c => c.name); filterPanel.redraw && filterPanel.redraw();
     $('#prdCols').innerHTML = list.map(c =>
       '<article class="col-card"><button type="button" class="col-top" data-style="' + esc(c.name) + '" aria-label="Show ' + esc(c.name) + ' watches in the list"><span class="col-imgs">' +
-      c.images.map(s => '<img src="' + esc(s) + '" alt="" width="46" height="46" loading="lazy" onerror="this.style.visibility=\'hidden\'">').join('') + '</span>' +
+      (c.images.length ? c.images.map(s => '<img src="' + esc(s) + '" alt="" width="46" height="46" loading="lazy" onerror="this.style.visibility=\'hidden\'">').join('') : '<span class="col-empty">' + svg(IC.layers) + '</span>') + '</span>' +
       '<span class="col-t"><b>' + esc(c.name) + '</b><small>' + c.count + (c.count === 1 ? ' product' : ' products') + '</small></span></button>' +
-      '<button type="button" class="col-btn" data-soon="Collection management">Manage collection ' + svg(IC.arrow, 'sm') + '</button></article>').join('');
+      '<button type="button" class="col-btn" data-m="' + esc(c.id) + '">Manage collection ' + svg(IC.arrow, 'sm') + '</button></article>').join('');
   }
+  let orgList = [];
   function organisation(list) {
-    $('#prdOrg').innerHTML = list.map(o => '<li><a href="#" data-soon="Product organisation">' + (ORG_IC[o.id] ? ORG_IC[o.id]() : icon('tag')) + '<b>' + esc(o.label) + '</b><span>' + o.values.map(esc).join(', ') + '</span>' + svg(IC.chev, 'chev') + '</a></li>').join('');
+    orgList = list;
+    /* Style is the collections, so it opens the Collections page; Gender / Strap type / Colour open the "edit the choices" pop-up */
+    $('#prdOrg').innerHTML = list.map(o => '<li><a ' + (o.id === 'style' ? 'href="admin-collections.html"' : 'href="#" role="button" aria-haspopup="dialog" data-o="' + esc(o.id) + '"') + '>' + (ORG_IC[o.id] ? ORG_IC[o.id]() : icon('tag')) + '<b>' + esc(o.label) + '</b><span>' + o.values.map(esc).join(', ') + '</span>' + svg(IC.chev, 'chev') + '</a></li>').join('');
+  }
+
+  /* ---------- Product organisation pop-up: add / remove the choices of Gender, Strap type or Colour ---------- */
+  function orgDialog() {
+    const dlg = $('#poDlg'), inp = $('#poIn'), msg = $('#poMsg'), save = $('#poSave'); let cur = null, vals = [], busy = false;
+    const say = (t, err) => { msg.className = 'os-msg' + (err ? ' err' : ''); msg.textContent = t || ''; };
+    /* phones: never pop the keyboard up by itself, it only opens when the admin taps the field. Desktop keeps the auto-focus. */
+    const focusIn = () => { if (!window.matchMedia('(pointer:coarse), (max-width:760px), (hover:none)').matches) inp.focus(); };
+    const clean = s => s.replace(/\s+/g, ' ').trim();
+    const same = () => cur && vals.length === cur.values.length && vals.every((v, i) => v === cur.values[i]);
+    function draw() {
+      $('#poList').innerHTML = vals.map((v, i) => '<li><span>' + esc(v) + '</span><button type="button" class="po-rm" data-i="' + i + '" aria-label="Remove ' + esc(v) + '"' + (vals.length <= 1 || busy ? ' disabled' : '') + '>' + svg('<path d="M18 6 6 18M6 6l12 12"/>') + '</button></li>').join('');
+      $('#poHint').textContent = vals.length <= 1 ? 'Keep at least one value.' : 'Removing a value does not change watches that already use it. It just stops being offered for new ones.';
+      save.disabled = busy || same();
+    }
+    function add() {   /* returns false when the typed value is not accepted */
+      const v = clean(inp.value); if (!v) return true;
+      if (v.length > 24) { say('Use 24 characters or fewer.', true); focusIn(); return false; }
+      if (!/^[\p{L}\p{N} '&-]+$/u.test(v)) { say('Use only letters, numbers, spaces, - & and apostrophes.', true); focusIn(); return false; }
+      if (vals.some(x => x.toLowerCase() === v.toLowerCase())) { say(v + ' is already in the list.', true); focusIn(); return false; }
+      if (vals.length >= 12) { say('You can keep up to 12 values.', true); return false; }
+      vals.push(v); inp.value = ''; say(''); draw(); focusIn(); return true;
+    }
+    const close = () => { if (!busy) dlg.close(); };
+    $('#prdOrg').addEventListener('click', e => {
+      const a = e.target.closest('a[data-o]'); if (!a) return;
+      e.preventDefault(); cur = orgList.find(o => o.id === a.dataset.o); if (!cur) return;
+      vals = cur.values.slice(); busy = false; inp.value = ''; say('');
+      $('#poTitle').textContent = cur.label; $('#poSub').textContent = 'The choices offered for ' + cur.label.toLowerCase() + ' when you add or edit a watch.';
+      save.textContent = 'Save changes'; draw(); dlg.showModal(); focusIn();
+    });
+    $('#poX').addEventListener('click', close); $('#poCancel').addEventListener('click', close);
+    dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
+    dlg.addEventListener('cancel', e => { if (busy) e.preventDefault(); });
+    $('#poList').addEventListener('click', e => { const b = e.target.closest('.po-rm'); if (!b || b.disabled) return; vals.splice(+b.dataset.i, 1); say(''); draw(); });
+    $('#poAdd').addEventListener('click', add);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+    inp.addEventListener('input', () => say(''));
+    $('#poForm').addEventListener('submit', async e => {
+      e.preventDefault(); if (busy || !cur) return;
+      if (!add()) return;   /* a value typed but not added yet is added first */
+      if (same()) return;
+      busy = true; draw(); save.textContent = 'Saving…'; say('');
+      try {
+        await A.updateProductOption(cur.id, vals);
+        busy = false; dlg.close(); toast(cur.label + ' choices updated'); await loadSummary();
+      } catch (err) {
+        busy = false; save.textContent = 'Save changes'; draw();
+        const m = String(err && err.message);
+        say(/\b404\b/.test(m) ? 'This list could not be found.' : /\b422\b/.test(m) ? 'One of the values is not allowed. Check the list and try again.' : 'The changes could not be saved. Please try again.', true);
+      }
+    });
+  }
+
+  /* ---------- Add collection pop-up ---------- */
+  function collectionDialog() {
+    const dlg = $('#colDlg'), form = $('#colForm'), inp = $('#colName'), msg = $('#colMsg'), btn = $('#colSave'); let busy = false;
+    const say = (t, err) => { msg.className = 'os-msg' + (err ? ' err' : ''); msg.textContent = t || ''; };
+    const clean = () => inp.value.replace(/\s+/g, ' ').trim();
+    const problem = name => name.length < 2 ? 'Enter a collection name (at least 2 characters).'
+      : !/^[\p{L}\p{N} '&-]+$/u.test(name) ? 'Use only letters, numbers, spaces, - & and apostrophes.'
+      : styles.some(x => x.toLowerCase() === name.toLowerCase()) ? 'A collection called ' + name + ' already exists.' : '';
+    const close = () => { if (!busy) dlg.close(); };
+    $('#prdAddCol').addEventListener('click', () => { inp.value = ''; say(''); btn.disabled = false; btn.textContent = 'Add collection'; dlg.showModal(); inp.focus(); });
+    $('#colX').addEventListener('click', close); $('#colCancel').addEventListener('click', close);
+    dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
+    dlg.addEventListener('cancel', e => { if (busy) e.preventDefault(); });
+    inp.addEventListener('input', () => say(''));
+    form.addEventListener('submit', async e => {
+      e.preventDefault(); if (busy) return;
+      const name = clean(), bad = problem(name); if (bad) { say(bad, true); inp.focus(); return; }
+      busy = true; btn.disabled = true; btn.textContent = 'Adding…'; say('');
+      try {
+        await A.createCollection({ name });
+        busy = false; dlg.close(); toast(name + ' collection was added');
+        await loadSummary(); $('#hCols').scrollIntoView({ block: 'center', behavior: 'smooth' });
+      } catch (err) {
+        busy = false; btn.disabled = false; btn.textContent = 'Add collection';
+        const m = String(err && err.message);
+        say(/\b409\b/.test(m) ? 'A collection with that name already exists.' : /\b422\b/.test(m) ? 'That name is not allowed. Try a different one.' : 'The collection could not be added. Please try again.', true);
+      }
+    });
   }
 
   /* ---------- status tabs ---------- */
@@ -90,12 +179,19 @@
   }
 
   /* ---------- list (table) and grid ---------- */
-  const empty = () => '<p>No products match your search or filters.</p>' + (hasFilters() ? '<button type="button" class="p-reset" id="prdReset">Clear filters</button>' : '');
+  /* empty state: an icon, a short title, one line of help and the buttons that make sense (styles in admin-products.html, .p-es) */
+  const empty = () => {
+    const only = !!style && !q && !stock && status === 'all';   /* just one collection chosen, and nothing in it */
+    const title = only ? 'No watches in ' + esc(style) + ' yet' : hasFilters() ? 'No products found' : 'No products yet';
+    const hint = only ? 'Choose ' + esc(style) + ' as the Style when you add or edit a watch and it will show up here.' : hasFilters() ? 'Try a different search, or clear your filters.' : 'Add your first watch to get started.';
+    return '<div class="p-es"><span class="p-es-ic" aria-hidden="true">' + svg('<circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.3-4.3"/>') + '</span><h3>' + title + '</h3><p>' + hint + '</p>' +
+      '<div class="p-es-b">' + (hasFilters() ? '<button type="button" class="p-reset" id="prdReset">Clear filters</button>' : '') + (hasFilters() && !only ? '' : '<a class="prd-btn dark" href="admin-add-product.html">Add product</a>') + '</div></div>';
+  };
   function rows() {
     $('#prdRows').innerHTML = items.length ? items.map(p =>
       '<tr>' +
       '<td class="p-chk"><input type="checkbox" class="p-ck" data-id="' + p.id + '" aria-label="Select ' + esc(p.name) + '"' + (picked.has(p.id) ? ' checked' : '') + '></td>' +
-      '<td data-l="Product"><a class="p-prod" href="#" data-soon="Product editor">' + img(p, 40) + '<span class="p-name">' + esc(p.name) + '</span></a></td>' +
+      '<td data-l="Product"><a class="p-prod" href="' + editUrl(p) + '">' + img(p, 40) + '<span class="p-name">' + esc(p.name) + '</span></a></td>' +
       '<td data-l="Product ID" class="p-id">#' + esc(p.sku) + '</td>' +
       '<td data-l="Status">' + pill(p) + '</td>' +
       '<td data-l="Price" class="p-price">' + fmt.naira(p.price) + '</td>' +
@@ -108,7 +204,7 @@
   }
   function grid() {
     $('#prdGrid').innerHTML = items.length ? items.map(p =>
-      '<li class="p-gc"><div class="p-gi">' + img(p, 210) + moreBtn(p) + '</div><div class="p-gb"><a class="p-name" href="#" data-soon="Product editor">' + esc(p.name) + '</a><p class="p-gid">#' + esc(p.sku) + ' · ' + esc(p.style) + '</p>' +
+      '<li class="p-gc"><div class="p-gi">' + img(p, 210) + moreBtn(p) + '</div><div class="p-gb"><a class="p-name" href="' + editUrl(p) + '">' + esc(p.name) + '</a><p class="p-gid">#' + esc(p.sku) + ' · ' + esc(p.style) + '</p>' +
       '<div class="p-gl"><span class="p-price">' + fmt.naira(p.price) + '</span>' + pill(p) + '</div><p class="p-gs"><i class="sd ' + stockState(p.stock) + '"></i>' + p.stock + ' in stock</p></div></li>').join('') :
       '<li class="p-gc empty">' + empty() + '</li>';
   }
@@ -128,7 +224,7 @@
   const ARR_L = svg('<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>', 'sm'), ARR_R = svg(IC.arrow, 'sm');
   function pager(total, p, size) {
     const pages = Math.max(1, Math.ceil(total / size)), from = total ? (p - 1) * size + 1 : 0, to = Math.min(total, p * size);
-    $('#prdShowing').textContent = total ? 'Showing ' + from + '–' + to + ' of ' + total + ' product' + (total === 1 ? '' : 's') : 'No products to show';
+    $('#prdShowing').textContent = total ? 'Showing ' + from + '–' + to + ' of ' + total + ' product' + (total === 1 ? '' : 's') : '';   /* the empty state above already says it */
     const nav = $('#prdPager'); nav.hidden = pages <= 1; if (pages <= 1) { nav.innerHTML = ''; return; }
     const want = [...new Set([1, p - 1, p, p + 1, pages].filter(n => n >= 1 && n <= pages))].sort((a, b) => a - b);
     let html = '<button type="button" class="pg" data-p="' + (p - 1) + '" aria-label="Previous page"' + (p <= 1 ? ' disabled' : '') + '>' + ARR_L + '</button>';
@@ -233,7 +329,7 @@
       const p = byId[b.dataset.id]; if (!p) return;
       closePops(); from = b; b.setAttribute('aria-expanded', 'true');
       const act = (st, ic, label) => p.status !== st ? '<a href="#" data-act="' + st + '" data-id="' + p.id + '">' + icon(ic) + label + '</a>' : '';
-      menu.innerHTML = '<a href="#" data-soon="Product editor">' + icon('tag') + 'Edit product</a><a href="/shop.html" target="_blank" rel="noopener">' + icon('ext') + 'View in shop</a>' +
+      menu.innerHTML = '<a href="' + editUrl(p) + '">' + icon('tag') + 'Edit product</a><a href="/shop.html" target="_blank" rel="noopener">' + icon('ext') + 'View in shop</a>' +
         act('Active', 'check', 'Set as active') + act('Draft', 'file', 'Move to draft') + act('Archived', 'box', 'Archive') +
         '<a href="#" class="danger" data-del="' + p.id + '">' + svg(IC.trash) + 'Delete product</a>';
       menu.hidden = false;
@@ -258,8 +354,10 @@
   /* ---------- start ---------- */
   async function init() {
     await window.Admin.mount({ page: 'products' });
-    filterPanel(); sortPanel(); rowMenu();
+    filterPanel(); sortPanel(); rowMenu(); collectionDialog(); orgDialog();
     $('#prdSearch').value = q;
+    /* admin-products.html?style=Classic (from the Collections page) opens the list already filtered to that style */
+    try { const st = new URLSearchParams(location.search).get('style'); if (st) { style = st; filterPanel.redraw && filterPanel.redraw(); } } catch (e) { }
 
     $('#prdTabs').addEventListener('click', e => { const b = e.target.closest('.p-tab'); if (b && b.dataset.s !== status) { status = b.dataset.s; reloadList(); } });
     $('#prdTabs').addEventListener('keydown', e => {
@@ -288,10 +386,16 @@
     $('.prd-card').addEventListener('click', e => { if (e.target.closest('#prdReset')) { q = ''; style = ''; stock = ''; status = 'all'; $('#prdSearch').value = ''; filterPanel.redraw(); reloadList(); } });
     $('#prdCols').addEventListener('click', e => { const c = e.target.closest('[data-style]'); if (!c) return; style = c.dataset.style; status = 'all'; filterPanel.redraw(); reloadList().then(() => $('.prd-card').scrollIntoView({ block: 'start', behavior: 'smooth' })); });
 
+    /* "Manage collection" opens the Collections page with that collection's pop-up */
+    $('#prdCols').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) location.href = 'admin-collections.html?manage=' + encodeURIComponent(b.dataset.m); });
+
     document.addEventListener('click', closePops);
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closePops(); });
     addEventListener('resize', () => rowMenu.close()); addEventListener('scroll', () => rowMenu.close(), { passive: true });
     document.querySelector('.table-w').addEventListener('scroll', () => rowMenu.close(), { passive: true });
+
+    /* message left by the Add / Edit product page ("Classic Steel was updated") */
+    try { const m = sessionStorage.getItem('velantis_admin_flash'); if (m) { sessionStorage.removeItem('velantis_admin_flash'); toast(m); } } catch (e) { }
 
     loadSummary(); loadList();
   }

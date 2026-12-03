@@ -93,7 +93,17 @@
 .p-more:hover,.p-more[aria-expanded=true]{border-color:var(--line);background:#fff;color:var(--gold)}
 .pill.p-active{background:#dff3e5;color:#176a35}.pill.p-low{background:#fdf0d5;color:#8a5a00}.pill.p-out{background:#eceae6;color:#5b564e}
 .pill.p-draft{background:#dcecfb;color:#1b5a9a}.pill.p-archived{background:#f0eee9;color:#77726a}
-.p-empty td{padding:52px 20px;text-align:center;color:var(--mute)}
+/* empty state. The first cell of every row is 44px wide (the tick box column), so the empty row must reset that or its text is squeezed into 44px */
+.prd-card .p-empty td,.prd-card .p-empty td:first-child{width:auto;padding:0;text-align:center;color:var(--mute)}
+.p-es{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;max-width:380px;margin:0 auto;padding:48px 20px 44px;text-align:center}
+.p-es-ic{width:54px;height:54px;margin-bottom:6px;border-radius:50%;display:grid;place-items:center;background:var(--chip,#f0eee9);color:var(--mute)}
+.p-es-ic .ic{width:24px;height:24px}
+.p-es h3{margin:0;font-size:17px;font-weight:600;color:var(--ink)}
+.p-es p{margin:0;max-width:300px;color:var(--mute);font-size:14px;line-height:1.55}
+.p-es-b{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
+.p-es-b:empty{display:none}
+.p-es-b .p-reset{margin-top:0;height:42px}
+.p-es-b .prd-btn{height:42px}
 .p-reset{margin-top:14px;height:38px;padding:0 18px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--ink);font-weight:500;font-size:14px}.p-reset:hover{border-color:var(--gold);color:var(--gold)}
 .p-menu{position:fixed;right:auto;top:0;left:0;width:210px;z-index:90}
 
@@ -164,7 +174,15 @@
   .p-search{flex:1 1 100%;max-width:none}
   .p-search input{height:42px;border-radius:12px;background:#f1f1f3;border-color:transparent}
   .p-tbtn{height:42px;border-radius:12px;padding:0 14px}
-  .p-view{margin-left:auto;border-radius:12px}
+  .p-view{margin-left:auto;flex:none;border-radius:12px}
+  /* Filter, Sort and the grid/list switch share ONE row under the search box: Sort takes the space that is left */
+  .p-tools .rel{flex:none}
+  .p-tools .p-sortw{flex:1 1 0;min-width:0}
+  .p-tbtn{gap:6px;padding:0 12px}
+  .p-sortw .p-tbtn{width:100%;min-width:0;justify-content:space-between}
+  .p-sortw .p-tbtn>.ic:first-child{flex:none}
+  .p-sl{display:none}
+  #prdSortVal{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left}
   .p-fpop,.p-sortpop{position:fixed;left:var(--pad);right:var(--pad);top:auto;width:auto}
   .p-bulk{display:none}
 
@@ -184,8 +202,9 @@
   #prdRows .p-prod{max-width:100%}.p-name{overflow:hidden;text-overflow:ellipsis;font-size:14px}
   #prdRows .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 9px;font-size:11.5px;line-height:1.3}
   #prdRows .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.75}
-  #prdRows tr.p-empty{display:block;padding:36px 0}
-  #prdRows tr.p-empty td{display:block;padding:0;text-align:center;white-space:normal}
+  #prdRows tr.p-empty{display:block;padding:0;border-bottom:0}
+  #prdRows tr.p-empty td{display:block;width:100%;padding:0;text-align:center;white-space:normal}
+  .p-es{padding:36px 12px 30px}
 
   .p-grid{padding:6px 0 18px;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .p-foot{padding:16px 0 0;border-top:0}
@@ -205,3 +224,50 @@
 .pd-warn{font-size:14.5px;line-height:1.55;color:var(--ink)}
 .os-btn.danger{background:#b42318;border-color:#b42318;color:#fff}
 .os-btn.danger:hover:not(:disabled){background:#8f1b12;border-color:#8f1b12;color:#fff}
+/* PRODUCTS, PHONES: moderate space between the number cards */
+@media (max-width:760px){
+  #prdKpis{
+    gap:40px !important;
+    column-gap:40px !important;
+    grid-auto-columns:max-content !important;
+  }
+  #prdKpis .kpi{
+    flex:0 0 auto !important;
+    width:auto !important;
+    min-width:0 !important;
+    padding-right:0 !important;
+  }
+}
+/* ---------- product organisation: edit the choices of Gender / Strap type / Colour ---------- */
+.org a[data-o]{cursor:pointer}
+.po-dlg{width:min(460px,calc(100vw - 32px))}
+.po-list{display:grid;margin:0;padding:0;list-style:none;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.po-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 8px 7px 14px;font-size:14.5px}
+.po-list li+li{border-top:1px solid var(--line)}
+.po-list span{min-width:0;overflow-wrap:anywhere}
+.po-rm{width:30px;height:30px;flex:none;border-radius:8px;display:grid;place-items:center;color:var(--mute)}
+.po-rm svg{width:15px;height:15px}
+.po-rm:hover:not(:disabled){background:#fdecea;color:#b42318}
+.po-rm:disabled{opacity:.35;cursor:default}
+.po-add{display:flex;gap:8px}
+.po-add .os-btn{flex:none}
+.po-in,.col-dlg .col-in{width:100%;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--ctl,#fff);color:var(--ink);font:inherit;font-size:14.5px;font-weight:400;outline:0}
+.po-in{flex:1 1 auto;min-width:0}
+.po-in:focus,.col-dlg .col-in:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(168,134,85,.18)}
+.po-hint,.col-dlg .col-hint{margin:0;color:var(--mute);font-size:13px;line-height:1.5}
+.po-hint:empty,.col-dlg .col-hint:empty{display:none}
+:root[data-theme=dark] .po-rm:hover:not(:disabled){background:#3a1f1d;color:#ff8a84}
+
+/* PHONES: Colour / Gender / Strap type choices popup - floats with even side margins instead of sticking to the left edge */
+@media (max-width:760px){
+  .po-dlg{width:calc(100% - 24px);max-width:none;margin:auto 12px calc(12px + env(safe-area-inset-bottom,0px));border:1px solid var(--line);border-radius:22px;max-height:calc(100dvh - 24px)}
+  .po-dlg .os-h{padding:22px 20px 0}
+  .po-dlg .os-h h2{font-size:28px}
+  .po-dlg .os-body{gap:16px;padding:18px 20px 4px}
+  .po-list{max-height:200px;border-radius:14px}
+  .po-list li{padding:6px 6px 6px 16px}
+  .po-rm{width:36px;height:36px}
+  .po-add{gap:10px}
+  .po-add .os-btn{height:44px;padding:0 22px}
+  .po-dlg .os-f{padding:16px 20px 20px}
+}

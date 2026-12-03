@@ -56,12 +56,46 @@
        Answer 422 when ids is empty and 404 when none of the ids exist. Deleting a product must NOT delete past orders that contain it. */
     deleteProducts: ids => send('DELETE', '/products', { ids }, d => d.deleteProducts(ids)),
     /* POST /api/admin/products  body = what the Add product page sends (see collect() in admin-add-product.js):
-       { title, handle, description, features[], sizes[], style, type, vendor, status('Active'|'Draft'), price, comparePrice, sku,
+       { title, handle, description, features[], sizes[] (ONE entry: the watch's own case size, e.g. ['42mm']; not a customer filter), style, type, vendor, status('Active'|'Draft'), price, comparePrice, sku,
          trackQuantity, stock, lowStockThreshold, continueSelling, tags[], badge, physical, weight, dimensions, details{ gender, strap, colour },
          seo{ title, description }, photoCount, hasVideo, image (small data-URL picture for the list) }
        -> the created product { id, sku, name, status, ... }. Answer 409 when the SKU is already used and 422 when a value is not allowed.
        The shop reads the Active ones from GET /api/products (see shop.js, CATALOGUE_URL). */
     createProduct: body => send('POST', '/products', body, d => typeof d.createProduct === 'function' ? d.createProduct(body) : { id: Date.now(), sku: body.sku, name: body.title, status: body.status, price: body.price, stock: body.stock, style: body.style, updated: Date.now() }),
+    /* POST /api/admin/collections  body { name: string (2 to 30 characters: letters, numbers, spaces, - & ') }  ->  the new collection { id, name, count: 0, images: [] }
+       A collection is a product Style: once it exists it appears in the Style list on the Add / Edit product page, in the Products filter,
+       and in GET /products/summary (collections[] and organisation 'Style'). Names are unique, ignoring upper / lower case.
+       Answer 409 when the name is already used and 422 when it is not allowed. */
+    createCollection: body => send('POST', '/collections', body, d => d.createCollection(body)),
+    /* GET /api/admin/collections  ->  { items[{ id, name, count, images[] }] }   (the cards on the Collections page; same objects as collections[] in GET /products/summary) */
+    getCollections: () => get('/collections', d => d.collections()),
+    /* GET /api/admin/collections/:id  ->  { id, name, count, images[], products[{ id, sku, name, image, status }] }  (the watches in it, for the Manage pop-up). Answer 404 when it does not exist. */
+    getCollection: id => get('/collections/' + encodeURIComponent(id), d => d.collection(id)),
+    /* PUT /api/admin/collections/:id  body { name }  ->  the updated collection { id, name, count, images }
+       Renaming ALSO renames the Style of every watch in it (a collection is a product Style), so the Products list, filter and Edit product page show the new name.
+       Same name rules as POST. Answer 404 when it does not exist, 409 when ANOTHER collection already uses the name, 422 when the name is not allowed. */
+    updateCollection: (id, body) => send('PUT', '/collections/' + encodeURIComponent(id), body, d => d.updateCollection(id, body)),
+    /* DELETE /api/admin/collections/:id  ->  { deleted: 1 }
+       Only an EMPTY collection can be deleted, and never the last one: answer 409 otherwise (the screen already explains this). Answer 404 when it does not exist. */
+    deleteCollection: id => send('DELETE', '/collections/' + encodeURIComponent(id), null, d => d.deleteCollection(id)),
+    /* GET /api/admin/product-options  ->  [{ id: 'gender' | 'strap' | 'colour', label, values[] }]
+       The lists the Add / Edit product page offers for Gender, Strap type and Colour (the "Product organisation" card on the Products page edits them).
+       Style is not in here: a Style is a collection (see /collections). The same lists come back as organisation[] in GET /products/summary. */
+    getProductOptions: () => get('/product-options', d => d.productOptions()),
+    /* PUT /api/admin/product-options/:id  body { values: string[] }  ->  { id, label, values[] }
+       Replaces the whole list. 1 to 12 values, each 1 to 24 characters (letters, numbers, spaces, - & '), no repeats (ignoring upper / lower case).
+       Removing a value does NOT change watches that already use it: they keep it, it is just no longer offered for new choices.
+       Answer 404 when the id is unknown and 422 when a value is not allowed. */
+    updateProductOption: (id, values) => send('PUT', '/product-options/' + encodeURIComponent(id), { values }, d => d.updateProductOption(id, values)),
+    /* GET /api/admin/products/:id  ->  the full product for the Edit product page: the same fields as the POST body above, plus
+       { id, images[] (urls, main photo first), video (url or ''), updated(ms) }.  Answer 404 when the product does not exist. */
+    getProduct: id => get('/products/' + encodeURIComponent(id), d => d.product(id)),
+    /* PUT /api/admin/products/:id  body = the same fields as the POST body, with status 'Active'|'Draft'|'Archived', plus
+       { existingImages[] (urls of the saved photos that are kept, in order), existingVideo (url or '') }.
+       Photos / video added on the page are new files for the backend to store (photoCount and hasVideo give the totals).
+       -> the updated product, same shape as GET /products/:id.  Answer 404 when it does not exist, 409 when ANOTHER product already
+       uses the SKU, and 422 when a value is not allowed. Editing must NOT change past orders that contain the product. */
+    updateProduct: (id, body) => send('PUT', '/products/' + encodeURIComponent(id), body, d => d.updateProduct(id, body)),
     /* GET /api/admin/live-visitors  ->  { current, bars[], locations[], activity[] } */
     getLiveVisitors: () => get('/live-visitors', d => d.live()),
     /* GET /api/admin/notifications  ->  [{ id, type, title, text, time(ms), unread }] */

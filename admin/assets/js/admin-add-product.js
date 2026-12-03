@@ -1,11 +1,14 @@
 /* =====================================================================
-   Add product page. Saves through AdminAPI.createProduct() (admin-api.js),
-   so it works with the demo data now and the real backend later.
+   Add product page, which is also the EDIT product page.
+   admin-add-product.html            -> add a new product   (AdminAPI.createProduct)
+   admin-add-product.html?id=<id>    -> edit that product   (AdminAPI.getProduct to fill the form, AdminAPI.updateProduct to save)
+   Both go through admin-api.js, so they work with the demo data now and the real backend later.
    ===================================================================== */
 (() => {
   'use strict';
   const { $, esc, toast } = window.Admin, A = window.AdminAPI;
   const LIST = 'admin-products.html', FLASH = 'velantis_admin_flash';
+  const EDIT_ID = new URLSearchParams(location.search).get('id') || '', EDIT = EDIT_ID !== '';
   const MAX_IMG = 8, IMG_MB = 5, VID_MB = 50;
   const ICO = {
     x: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>',
@@ -14,7 +17,7 @@
     vid: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="m22 8-6 4 6 4z"/></svg>',
     img: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:30px;height:30px"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>'
   };
-  const S = { images: [], video: null, tags: [], badge: '', sizes: ['40mm', '42mm', '44mm'], handleEdited: false, seoTEdited: false, seoDEdited: false, dirty: false, busy: false };
+  const S = { images: [], video: null, tags: [], badge: '', handleEdited: false, seoTEdited: false, seoDEdited: false, dirty: false, busy: false };
   const money = n => '₦' + Math.round(n).toLocaleString('en-US');
   const slug = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
   const val = id => $(id).value.trim();
@@ -40,7 +43,9 @@
     if (cmp && +cmp <= price) e.compare = 'Must be higher than the price.';
     if (!val('#npSku')) e.sku = 'Enter a SKU.';
     if ($('#npTrack').checked) { const q = val('#npQty'); if (q === '' || !Number.isInteger(+q) || +q < 0) e.qty = 'Enter a whole number, 0 or more.'; }
-    if (full && !S.sizes.length) e.sizes = 'Pick at least one case size.';
+    const sz = val('#npSize');
+    if (sz !== '' && !(+sz >= 20 && +sz <= 60)) e.sizes = 'Enter the case size in mm, between 20 and 60 (for example 42).';
+    else if (full && sz === '') e.sizes = 'Enter the case size of this watch.';
     if (full && !S.images.length) e.media = 'Add at least one photo before publishing.';
     return e;
   }
@@ -117,7 +122,7 @@
     $('#npPvImg').innerHTML = S.images[0] ? '<img src="' + S.images[0].url + '" alt="">' : ICO.img;
     const qty = +val('#npQty') || 0, low = +val('#npLow') || 0, track = $('#npTrack').checked;
     const sd = !track ? '' : qty === 0 ? 'out' : qty <= low ? 'low' : '';
-    $('#npPvMeta').innerHTML = '<span class="pill ' + (st === 'Active' ? 'p-active' : 'p-draft') + '">' + st + '</span>' + ($('#npPvCmp').textContent ? '<span class="np-bdg" style="background:#dff3e5;color:#176a35">' + Math.round((cmp - price) / cmp * 100) + '% off</span>' : '') +
+    $('#npPvMeta').innerHTML = '<span class="pill ' + ('p-' + st.toLowerCase()) + '">' + st + '</span>' + ($('#npPvCmp').textContent ? '<span class="np-bdg" style="background:#dff3e5;color:#176a35">' + Math.round((cmp - price) / cmp * 100) + '% off</span>' : '') +
       (S.badge ? '<span class="np-bdg">' + esc(S.badge) + '</span>' : '') + (track ? '<span class="p-stock"><i class="sd ' + sd + '"></i>' + qty + ' in stock</span>' : '');
     $('#npDisc').innerHTML = cmp > price && price > 0 ? 'Customers will see <b>' + Math.round((cmp - price) / cmp * 100) + '% off</b> (they save ' + money(cmp - price) + ').' : 'Add a higher compare-at price to show a discount.';
     if (!S.seoTEdited) $('#npSeoTitle').value = title ? title + ' | VELANTIS' : '';
@@ -131,7 +136,7 @@
   function collect(st) {
     const n = id => val(id) === '' ? null : +val(id), phys = $('#npPhys').checked, title = val('#npTitle');
     return {
-      title, handle: val('#npHandle') || slug(title), description: $('#npDesc').value.trim(), features: $('#npFeat').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 8), sizes: S.sizes.slice(), style: $('#npStyle').value, type: $('#npType').value, vendor: val('#npVendor'),
+      title, handle: val('#npHandle') || slug(title), description: $('#npDesc').value.trim(), features: $('#npFeat').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 8), sizes: val('#npSize') === '' ? [] : [+val('#npSize') + 'mm'], style: $('#npStyle').value, type: $('#npType').value, vendor: val('#npVendor'),
       status: st, price: n('#npPrice'), comparePrice: n('#npCompare'), sku: val('#npSku'),
       trackQuantity: $('#npTrack').checked, stock: $('#npTrack').checked ? n('#npQty') : 0, lowStockThreshold: n('#npLow'), continueSelling: $('#npOversell').checked,
       tags: S.tags.slice(), badge: S.badge, physical: phys,
@@ -144,6 +149,7 @@
   function busy(on, st) {
     S.busy = on; const d = $('#npDraft'), p = $('#npPublish');
     d.disabled = p.disabled = on;
+    if (EDIT) { d.textContent = 'Cancel'; p.textContent = on ? 'Saving…' : 'Save changes'; return; }
     d.textContent = on && st === 'Draft' ? 'Saving…' : 'Save as draft';
     p.textContent = on && st === 'Active' ? 'Publishing…' : 'Publish product';
   }
@@ -161,20 +167,78 @@
     }
     busy(true, st);
     try {
-      const body = collect(st); body.image = S.images[0] ? await thumb(S.images[0].url) : '';
-      const p = await A.createProduct(body);
-      if (A.mode === 'demo') await keepMedia(p.id);
+      const body = collect(st), first = S.images[0];
+      body.image = first ? (first.file ? await thumb(first.url) : first.url) : '';   /* a photo that is already saved keeps its address */
+      let name, sku;
+      if (EDIT) {
+        body.existingImages = S.images.filter(m => !m.file).map(m => m.url);          /* saved photos that are kept (new ones are the files added on this page) */
+        body.existingVideo = S.video && !S.video.file ? S.video.url : '';
+        await A.updateProduct(EDIT_ID, body); name = body.title; sku = body.sku;
+      } else {
+        const p = await A.createProduct(body);
+        if (A.mode === 'demo') await keepMedia(p.id);
+        name = p.name; sku = p.sku;
+      }
       S.dirty = false;
-      try { sessionStorage.setItem(FLASH, p.name + (st === 'Active' ? ' was published' : ' was saved as a draft')); } catch (e) { }
-      location.href = LIST + (/^VL-/i.test(p.sku) ? '#' + encodeURIComponent(p.sku) : '');
+      try { sessionStorage.setItem(FLASH, name + (EDIT ? ' was updated' : st === 'Active' ? ' was published' : ' was saved as a draft')); } catch (e) { }
+      location.href = LIST + (/^VL-/i.test(sku) ? '#' + encodeURIComponent(sku) : '');
     } catch (e) {
       console.error('Save failed:', e); /* shows the real reason in the browser console (F12) */
       busy(false);
-      if (/503/.test(e.message)) alertMsg('Publishing is switched off until the backend is connected. Nothing was saved.');
+      if (/404/.test(e.message)) alertMsg('This product could not be found. It may have been deleted.');
+      else if (/503/.test(e.message)) alertMsg('Publishing is switched off until the backend is connected. Nothing was saved.');
       else if (/409/.test(e.message)) { setErr('sku', 'Another product already uses this SKU.'); alertMsg('Use a different SKU.'); $('#npSku').focus(); }
       else if (/422/.test(e.message)) alertMsg('The product could not be saved. Check the details and try again.');
       else alertMsg('The product could not be saved. Check your connection and try again.');
     }
+  }
+
+  /* ---------- edit mode: fill the form from the saved product ---------- */
+  const setSel = (id, v) => { const el = $(id); if (!v) return; if (![...el.options].some(o => o.value === v)) el.add(new Option(v, v)); el.value = v; };
+  const setNum = (id, v) => { $(id).value = v == null ? '' : v; };
+  async function loadEdit() {
+    let P;
+    try { P = await A.getProduct(EDIT_ID); } catch (e) {
+      alertMsg(/\b404\b/.test(String(e && e.message)) ? 'This product could not be found. It may have been deleted.' : 'The product could not be loaded. Check your connection and try again.');
+      $('#npPublish').disabled = true; $('#npDraft').textContent = 'Back to products'; $('#npDraft').addEventListener('click', () => { location.href = LIST; });
+      return false;
+    }
+    document.title = 'Edit product | Velantis Admin';
+    document.querySelector('.np-head h1').textContent = 'Edit product';
+    document.querySelector('.np-head .ov-sub').textContent = 'Update the details of ' + (P.title || 'this watch') + '.';
+    $('#npDraft').textContent = 'Cancel'; $('#npPublish').textContent = 'Save changes';
+
+    $('#npTitle').value = P.title || ''; $('#npHandle').value = P.handle || slug(P.title || ''); S.handleEdited = true;   /* the web address stays the same when the title changes */
+    $('#npDesc').value = P.description || ''; $('#npCnt').textContent = plain().length;
+    $('#npFeat').value = (P.features || []).join('\n');
+    setSel('#npStyle', P.style); setSel('#npType', P.type); $('#npVendor').value = P.vendor || '';
+    setNum('#npPrice', P.price); setNum('#npCompare', P.comparePrice);
+    $('#npSku').value = P.sku || '';
+    $('#npTrack').checked = P.trackQuantity !== false; $('#npQty').disabled = !$('#npTrack').checked; setNum('#npQty', P.stock);
+    setNum('#npLow', P.lowStockThreshold == null ? 5 : P.lowStockThreshold); $('#npOversell').checked = !!P.continueSelling;
+    $('#npPhys').checked = P.physical !== false; $('#npShip').hidden = !$('#npPhys').checked;
+    const dm = P.dimensions || {}; setNum('#npW', P.weight); setNum('#npL', dm.length); setNum('#npWd', dm.width); setNum('#npH', dm.height);
+    const dt = P.details || {}; setSel('#npGender', dt.gender); setSel('#npStrap', dt.strap); setSel('#npColour', dt.colour);
+    const mm = parseFloat((P.sizes || [])[0]); setNum('#npSize', mm > 0 ? mm : '');   /* one case size per watch */
+    S.tags = (P.tags || []).slice(); tags();
+    S.badge = P.badge || ''; document.querySelectorAll('#npBadge .p-chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.v === S.badge));
+    const sx = P.seo || {};
+    if (sx.title) { $('#npSeoTitle').value = sx.title; S.seoTEdited = true; }
+    if (sx.description) { $('#npSeoDesc').value = sx.description; S.seoDEdited = true; }
+
+    const st = P.status || 'Draft';
+    if (st === 'Archived') {   /* the page only offers Draft / Active, so an archived product gets its own option and keeps its status */
+      const l = document.createElement('label');
+      l.innerHTML = '<input type="radio" name="npSt" value="Archived"><span>Archived<small>Hidden from the shop and kept for your records.</small></span>';
+      document.querySelector('.np-rad').appendChild(l);
+    }
+    const r = document.querySelector('input[name=npSt][value=' + st + ']'); if (r) r.checked = true;
+
+    S.images = (P.images || []).map(u => ({ url: u, name: '' }));
+    S.video = P.video ? { url: P.video, name: '' } : null;
+    media();
+    S.dirty = false;
+    return true;
   }
 
   /* ---------- start ---------- */
@@ -188,8 +252,17 @@
       const [sum, list] = await Promise.all([A.getProductsSummary(), A.getProducts({ pageSize: 500 })]);
       if (sum.collections && sum.collections.length) fill(sum.collections.map(c => c.name));
       const top = Math.max(1000, ...list.items.map(p => { const m = /^VL-(\d+)$/i.exec(p.sku); return m ? +m[1] : 0; }));
-      if (!val('#npSku')) $('#npSku').value = 'VL-' + (top + 1);
-    } catch (e) { if (!val('#npSku')) $('#npSku').value = 'VL-'; }
+      if (!EDIT && !val('#npSku')) $('#npSku').value = 'VL-' + (top + 1);
+    } catch (e) { if (!EDIT && !val('#npSku')) $('#npSku').value = 'VL-'; }
+    /* Gender / Strap type / Colour choices come from the "Product organisation" card on the Products page (before loadEdit, so a saved value that is no longer offered is still kept) */
+    try {
+      const ids = { gender: '#npGender', strap: '#npStrap', colour: '#npColour' };
+      (await A.getProductOptions()).forEach(o => {
+        const el = ids[o.id] && $(ids[o.id]); if (!el || !o.values || !o.values.length) return;
+        const cur = el.value; el.innerHTML = o.values.map(v => '<option>' + esc(v) + '</option>').join(''); if (o.values.includes(cur)) el.value = cur;
+      });
+    } catch (e) { /* the built-in choices stay */ }
+    if (EDIT && !await loadEdit()) return;
     preview();
 
     /* typing */
@@ -207,7 +280,6 @@
     document.querySelectorAll('input[name=npSt]').forEach(r => r.addEventListener('change', preview));
     $('#npBadge').addEventListener('click', e => { const b = e.target.closest('.p-chip'); if (!b) return; S.badge = b.dataset.v; document.querySelectorAll('#npBadge .p-chip').forEach(c => c.setAttribute('aria-pressed', c === b)); dirty(); preview(); });
 
-    $('#npSizes').addEventListener('click', e => { const b = e.target.closest('.p-chip'); if (!b) return; const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); S.sizes = [...document.querySelectorAll('#npSizes .p-chip[aria-pressed=true]')].map(c => c.dataset.v); setErr('sizes', ''); dirty(); });
 
     /* tags */
     $('#npTagBox').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) { S.tags.splice(+b.dataset.t, 1); dirty(); tags(); } $('#npTagIn').focus(); });
@@ -235,8 +307,8 @@
     zone.addEventListener('drop', e => { const fs = [...e.dataTransfer.files], v = fs.find(f => f.type.startsWith('video/')); addImages(fs.filter(f => f.type.startsWith('image/'))); if (v && !S.video) addVideo(v); });
 
     /* buttons */
-    $('#npForm').addEventListener('submit', e => { e.preventDefault(); save('Active'); });
-    $('#npDraft').addEventListener('click', () => save('Draft'));
+    $('#npForm').addEventListener('submit', e => { e.preventDefault(); save(EDIT ? status() : 'Active'); });
+    $('#npDraft').addEventListener('click', () => { if (EDIT) location.href = LIST; else save('Draft'); });   /* in edit mode this button is "Cancel" */
     $('#npTitle').focus({ preventScroll: true });
     addEventListener('beforeunload', e => { if (S.dirty && !S.busy) { e.preventDefault(); e.returnValue = ''; } });
   }

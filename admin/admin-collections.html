@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Collections | Velantis Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/images/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
+<meta name="theme-color" content="#0e0d0c">
+<!-- light is the default; if dark mode was chosen earlier, switch it on before the page paints (no flash) -->
+<script>try{if(localStorage.getItem('velantis_admin_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<style>
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/cormorant-garamond-latin.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/jost-latin.woff2) format('woff2')}
+</style>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/jost-latin.woff2" crossorigin>
+<!-- shared admin styles first; admin-products.css is reused for the page header, buttons and the collection cards -->
+<link rel="stylesheet" href="/admin/assets/css/admin.css">
+<link rel="stylesheet" href="/admin/assets/css/admin-products.css">
+<!-- light / dark colours: always last so it can override the styles above -->
+<link rel="stylesheet" href="/admin/assets/css/admin-theme.css">
+<style>
+/* Collections page: the only styles this page needs (they start with cl- / col-). The cards reuse .col-card from admin-products.css. */
+.cl-back{display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;font-size:13.5px;color:var(--mute)}
+.cl-back:hover{color:var(--gold)}
+.cl-sum{margin:0 0 14px;color:var(--mute);font-size:14px}
+.cl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.cl-empty{grid-column:1/-1;padding:48px 0;text-align:center;color:var(--mute)}
+.loading .cl-grid{opacity:.55;transition:opacity .2s}
+.col-empty{width:46px;height:46px;margin-left:-14px;border:2px solid #fdfcfa;border-radius:50%;display:grid;place-items:center;background:#f0eee9;color:var(--mute)}
+.col-empty .ic{width:20px;height:20px}
+:root[data-theme=dark] .col-empty{background:var(--chip);border-color:var(--pop)}
+/* pop-ups (same look as the order Update status pop-up) */
+.col-dlg .col-in{width:100%;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--ctl,#fff);color:var(--ink);font:inherit;font-size:14.5px;font-weight:400;outline:0}
+.col-dlg .col-in:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(168,134,85,.18)}
+.col-dlg .col-hint{margin:0;color:var(--mute);font-size:13px;line-height:1.5}
+.col-dlg .col-hint:empty{display:none}
+.cl-h{margin:0 0 8px;font-size:13px;font-weight:500;color:var(--mute)}
+.cl-list{display:grid;gap:0;max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:12px;list-style:none;margin:0;padding:0}
+.cl-list li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px}
+.cl-list li+li{border-top:1px solid var(--line)}
+.cl-list img{width:40px;height:40px;border-radius:8px;object-fit:cover;background:var(--chip,#f0eee9)}
+.cl-list b{display:block;font-weight:500;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-list small{color:var(--mute);font-size:12.5px}
+.cl-list a.cl-edit{font-size:13px;font-weight:500;color:var(--ink);padding:6px 12px;border:1px solid var(--line);border-radius:8px}
+.cl-list a.cl-edit:hover{border-color:var(--gold);color:var(--gold)}
+.cl-list .cl-note{display:block;padding:16px 12px;color:var(--mute);font-size:13.5px}
+.col-dlg .cl-del{margin-right:auto}
+@media (max-width:760px){
+  .cl-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .col-dlg .os-f{flex-wrap:wrap}
+  .col-dlg .cl-del{order:3;flex:1 1 100%;margin-right:0}
+}
+@media (max-width:420px){.cl-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body class="adm-body" data-page="products">
+<a class="skip" href="#admMain">Skip to content</a>
+
+<div class="adm">
+  <!-- sidebar + top bar are built by admin-shell.js so every admin page shares them -->
+  <aside class="adm-sb" id="admSidebar" aria-label="Sidebar"></aside>
+
+  <div class="adm-main">
+    <header class="adm-top" id="admTop"></header>
+
+    <main class="adm-content" id="admMain">
+      <div class="prd-head">
+        <div>
+          <a class="cl-back" href="admin-products.html"><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>Products</a>
+          <h1>Collections</h1>
+          <p class="ov-sub">Group your watches by style. Every watch belongs to one collection.</p>
+        </div>
+        <div class="prd-actions">
+          <button type="button" class="prd-btn dark" id="clAdd"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add collection</button>
+        </div>
+      </div>
+
+      <p class="alert" id="clError" role="alert" hidden>The collections could not be loaded. Check admin-api.js and try again.</p>
+
+      <p class="cl-sum" id="clSum" aria-live="polite"></p>
+      <div class="cl-grid" id="clGrid"></div>
+    </main>
+  </div>
+</div>
+
+<!-- Add collection pop-up -->
+<dialog class="os-dlg col-dlg" id="colDlg" aria-labelledby="colTitle">
+  <form id="colForm" novalidate>
+    <header class="os-h">
+      <div><h2 id="colTitle">Add collection</h2><p>A collection groups your watches by style, like Classic or Sport.</p></div>
+      <button type="button" class="os-x" id="colX" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </header>
+    <div class="os-body">
+      <label class="os-note"><span>Collection name</span><input class="col-in" id="colName" maxlength="30" autocomplete="off" placeholder="e.g. Heritage"></label>
+      <p class="col-hint">To put a watch in this collection, pick its name as the Style when you add or edit the watch.</p>
+      <p class="os-msg" id="colMsg" role="status" aria-live="polite"></p>
+    </div>
+    <footer class="os-f"><button type="button" class="os-btn" id="colCancel">Cancel</button><button type="submit" class="os-btn dark" id="colSave">Add collection</button></footer>
+  </form>
+</dialog>
+
+<!-- Manage collection pop-up: rename, see the watches in it, delete it when it is empty -->
+<dialog class="os-dlg col-dlg" id="mgDlg" aria-labelledby="mgTitle">
+  <form id="mgForm" novalidate>
+    <header class="os-h">
+      <div><h2 id="mgTitle">Manage collection</h2><p id="mgSub"></p></div>
+      <button type="button" class="os-x" id="mgX" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </header>
+    <div class="os-body">
+      <label class="os-note"><span>Collection name <em>(renaming it also renames the Style of its watches)</em></span><input class="col-in" id="mgName" maxlength="30" autocomplete="off"></label>
+      <div>
+        <h3 class="cl-h" id="mgH">Watches in this collection</h3>
+        <ul class="cl-list" id="mgList"></ul>
+      </div>
+      <p class="col-hint" id="mgHint"></p>
+      <p class="os-msg" id="mgMsg" role="status" aria-live="polite"></p>
+    </div>
+    <footer class="os-f">
+      <button type="button" class="os-btn danger cl-del" id="mgDel">Delete collection</button>
+      <button type="button" class="os-btn" id="mgCancel">Cancel</button>
+      <button type="submit" class="os-btn dark" id="mgSave">Save changes</button>
+    </footer>
+  </form>
+</dialog>
+
+<div class="adm-scrim" id="admScrim"></div>
+<div class="toast" id="admToast" role="status" aria-live="polite"></div>
+
+<!-- order matters: sample data -> data provider -> shared shell -> this page -->
+<script src="/admin/assets/js/admin-demo-data.js"></script>
+<script src="/admin/assets/js/admin-api.js"></script>
+<script src="/admin/assets/js/admin-shell.js"></script>
+<script src="/admin/assets/js/admin-collections.js"></script>
+</body>
+</html>
