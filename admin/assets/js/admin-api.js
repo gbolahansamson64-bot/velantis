@@ -20,6 +20,15 @@
 
     /* GET /api/admin/overview?range=today|7d|30d|90d  ->  { kpis, sales, topProducts, recentOrders, lowStock, storeHealth, ... } */
     getOverview: range => get('/overview?range=' + encodeURIComponent(range), d => d.overview(range)),
+    /* GET /api/admin/analytics?range=today|7d|30d|90d  ->  the Analytics page:
+       { range, label, compareLabel, unit('hour'|'day'),
+         kpis[{ id: 'sales'|'orders'|'visitors'|'aov', label, value, format('currency'|'number'|'percent'), delta(%), spark[] }],
+         series{ sales|orders|visitors: { current[{ t(ms), v }], previous[{ t(ms), v }] } }  (same length, previous = the period before),
+         growth[{ label, current, previous, delta(%), format }],
+         funnel[{ label, value }]  (first step = visitors, last = orders; each step <= the one before),
+         sources[{ label, pct }], categories[{ name, value(naira) }],
+         topProducts[{ id, name, image, unitsSold, revenue, change(%) }] } */
+    getAnalytics: range => get('/analytics?range=' + encodeURIComponent(range), d => d.analytics(range)),
     /* GET /api/admin/orders?range=&status=&q=&method=&page=&pageSize=  ->  { items[], total, page, pageSize, counts{ all, paid, pending, processing, shipped, delivered, cancelled } }
        each item: { id, customer, date, paymentMethod, paymentStatus, fulfilmentStatus, items[{ id, name, image, qty, price }], total } */
     getOrders: query => get('/orders?' + qs(query), d => d.orders(query)),

@@ -1,0 +1,132 @@
+/* =====================================================================
+   admin-analytics.css — styles that only the Analytics page needs.
+   Colours come from the shared variables in admin.css (--chart, --card,
+   --line, --mute ...), so light / dark mode follow automatically.
+   Cards, KPI tiles, chart lines, pills and the Top products list are
+   the same classes the Overview uses.
+   ===================================================================== */
+.an-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px}
+.an-head h1{font-family:var(--serif);font-size:clamp(38px,4vw,52px);letter-spacing:-.01em;line-height:1}
+.an-row{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;margin-bottom:16px}
+.an-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+.an-tag{font-size:12.5px;font-weight:500;color:var(--mute);background:var(--chip,#f0eee9);padding:3px 11px;border-radius:99px}
+.loading .an-row,.loading .an-grid{opacity:.55;transition:opacity .2s}
+
+/* performance: this period against the previous one */
+.an-msg{display:grid;gap:8px;margin-bottom:10px;font-size:14px;color:var(--sec,#4b4741)}.an-msg .pill{justify-self:start}
+.an-lg{margin-bottom:4px;font-size:12px}
+.an-gr li{padding:13px 0;border-top:1px solid var(--row,#f0eee9)}
+.an-gh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}
+.an-gh b{display:block;font-weight:500}.an-gh small{color:var(--mute);font-size:12.5px}
+.an-bars{display:grid;gap:4px}.an-bars i{display:block;height:6px;min-width:3px;border-radius:99px}
+.an-bars .cur{background:var(--chart)}.an-bars .prev{background:var(--mute);opacity:.35}
+
+/* funnel + traffic sources share one row style: label / value, then a thin bar */
+.an-f li{padding:9px 0}
+.an-fh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.an-fh em{font-style:normal;font-size:12px;color:var(--mute);margin-left:8px}
+.an-fh b{font-weight:600}.an-fh small{font-weight:400;font-size:12.5px;color:var(--mute);margin-left:8px}
+.an-track,.an-bar{display:block;height:8px;border-radius:99px;background:var(--chip,#eceae6);overflow:hidden}
+.an-track i,.an-bar i{display:block;height:100%;border-radius:99px;background:var(--chart)}
+.an-bar{height:5px;margin-top:6px}
+
+/* sales by category (donut) */
+.an-cat{display:grid;grid-template-columns:150px minmax(0,1fr);gap:22px;align-items:center;padding:6px 0}
+.an-donut{position:relative;width:150px;height:150px}.an-donut svg{width:100%;height:100%}
+.an-seg{fill:none;stroke:var(--chart);stroke-width:14}
+.an-donut div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.an-donut b{font-size:19px;font-weight:600;line-height:1.1}.an-donut small{font-size:12px;color:var(--mute)}
+.an-leg li{display:flex;align-items:center;gap:10px;padding:7px 0}
+.an-leg i{width:10px;height:10px;border-radius:50%;background:var(--chart);flex:none}
+.an-leg span{flex:1}.an-leg b{font-weight:500}
+
+/* ---------- responsive ---------- */
+@media (min-width:1101px){
+  .an-head{margin-bottom:16px}.an-head h1{font-size:clamp(32px,3vw,40px)}
+  .an-row{gap:12px;margin-bottom:12px;grid-template-columns:minmax(0,1fr) 300px}.an-grid{gap:12px}
+  .an-msg{font-size:13px}.an-gh small{font-size:12px}.an-donut b{font-size:17px}
+  .an-cat{grid-template-columns:130px minmax(0,1fr)}.an-donut{width:130px;height:130px}
+}
+@media (max-width:1100px){.an-row{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:960px){.an-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){
+  .an-head{flex-direction:row;flex-wrap:wrap;align-items:center;margin:14px 0 18px}.an-head>div{flex:1 0 100%}.an-head .ov-sub{display:none}
+  .an-head h1{font-size:32px}
+  .an-row,.an-grid{gap:0}.an-row{margin-bottom:0}
+  .an-row>.card+.card,.an-grid>.card{border-top:1px solid var(--line)!important}
+  .an-grid>.card:first-child{border-top:0!important}
+  .an-cat{grid-template-columns:minmax(0,1fr);justify-items:center;gap:14px}.an-leg{width:100%}
+}
+/* =====================================================================
+   Colour set for the Analytics page.
+   Blue (--chart) is kept ONLY for the main Sales / Orders / Visitors chart
+   (this period = blue, previous period = grey). Everything else gets its own colour.
+   Each measure keeps the same colour everywhere:
+   Sales = green, Orders = amber, Visitors = violet, Avg order value = rose, Conversion = gold.
+   ===================================================================== */
+body[data-page="analytics"]{
+  --an-sales:#2f9e6e;--an-orders:#e0922f;--an-visitors:#7c5cd6;--an-aov:#d0577a;--an-conv:#c9a24a;
+  --an-funnel:#c9a24a;--an-source:#7c5cd6;--an-product:#2f9e6e;--an-cat:#d0577a;
+}
+html[data-theme="dark"] body[data-page="analytics"]{
+  --an-sales:#4fc08d;--an-orders:#f0a94a;--an-visitors:#9a80ea;--an-aov:#e47a99;--an-conv:#dcb865;
+  --an-funnel:#dcb865;--an-source:#9a80ea;--an-product:#4fc08d;--an-cat:#e47a99;
+}
+
+/* A. key number cards: the little line charts */
+body[data-page="analytics"] .kpis .kpi:nth-child(1){--k:var(--an-sales)}
+body[data-page="analytics"] .kpis .kpi:nth-child(2){--k:var(--an-orders)}
+body[data-page="analytics"] .kpis .kpi:nth-child(3){--k:var(--an-visitors)}
+body[data-page="analytics"] .kpis .kpi:nth-child(4){--k:var(--an-aov)}
+body[data-page="analytics"] .kpis .spark-l{stroke:var(--k);color:var(--k)}
+body[data-page="analytics"] .kpis .spark-a{fill:var(--k);fill-opacity:.12;stroke:none}
+
+/* C. performance bars (this period). The "previous" bar stays grey. */
+body[data-page="analytics"] .an-gr li:nth-child(1){--k:var(--an-sales)}
+body[data-page="analytics"] .an-gr li:nth-child(2){--k:var(--an-orders)}
+body[data-page="analytics"] .an-gr li:nth-child(3){--k:var(--an-visitors)}
+body[data-page="analytics"] .an-gr li:nth-child(4){--k:var(--an-aov)}
+body[data-page="analytics"] .an-gr li:nth-child(5){--k:var(--an-conv)}
+body[data-page="analytics"] .an-gr li:nth-child(n+6){--k:var(--an-sales)}
+body[data-page="analytics"] .an-bars .cur{background:var(--k)}
+/* the "This period" dot in the Performance legend follows the bars, not the chart blue */
+body[data-page="analytics"] .an-lg .k1{background:var(--an-sales)}
+
+/* D. conversion funnel */
+body[data-page="analytics"] #anFunnel .an-track i{background:var(--an-funnel)}
+
+/* E. sales by category (donut + legend dots): every category gets its own colour */
+body[data-page="analytics"]{--cat1:#d0577a;--cat2:#e0922f;--cat3:#7c5cd6;--cat4:#2f9e6e;--cat5:#14a3a3}
+html[data-theme="dark"] body[data-page="analytics"]{--cat1:#e47a99;--cat2:#f0a94a;--cat3:#9a80ea;--cat4:#4fc08d;--cat5:#3cc4c4}
+body[data-page="analytics"] .an-seg{opacity:1!important}   /* the script fades segments; we use real colours instead */
+body[data-page="analytics"] .an-leg i{opacity:1!important}
+body[data-page="analytics"] .an-donut g .an-seg:nth-child(5n+1),body[data-page="analytics"] .an-leg li:nth-child(5n+1) i{stroke:var(--cat1);background:var(--cat1)}
+body[data-page="analytics"] .an-donut g .an-seg:nth-child(5n+2),body[data-page="analytics"] .an-leg li:nth-child(5n+2) i{stroke:var(--cat2);background:var(--cat2)}
+body[data-page="analytics"] .an-donut g .an-seg:nth-child(5n+3),body[data-page="analytics"] .an-leg li:nth-child(5n+3) i{stroke:var(--cat3);background:var(--cat3)}
+body[data-page="analytics"] .an-donut g .an-seg:nth-child(5n+4),body[data-page="analytics"] .an-leg li:nth-child(5n+4) i{stroke:var(--cat4);background:var(--cat4)}
+body[data-page="analytics"] .an-donut g .an-seg:nth-child(5n+5),body[data-page="analytics"] .an-leg li:nth-child(5n+5) i{stroke:var(--cat5);background:var(--cat5)}
+
+/* F. top products bars */
+body[data-page="analytics"] .an-bar i{background:var(--an-product)}
+
+/* G. traffic sources */
+body[data-page="analytics"] #anSources .an-track i{background:var(--an-source)}
+
+/* =====================================================================
+   Main chart follows the measure it shows (the previous-period line stays grey).
+   admin-analytics.js sets body[data-metric] to sales / orders / visitors.
+   ===================================================================== */
+body[data-page="analytics"]{--m:var(--an-sales)}
+body[data-page="analytics"][data-metric="sales"]{--m:var(--an-sales)}
+body[data-page="analytics"][data-metric="orders"]{--m:var(--an-orders)}
+body[data-page="analytics"][data-metric="visitors"]{--m:var(--an-visitors)}
+body[data-page="analytics"] #anChart svg{color:var(--m)}          /* the soft area under the line */
+body[data-page="analytics"] #anChart .l-cur{stroke:var(--m)}
+body[data-page="analytics"] #anChart .pt-cur{fill:var(--m)}
+body[data-page="analytics"] .chart-ctl .legend .k1{background:var(--m)}
+
+
+/* F. top products: the View more / Show less button under the list */
+.an-more{display:block;width:100%;margin-top:12px;height:40px;border:1px solid var(--line);border-radius:99px;background:var(--ctl,#fff);color:var(--ink);font-size:14px;font-weight:500}
+.an-more:hover{border-color:var(--gold);color:var(--gold)}
+.an-more[hidden]{display:none}

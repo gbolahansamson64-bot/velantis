@@ -69,12 +69,12 @@
     '90d': { label: 'Last 90 days', vs: 'vs previous 90 days', n: 90, unit: 'day',  sales: 1942800, orders: 107, sessions: 7310, conv: 2.4, d: [15.2, 10.3, 17.6, 0.3], seed: 51 }
   };
 
-  function series(r, total, seed, shiftPeriods) {
+  function series(r, total, seed, shiftPeriods, step = 100) {   /* step: round each point to this (100 for naira, 1 for counts) */
     const rnd = rng(seed), w = [];
     for (let i = 0; i < r.n; i++) w.push(1 + .45 * (i / (r.n - 1)) + .25 * Math.sin(i * (r.unit === 'hour' ? .5 : .9) + seed) + (rnd() - .5) * .5);
     const sum = w.reduce((a, b) => a + b, 0), span = r.unit === 'hour' ? HOUR : DAY;
     const end = r.unit === 'hour' ? Math.floor(now / HOUR) * HOUR : new Date(now).setHours(0, 0, 0, 0);
-    return w.map((x, i) => ({ t: end - (r.n - 1 - i) * span - shiftPeriods * r.n * span, v: Math.round(x / sum * total / 100) * 100 }));
+    return w.map((x, i) => ({ t: end - (r.n - 1 - i) * span - shiftPeriods * r.n * span, v: Math.round(x / sum * total / step) * step }));
   }
   function spark(seed) { const rnd = rng(seed); return Array.from({ length: 12 }, (_, i) => 20 + i * 3 + rnd() * 16); }
 
@@ -550,6 +550,42 @@
         ],
         growth: pts,
         topCustomers: list.slice().sort(CSORT.spent).slice(0, 3).map(c => ({ id: c.id, name: c.name, spent: c.spent, orders: c.orders }))
+      };
+    },
+
+    /* Analytics page: GET /api/admin/analytics?range=...  (see admin-api.js for the shape). Sample numbers built from the same
+       range figures as the Overview, so both pages agree. */
+    analytics(range) {
+      const r = RANGES[range] || RANGES['30d'], f = r.sales / RANGES['30d'].sales;
+      const prevOf = (v, d) => v / (1 + d / 100), pct = (a, b) => b ? (a - b) / b * 100 : 0;
+      const visitors = r.sessions, orders = r.orders, sales = r.sales, aov = Math.round(sales / Math.max(1, orders));
+      const pSales = Math.round(prevOf(sales, r.d[0])), pOrders = Math.max(1, Math.round(prevOf(orders, r.d[1]))), pVis = Math.round(prevOf(visitors, r.d[2])), pAov = Math.round(pSales / pOrders);
+      const pConv = Math.max(.1, r.conv - r.d[3]);
+      const pair = (total, prev, seed, step) => ({ current: series(r, total, seed, 0, step), previous: series(r, prev, seed + 7, 1, step) });
+      const top = TOP_30D.map(([id, u, ch]) => { const units = Math.max(1, Math.round(u * f)); return { id, name: byId[id].name, image: byId[id].img, unitsSold: units, revenue: units * byId[id].price, change: ch }; })
+        .sort((a, b) => b.revenue - a.revenue);
+      const cat = {}; top.forEach(p => { const k = STYLE[p.id] || 'Other'; cat[k] = (cat[k] || 0) + p.revenue; });
+      const views = Math.max(orders + 3, Math.round(visitors * .58)), cart = Math.max(orders + 2, Math.round(orders * 3.6)), check = Math.max(orders + 1, Math.round(orders * 1.9));
+      return {
+        range, label: r.label, compareLabel: r.vs, unit: r.unit,
+        kpis: [
+          { id: 'sales',    label: 'Total sales',         value: sales,    format: 'currency', delta: r.d[0],               spark: spark(r.seed + 21) },
+          { id: 'orders',   label: 'Orders',              value: orders,   format: 'number',   delta: r.d[1],               spark: spark(r.seed + 22) },
+          { id: 'visitors', label: 'Visitors',            value: visitors, format: 'number',   delta: r.d[2],               spark: spark(r.seed + 23) },
+          { id: 'aov',      label: 'Average order value', value: aov,      format: 'currency', delta: pct(aov, pAov),       spark: spark(r.seed + 24) }
+        ],
+        series: { sales: pair(sales, pSales, r.seed + 31, 100), orders: pair(orders, pOrders, r.seed + 32, 1), visitors: pair(visitors, pVis, r.seed + 33, 1) },
+        growth: [
+          { label: 'Sales',               current: sales,   previous: pSales,  delta: r.d[0],               format: 'currency' },
+          { label: 'Orders',              current: orders,  previous: pOrders, delta: r.d[1],               format: 'number' },
+          { label: 'Visitors',            current: visitors, previous: pVis,   delta: r.d[2],               format: 'number' },
+          { label: 'Average order value', current: aov,     previous: pAov,    delta: pct(aov, pAov),       format: 'currency' },
+          { label: 'Conversion rate',     current: r.conv,  previous: pConv,   delta: pct(r.conv, pConv),   format: 'percent' }
+        ],
+        funnel: [{ label: 'Visitors', value: visitors }, { label: 'Viewed a product', value: Math.min(visitors, views) }, { label: 'Added to cart', value: Math.min(views, cart) }, { label: 'Reached checkout', value: Math.min(cart, check) }, { label: 'Placed an order', value: Math.min(check, orders) }],
+        sources: [{ label: 'Instagram', pct: 31 }, { label: 'Direct', pct: 24 }, { label: 'Google search', pct: 19 }, { label: 'WhatsApp', pct: 16 }, { label: 'Other', pct: 10 }],
+        categories: Object.entries(cat).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value),
+        topProducts: top
       };
     },
 

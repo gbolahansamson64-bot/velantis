@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Analytics | Velantis Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/images/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
+<meta name="theme-color" content="#0e0d0c">
+<!-- light is the default; if dark mode was chosen earlier, switch it on before the page paints (no flash) -->
+<script>try{if(localStorage.getItem('velantis_admin_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<style>
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/cormorant-garamond-latin.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/jost-latin.woff2) format('woff2')}
+</style>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/jost-latin.woff2" crossorigin>
+<!-- shared admin styles first, then the styles that only the Analytics page needs -->
+<link rel="stylesheet" href="/admin/assets/css/admin.css">
+<link rel="stylesheet" href="/admin/assets/css/admin-analytics.css">
+<!-- light / dark colours: always last so it can override the styles above -->
+<link rel="stylesheet" href="/admin/assets/css/admin-theme.css">
+</head>
+<body class="adm-body" data-page="analytics">
+<a class="skip" href="#admMain">Skip to content</a>
+
+<div class="adm">
+  <!-- sidebar + top bar are built by admin-shell.js so every admin page shares them -->
+  <aside class="adm-sb" id="admSidebar" aria-label="Sidebar"></aside>
+
+  <div class="adm-main">
+    <header class="adm-top" id="admTop"></header>
+
+    <main class="adm-content" id="admMain">
+      <div class="an-head">
+        <div>
+          <h1>Analytics</h1>
+          <p class="ov-sub">Track your store performance and see what is driving sales.</p>
+        </div>
+        <div class="range" id="anRangeDd">
+          <span class="sr" id="anRangeLbl">Date range</span>
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <button type="button" class="dd-btn" id="anRange" aria-haspopup="listbox" aria-expanded="false" aria-controls="anRangeMenu" aria-labelledby="anRangeLbl anRangeVal"><span id="anRangeVal">Last 30 days</span></button>
+          <ul class="pop dd-menu" id="anRangeMenu" role="listbox" tabindex="-1" aria-labelledby="anRangeLbl" hidden>
+            <li role="option" id="anR-today" data-v="today">Today</li>
+            <li role="option" id="anR-7d" data-v="7d">Last 7 days</li>
+            <li role="option" id="anR-30d" data-v="30d">Last 30 days</li>
+            <li role="option" id="anR-90d" data-v="90d">Last 90 days</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="alert" id="anError" role="alert" hidden>The analytics could not be loaded. Check admin-api.js and try again.</p>
+
+      <!-- A. key numbers (same cards as the Overview) -->
+      <section class="kpis" id="anKpis" aria-label="Key performance"></section>
+
+      <div class="an-row">
+        <!-- B. main chart: Sales / Orders / Visitors -->
+        <section class="card" aria-labelledby="hAnChart">
+          <div class="card-h">
+            <h2 id="hAnChart"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17v-6"/><path d="M13 17V7"/><path d="M18 17v-4"/></svg><span id="anChartTitle">Sales overview</span> <small id="anChartSub">Last 30 days</small></h2>
+            <div class="chart-ctl">
+              <ul class="legend"><li><i class="k1"></i>This period</li><li><i class="k2"></i>Previous period</li></ul>
+              <div class="seg" id="anSeg" role="group" aria-label="Chart measure"><button data-m="sales" aria-pressed="true">Sales</button><button data-m="orders" aria-pressed="false">Orders</button><button data-m="visitors" aria-pressed="false">Visitors</button></div>
+            </div>
+          </div>
+          <div class="chart" id="anChart"></div>
+        </section>
+
+        <!-- C. performance: this period against the previous one -->
+        <section class="card" aria-labelledby="hAnPerf">
+          <div class="card-h"><h2 id="hAnPerf"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Performance</h2></div>
+          <p class="an-msg" id="anMsg"></p>
+          <ul class="legend an-lg"><li><i class="k1"></i>This period</li><li><i class="k2"></i>Previous</li></ul>
+          <ul class="an-gr" id="anGrowth"></ul>
+        </section>
+      </div>
+
+      <div class="an-grid">
+        <!-- D. conversion funnel -->
+        <section class="card" aria-labelledby="hAnFun">
+          <div class="card-h"><h2 id="hAnFun"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg>Conversion funnel</h2><span class="an-tag" id="anConv"></span></div>
+          <ul class="an-f" id="anFunnel"></ul>
+        </section>
+
+        <!-- E. sales by category (a category = a collection / style) -->
+        <section class="card" aria-labelledby="hAnCat">
+          <div class="card-h"><h2 id="hAnCat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>Sales by category</h2></div>
+          <div class="an-cat"><div class="an-donut" id="anDonut"></div><ul class="an-leg" id="anLegend"></ul></div>
+        </section>
+
+        <!-- F. top products -->
+        <section class="card" aria-labelledby="hAnTop">
+          <div class="card-h"><h2 id="hAnTop"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r=".6" fill="currentColor"/></svg>Top products</h2><a class="more" href="/admin/admin-products.html">View all <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></div>
+          <ul class="tp" id="anProducts"></ul>
+        </section>
+
+        <!-- G. where visitors come from -->
+        <section class="card" aria-labelledby="hAnSrc">
+          <div class="card-h"><h2 id="hAnSrc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg>Traffic sources</h2></div>
+          <ul class="an-f" id="anSources"></ul>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="adm-scrim" id="admScrim"></div>
+<div class="toast" id="admToast" role="status" aria-live="polite"></div>
+
+<!-- order matters: sample data -> data provider -> shared shell -> this page -->
+<script src="/admin/assets/js/admin-demo-data.js"></script>
+<script src="/admin/assets/js/admin-api.js"></script>
+<script src="/admin/assets/js/admin-shell.js"></script>
+<script src="/admin/assets/js/admin-analytics.js"></script>
+</body>
+</html>

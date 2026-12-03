@@ -16,7 +16,7 @@
     { id: 'orders',    label: 'Orders',        icon: 'bag',       href: '/admin/admin-orders.html',        built: true, badge: 'orders' },
     { id: 'products',  label: 'Products',      icon: 'tag',       href: '/admin/admin-products.html', built: true },
     { id: 'customers', label: 'Customers',     icon: 'users',     href: '/admin/admin-customers.html', built: true },
-    { id: 'analytics', label: 'Analytics',     icon: 'chart',     href: '/admin/admin-analytics.html' },
+    { id: 'analytics', label: 'Analytics',     icon: 'chart',     href: '/admin/admin-analytics.html', built: true },
     { id: 'live',      label: 'Live Visitors', icon: 'pulse',     href: '/admin/admin-live-visitors.html', dot: true },
     { id: 'marketing', label: 'Marketing',     icon: 'megaphone', href: '/admin/admin-marketing.html' },
     { id: 'discounts', label: 'Discounts',     icon: 'percent',   href: '/admin/admin-discounts.html' },
