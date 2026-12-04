@@ -188,12 +188,13 @@
                     status('open'|'resolved'), unread(number of visitor messages the admin has not opened), lastMessage{ text, from('visitor'|'admin'), time(ms) }, started(ms), updated(ms) }
        The page asks again every 5 seconds. A backend with WebSocket / Server-Sent Events can push the same objects instead. */
     getChats: query => get('/chats?' + qs(query), d => d.chats(query)),
-    /* GET /api/admin/chats/:id  ->  one conversation: the same fields as an item above, plus messages[{ id, from('visitor'|'admin'), text, time(ms) }] (oldest first). Answer 404 when it does not exist. */
+    /* GET /api/admin/chats/:id  ->  one conversation: the same fields as an item above, plus messages[{ id, from('visitor'|'admin'), text, time(ms), img?, audio?, dur?, reply? }] (oldest first). img = picture and audio = voice note the visitor sent from the shop widget (data: URL or https link, dur = seconds); reply = { cid, from('visitor'|'admin'), kind('text'|'img'|'audio'), text } when the visitor replied to an earlier message. text may be '' when img or audio is present. Answer 404 when it does not exist. */
     getChat: id => get('/chats/' + encodeURIComponent(id), d => d.chat(id)),
-    /* POST /api/admin/chats/:id/messages  body { text }  ->  { message{ id, from:'admin', text, time }, chat }  (chat = the updated list item)
-       text 1 to 1000 characters after trimming, answer 422 otherwise. Sending also reopens a 'resolved' chat and counts as reading it (unread becomes 0).
+    /* POST /api/admin/chats/:id/messages  body { text, reply?, img? }  ->  { message{ id, from:'admin', text, time, img? }, chat }  (chat = the updated list item)
+       img = an optional picture (a data:image/jpeg;base64 URL, already shrunk by the page to 800px; store it or turn it into an https link) shown to the visitor in the shop widget.
+       text 1 to 1000 characters after trimming, answer 422 otherwise. text may be '' when img is present. Sending also reopens a 'resolved' chat and counts as reading it (unread becomes 0).
        The visitor must receive the message on the shop's chat widget. Answer 404 when the chat does not exist. */
-    sendChatMessage: (id, text) => send('POST', '/chats/' + encodeURIComponent(id) + '/messages', { text }, d => d.sendChatMessage(id, text)),
+    sendChatMessage: (id, text, reply, img) => send('POST', '/chats/' + encodeURIComponent(id) + '/messages', Object.assign({ text }, reply ? { reply } : {}, img ? { img } : {}), d => d.sendChatMessage(id, text, reply, img)),
     /* POST /api/admin/chats/:id/read  ->  { id, unread: 0 }   Called when the admin opens a conversation. Answer 404 when it does not exist. */
     markChatRead: id => send('POST', '/chats/' + encodeURIComponent(id) + '/read', null, d => d.markChatRead(id)),
     /* PATCH /api/admin/chats/:id/status  body { status: 'open'|'resolved' }  ->  the updated list item.  \"Mark as Resolved\" sends 'resolved'. A new message from the visitor should set it back to 'open'.

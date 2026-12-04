@@ -834,9 +834,11 @@
         stats: { total: n.all, customers: n.customers, guests: n.guests, active: all.filter(c => c.status === 'open' && c.unread > 0).length, delta: { total: 12, customers: 8, guests: 15 }, compareLabel: 'vs last 30 days' } };
     },
     chat(id) { const c = lcFind(id); return Object.assign(lcOut(c), { messages: c.messages.map(m => Object.assign({}, m)) }); },
-    sendChatMessage(id, text) {
-      const t = String(text || '').trim(); if (!t || t.length > 1000) throw new Error('Admin API 422');
+    sendChatMessage(id, text, reply, img) {
+      const t = String(text || '').trim(), im = typeof img === 'string' && /^data:image\/(?:jpeg|png|gif|webp);base64,/i.test(img) ? img : '';
+      if ((!t && !im) || t.length > 1000) throw new Error('Admin API 422');
       const c = lcFind(id), m = { id: 'M-' + (++lcGet().next), from: 'admin', text: t, time: Date.now() };
+      if (im) m.img = im;
       c.messages.push(m); c.unread = 0; c.status = 'open'; lcSave();
       return { message: Object.assign({}, m), chat: lcOut(c) };
     },
@@ -844,7 +846,7 @@
     setChatStatus(id, status) { if (LC_STATUS.indexOf(status) < 0) throw new Error('Admin API 422'); const c = lcFind(id); c.status = status; lcSave(); return lcOut(c); },
     deleteChat(id) { const m = lcGet(), c = lcFind(id); m.items.splice(m.items.indexOf(c), 1); lcSave(); return { deleted: 1 }; },
 
-    badges() { return { orders: 6, chat: lcAll().filter(c => c.unread > 0).length, reviews: RV_ALL().filter(r => r.status === 'pending').length }; },
+    badges() { return { orders: 6, chat: lcAll().filter(c => c.status === 'open' && c.unread > 0).length, reviews: RV_ALL().filter(r => r.status === 'pending').length }; },
 
     search(q) {
       q = (q || '').toLowerCase().trim(); if (!q) return [];

@@ -44,6 +44,13 @@
   }, window.VELANTIS_CHAT || {});
   CFG.firebaseUrl = (CFG.firebaseUrl || '').replace(/\/$/, '');
 
+  /* ===== LOCAL TEST BRIDGE (temporary) =====
+     true  = this widget and the admin Live Chat page (admin-chat-bridge.js) talk to each other through
+             this browser's localStorage. Open the shop and /admin/admin-live-chat.html on the SAME address.
+     false = disconnected (back to the normal demo / Firebase behaviour). Only applies when no Firebase URL is set. */
+  var LOCAL_BRIDGE = false;
+  if (LOCAL_BRIDGE && !CFG.firebaseUrl) CFG.demoReplies = false; // a real person (the admin page) answers now
+
   /* ---------- helpers ---------- */
   var LS = {
     get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -94,6 +101,21 @@
 
   /* ---------- transports ---------- */
   // Each transport: send(session,msg) -> Promise, listen(session,cb) -> stop fn
+  // LOCAL TEST BRIDGE: keep a small record of the conversation (who, status, unread) where the admin page can read it
+  // the customer's profile picture: the photo they uploaded on the account page (auth.js keeps it under velantis_avatar:<email>), else the https picture from their sign-in
+  function bridgeAvatar(s) {
+    var u = currentUser() || {}, who = String(u.email || u.name || s.email || s.name || '').trim().toLowerCase();
+    var mine = who ? LS.get('velantis_avatar:' + who) : '';
+    if (mine && /^data:image\/(jpeg|png|webp);base64,/.test(mine)) return mine;
+    return typeof u.picture === 'string' && /^https:\/\//.test(u.picture) ? u.picture : '';
+  }
+  function bridgeInbox(s, m) {
+    var k = 'vlc_inbox_' + s.id, c = json(LS.get(k)) || {}, kind = s.type === 'user' ? 'customer' : 'guest';
+    c.id = s.id; c.kind = kind; c.name = kind === 'guest' ? '' : (s.name || ''); c.email = s.email || '';
+    c.avatar = kind === 'guest' ? '' : bridgeAvatar(s);
+    c.status = 'open'; c.unread = (+c.unread || 0) + 1; c.started = c.started || m.ts;
+    LS.set(k, JSON.stringify(c));
+  }
   var Local = {
     mode: 'local',
     key: function (id) { return 'vlc_msgs_' + id; },
@@ -106,14 +128,15 @@
     send: function (s, m) {
       var list = this.read(s.id); list.push(m);
       LS.set(this.key(s.id), JSON.stringify(list.slice(-200)));
+      if (LOCAL_BRIDGE && m.from === 'user') bridgeInbox(s, m);
       if (window.BroadcastChannel) { try { new BroadcastChannel('vlc').postMessage({ id: s.id, m: m }); } catch (e) {} }
       return Promise.resolve();
     },
-    listen: function (s, cb) {
+    listen: function (s, cb, reset) {
       var self = this, bc = null;
       this.read(s.id).forEach(cb);
       if (window.BroadcastChannel) {
-        try { bc = new BroadcastChannel('vlc'); bc.onmessage = function (e) { if (e.data && e.data.id === s.id) cb(e.data.m); }; } catch (e) {}
+        try { bc = new BroadcastChannel('vlc'); bc.onmessage = function (e) { if (!e.data || e.data.id !== s.id) return; if (e.data.reset) { if (reset) reset(); } else cb(e.data.m); }; } catch (e) {}
       }
       return function () { if (bc) bc.close(); };
     }
@@ -123,16 +146,22 @@
     mode: 'firebase',
     send: function (s, m) {
       var b = CFG.firebaseUrl;
-      var meta = { name: s.name, email: s.email || '', type: s.type, last: m.text || (m.audio ? '[voice note]' : '[image]'), ts: m.ts, from: m.from };
+      // Same words as the admin dashboard (admin/README.md): kind customer|guest, from visitor|admin, id + time (ms).
+      // An anonymous guest has NO name (the dashboard shows "Guest"), a new visitor message reopens a resolved chat and adds 1 to the admin's unread count.
+      var kind = s.type === 'user' ? 'customer' : 'guest';
+      var meta = { name: kind === 'guest' ? '' : s.name, email: s.email || '', kind: kind, status: 'open', unread: { '.sv': { increment: 1 } }, last: m.text || (m.audio ? '[voice note]' : '[image]'), ts: m.ts, time: m.ts, from: 'visitor' };
+      var wire = Object.assign({}, m, { id: m.cid, time: m.ts, from: 'visitor' });
+      if (wire.reply) wire.reply = Object.assign({}, wire.reply, { from: wire.reply.from === 'user' ? 'visitor' : 'admin' });
       fetch(b + '/inbox/' + s.id + '.json', { method: 'PATCH', body: JSON.stringify(meta) }).catch(function () {});
-      return fetch(b + '/chats/' + s.id + '/messages.json', { method: 'POST', body: JSON.stringify(m) })
+      return fetch(b + '/chats/' + s.id + '/messages.json', { method: 'POST', body: JSON.stringify(wire) })
         .then(function (r) { if (!r.ok) throw new Error('send failed'); });
     },
-    listen: function (s, cb) {
+    listen: function (s, cb, reset) {
       if (!window.EventSource) return function () {};
       var es = new EventSource(CFG.firebaseUrl + '/chats/' + s.id + '/messages.json');
       function h(e) {
-        var d = json(e.data); if (!d || d.data == null) return;
+        var d = json(e.data); if (!d) return;
+        if (d.data == null) { if (d.path === '/' && reset) reset(); return; } // whole conversation gone (admin pressed Delete Chat)
         if (d.path === '/') { Object.keys(d.data).forEach(function (k) { cb(d.data[k]); }); }
         else if (d.path.split('/').filter(Boolean).length === 1) cb(d.data);
       }
@@ -450,7 +479,22 @@ textarea{font-size:16px}\
   var renderQ = false;
   function seenKey() { return 'vlc_seen_' + (session && session.id); }
 
+  // The dashboard writes { id, from:'admin'|'visitor', text, time }; this widget works with { cid, from:'agent'|'user', text, ts }. Convert once, here, so both always agree.
+  function norm(m) {
+    if (!m || typeof m !== 'object') return m;
+    if (!m.cid && m.id != null) m.cid = String(m.id);
+    if (!m.ts && m.time) m.ts = +m.time;
+    if (m.from === 'admin') m.from = 'agent'; else if (m.from === 'visitor') m.from = 'user';
+    if (m.reply && (m.reply.from === 'admin' || m.reply.from === 'visitor')) m.reply.from = m.reply.from === 'admin' ? 'agent' : 'user';
+    return m;
+  }
+  // The admin deleted this conversation: clear it from the screen (messages still being sent stay)
+  function resetMsgs() {
+    var keepP = {}; Object.keys(msgs).forEach(function (k) { if (msgs[k].pending) keepP[k] = msgs[k]; });
+    msgs = keepP; typing.classList.remove('on'); scheduleRender(); updateBadge();
+  }
   function addMsg(m) {
+    norm(m);
     if (!m || !m.cid || msgs[m.cid]) { if (m && msgs[m.cid] && m.pending === false) msgs[m.cid].pending = false; return; }
     if (!keep(m)) return;
     msgs[m.cid] = m;
@@ -523,7 +567,7 @@ textarea{font-size:16px}\
   function showChat() {
     gate.classList.add('off'); chat.classList.add('on');
     if (rc && !micOK()) endRec(false); syncBtns(); // mic only for signed-in members
-    if (!stop) { stop = T.listen(session, addMsg); }
+    if (!stop) { stop = T.listen(session, addMsg, resetMsgs); }
     render();
     LS.set(seenKey(), String(Date.now())); LS.del(WELCOME_KEY); badge.classList.remove('on'); fab.classList.remove('loop');
     // Only mouse/desktop users get the cursor placed for them. On phones and tablets the keyboard opens when the person TAPS the message box.
@@ -1035,7 +1079,7 @@ textarea{font-size:16px}\
     fab.classList.add('pulse');
     hintT2 = setTimeout(showHint, 5000);
     // Background listener so the unread badge works before the chat is opened
-    if (session) { stop = T.listen(session, addMsg); updateBadge(); }
+    if (session) { stop = T.listen(session, addMsg, resetMsgs); updateBadge(); }
   }
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
 
