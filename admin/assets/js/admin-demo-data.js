@@ -247,6 +247,139 @@
   }
   const CSORT = { recent: (a, b) => Date.parse(b.lastOrder) - Date.parse(a.lastOrder), spent: (a, b) => b.spent - a.spent, orders: (a, b) => b.orders - a.orders || b.spent - a.spent, name: (a, b) => a.name.localeCompare(b.name) };
 
+  /* ---------- Marketing (announcement bar) sample data ----------
+     Kept in the browser (key 'velantis_admin_demo_marketing') so the page remembers what you publish / save while you click around.
+     It never touches the shop. Disappears together with this file. */
+  const MK_KEY = 'velantis_admin_demo_marketing', MK_POS = ['top', 'bottom'], MK_SPEED = ['slow', 'normal', 'fast'];
+  const mkHex = v => { v = String(v || '').trim().replace(/^#/, ''); if (/^[0-9a-f]{3}$/i.test(v)) v = v.replace(/./g, c => c + c); return /^[0-9a-f]{6}$/i.test(v) ? '#' + v.toUpperCase() : ''; };
+  const mkLinkOk = h => !h || /^(https?:\/\/|\/|#|mailto:|tel:)/i.test(h);
+  function mkSeed() {
+    const h = [
+      ['Welcome to Velantis \u2014 timeless luxury watches, delivered across Nigeria', '', '', '#B98B43', 'Published', 1],
+      ['Free shipping on orders over \u20A650,000!', '', '', '#000000', 'Published', 6],
+      ['Limited time: 20% off on all watches!', '/shop.html', 'Shop now', '#D4AF37', 'Published', 9],
+      ['New Collection Now Live!', '/shop.html', 'Explore', '#1A1A1A', 'Saved', 14],
+      ['Shop Smart. Live Luxuriously.', '', '', '#ECE3DA', 'Saved', 19],
+      ['Black Friday Deals \u2013 Up to 40% OFF!', '/shop.html', 'Shop the sale', '#000000', 'Published', 24]
+    ].map((r, i) => ({ id: 'AN-' + (1001 + i), text: r[0], link: r[1], linkText: r[2], color: r[3], status: r[4], date: now - r[5] * DAY - (i * 37 + 11) * 60000 }));
+    return { liveId: 'AN-1001', publishedAt: now - 1 * DAY, settings: { defaultColor: '#000000', position: 'top', speed: 'normal' }, history: h, next: 1007 };
+  }
+  let MK = null;
+  const mkGet = () => { if (!MK) { try { MK = JSON.parse(localStorage.getItem(MK_KEY)); } catch (e) { } if (!MK || !Array.isArray(MK.history)) MK = mkSeed(); } return MK; };
+  const mkSave = () => { try { localStorage.setItem(MK_KEY, JSON.stringify(MK)); } catch (e) { } };
+  const mkLive = () => { const m = mkGet(), it = m.history.find(x => x.id === m.liveId); return it ? { id: it.id, text: it.text, link: it.link, linkText: it.linkText, color: it.color, publishedAt: m.publishedAt } : null; };
+  const mkBad = () => { const e = new Error('Admin API 422'); return e; };
+  function mkClean(b) {
+    b = b || {};
+    const o = { text: String(b.text || '').trim(), link: String(b.link || '').trim(), linkText: String(b.linkText || '').trim(), color: mkHex(b.color) };
+    if (!o.text || o.text.length > 100 || o.link.length > 200 || !mkLinkOk(o.link) || o.linkText.length > 20 || !o.color) throw mkBad();
+    return o;
+  }
+  function mkAdd(b, publish) {
+    const m = mkGet(), o = mkClean(b);
+    let it = m.history.find(x => x.text === o.text && x.link === o.link && x.linkText === o.linkText && x.color === o.color);   /* identical one: reuse it instead of adding a duplicate */
+    if (it) { m.history.splice(m.history.indexOf(it), 1); it.date = now; if (publish) it.status = 'Published'; }
+    else it = Object.assign({ id: 'AN-' + (m.next++), status: publish ? 'Published' : 'Saved', date: Date.now() }, o);
+    m.history.unshift(it);
+    if (publish) { m.liveId = it.id; m.publishedAt = Date.now(); }
+    mkSave();
+    return { live: mkLive(), item: Object.assign({}, it) };
+  }
+
+  /* ---------- Reviews sample data ----------
+     Kept in the browser (key 'velantis_admin_demo_reviews_v2') so the page remembers what you approve / delete while you click around.
+     It never reads or writes the shop's own review storage. Disappears together with this file.
+     type 'product' = a review of one watch (pid = the watch), type 'site' = a review of the website (shown on the homepage). */
+  const RV_KEY = 'velantis_admin_demo_reviews_v2', RV_STATUS = ['pending', 'approved', 'deleted'];
+  /* PLACEHOLDER for the backend developer:
+     a PRODUCT review can be written by a GUEST (no account, reviewerType 'guest', customerId null) or by a CUSTOMER (has an account, reviewerType 'customer', customerId set).
+     a WEBSITE review ('site') can only be written by a CUSTOMER.
+     In this sample data the names below are the guests. A guest who gives no name is saved as 'Guest User' and shows as Anonymous. */
+  const GUESTS = ['Guest User', 'Aisha Bello', 'Funke Adeyemi', 'Segun Ogunleye'];
+  function rvSeed() {
+    const R = [
+      /* type, name, city, rating, title, text, status, minutes ago, watch id */
+      ['product', 'David Emmanuel', 'Lagos', 5, '', 'Absolutely stunning watch! The quality is top-notch and delivery was super fast. VELANTIS never disappoints.', 'pending', 2 * 1440 + 95, 1],
+      ['site', 'James Adekunle', 'Abuja', 5, '', 'VELANTIS is a premium brand. The design, delivery and customer service are just perfect.', 'approved', 3 * 1440 + 40, 0],
+      ['product', 'Halima Rabiu', 'Kaduna', 4, 'Looks far more expensive', 'Clean dial and a very comfortable strap. I wear it to work every day and keep getting asked where it is from.', 'pending', 190, 4],
+      ['product', 'Aisha Bello', 'Kano', 4, 'Great everyday watch', 'Lovely finish and the strap is soft. It is a little larger than I expected but I really like it.', 'pending', 1 * 1440 + 310, 9],
+      ['site', 'Chioma Okafor', 'Port Harcourt', 5, '', 'I ordered on Monday and it arrived on Thursday. The packaging already felt like a gift.', 'pending', 1 * 1440 + 640, 0],
+      ['product', 'Tunde Alabi', 'Ibadan', 3, 'Good, not perfect', 'Looks great but the strap was stiff at first. Support helped me adjust it and it is fine now.', 'approved', 6 * 1440 + 120, 25],
+      ['product', 'Ngozi Eze', 'Enugu', 5, 'Worth every naira', 'The finish is clean, it feels solid and it keeps good time. I have already ordered a second one for my brother.', 'approved', 8 * 1440 + 20, 7],
+      ['site', 'Ibrahim Sani', 'Kano', 4, '', 'Easy to shop and the watch matched the photos. I would love to see more payment options.', 'approved', 11 * 1440 + 200, 0],
+      ['product', 'Funke Adeyemi', 'Lagos', 2, 'Colour was different', 'The dial looks a little different from the pictures online. Customer service was polite about it though.', 'pending', 13 * 1440 + 55, 21],
+      ['product', 'Emeka Nwosu', 'Benin City', 5, 'A gift she loved', 'Bought it for my wife and she has not taken it off since. Great packaging too.', 'approved', 16 * 1440 + 400, 2],
+      ['site', 'Blessing Udo', 'Akure', 5, '', 'Beautiful website and the live chat answered me in minutes. Highly recommended.', 'approved', 19 * 1440 + 15, 0],
+      ['product', 'Segun Ogunleye', 'Lagos', 1, 'Scratch on the case', 'Mine arrived with a small scratch on the case. I am still waiting for a replacement to be arranged.', 'pending', 22 * 1440 + 300, 10],
+      ['site', 'Chidi Kalu', 'Enugu', 5, '', 'Buy cheap followers and watches on my page!!! Click the link in my bio for 90% off everything.', 'deleted', 24 * 1440 + 90, 0],
+      ['product', 'Zainab Musa', 'Abuja', 4, 'Elegant and light', 'Very elegant and light on the wrist. The gold tone is not too loud, which is exactly what I wanted.', 'approved', 27 * 1440 + 250, 16],
+      ['product', 'Kemi Lawal', 'Lagos', 5, 'Bold in the best way', 'The case has real presence and the strap is excellent. People notice it as soon as I walk in.', 'approved', 40 * 1440 + 60, 12],
+      ['site', 'Yusuf Danjuma', 'Kano', 4, '', 'Smooth checkout and fast delivery to Kano. The watch box is lovely.', 'approved', 52 * 1440 + 180, 0],
+      ['product', 'Adaeze Ibe', 'Port Harcourt', 5, 'Timeless', 'Simple, silver and exactly as pictured. It goes with everything I own.', 'approved', 66 * 1440 + 30, 6],
+      ['product', 'Guest User', '', 4, 'Nice watch, but the strap feels a bit loose', 'Nice watch, but the strap feels a bit loose. Otherwise it looks great for the price.', 'pending', 5 * 1440 + 30, 3],
+      ['product', 'Guest User', '', 5, '', 'Absolutely stunning watch. Worth every naira.', 'approved', 9 * 1440 + 200, 5],
+      ['product', 'Femi Taiwo', 'Ibadan', 3, 'Okay for the price', 'Does the job and looks fine. I expected the strap holes to be a bit more finished.', 'deleted', 74 * 1440 + 500, 14]
+    ];
+    return { next: R.length + 1001, items: R.map((r, i) => ({ id: 'RV-' + (1001 + i), type: r[0], name: r[1], city: r[2], reviewerType: GUESTS.indexOf(r[1]) < 0 || r[0] === 'site' ? 'customer' : 'guest', customerId: GUESTS.indexOf(r[1]) < 0 || r[0] === 'site' ? 'CU-' + (2001 + i) : null, verified: GUESTS.indexOf(r[1]) < 0 || r[0] === 'site', rating: r[3], title: r[4], text: r[5], status: r[6], date: Date.now() - r[7] * 60000, pid: r[8] || 0 })) };
+  }
+  let RV = null;
+  const rvGet = () => { if (!RV) { try { RV = JSON.parse(localStorage.getItem(RV_KEY)); } catch (e) { } if (!RV || !Array.isArray(RV.items)) RV = rvSeed(); } return RV; };
+  const rvSave = () => { try { localStorage.setItem(RV_KEY, JSON.stringify(RV)); } catch (e) { } };
+  const rvOut = r => {
+    const o = { id: r.id, type: r.type, name: r.name, city: r.city, reviewerType: r.type === 'site' ? 'customer' : (r.reviewerType || (r.verified === false ? 'guest' : 'customer')), customerId: r.customerId || null, verified: !!r.verified, rating: r.rating, title: r.title, text: r.text, status: r.status, date: r.date };
+    if (r.type === 'product' && byId[r.pid]) o.product = { id: r.pid, name: byId[r.pid].name, image: byId[r.pid].img };
+    return o;
+  };
+  const rvCount = list => ({ all: list.filter(r => r.status !== 'deleted').length, pending: list.filter(r => r.status === 'pending').length, approved: list.filter(r => r.status === 'approved').length, deleted: list.filter(r => r.status === 'deleted').length });
+  const RV_SORT = { new: (a, b) => b.date - a.date, old: (a, b) => a.date - b.date, high: (a, b) => b.rating - a.rating || b.date - a.date, low: (a, b) => a.rating - b.rating || b.date - a.date };
+  const RV_ALL = () => rvGet().items;
+  const rvFind = id => { const r = rvGet().items.find(x => x.id === id); if (!r) throw new Error('Admin API 404'); return r; };
+
+  /* ---------- LIVE CHAT SAMPLE DATA (Live Chat page) ----------
+     42 conversations (31 from customers, 11 from guests). The first 6 are hand-made; the rest are generated.
+     Kept in the browser (key 'velantis_admin_demo_chats_v1') so the page remembers what you send, resolve and delete
+     while you click around. It never reads or writes anything the shop stores. Disappears together with this file.
+     kind 'customer' = has an account (verified), kind 'guest' = anonymous visitor (name is '' unless they typed one).
+     Message from: 'visitor' | 'admin'.  unread = visitor messages the admin has not opened yet. */
+  const LC_KEY = 'velantis_admin_demo_chats_v1', LC_STATUS = ['open', 'resolved'], MIN = 6e4;
+  function lcSeed() {
+    let mn = 0;
+    const msg = ([from, text, mins]) => ({ id: 'M-' + (++mn), from: from === 'a' ? 'admin' : 'visitor', text, time: now - mins * MIN });
+    /* id, kind, name, email, status, unread, [from (v = visitor, a = admin), text, minutes ago] */
+    const H = [
+      ['LC-7842', 'guest',    '',               '',                           'open', 1, [['v', 'Is this watch water resistant?', 5], ['a', 'Yes, it is water resistant. You can wear it in light rain and while washing hands.', 4], ['v', 'Thanks! \u{1F64F}', 2]]],
+      ['LC-7841', 'customer', 'James Adekunle', 'james.adekunle@example.com', 'open', 2, [['v', 'Hello, I am looking at the Classic Steel.', 52], ['v', 'Do you have this in silver?', 47]]],
+      ['LC-7840', 'guest',    '',               '',                           'open', 1, [['v', 'What\u2019s the delivery time?', 75]]],
+      ['LC-7839', 'customer', 'Mary Johnson',   'mary.johnson@example.com',   'open', 0, [['v', 'Can I return this product?', 109]]],
+      ['LC-7838', 'guest',    '',               '',                           'open', 0, [['v', 'Is there a discount?', 200]]],
+      ['LC-7837', 'customer', 'Daniel Okafor',  'daniel.okafor@example.com',  'open', 0, [['v', 'Hello, I ordered the Sport Pro last week. Has it shipped?', 310], ['a', 'Hi Daniel! Yes, it shipped yesterday and should reach you tomorrow.', 296], ['v', 'Thank you!', 275]]]
+    ];
+    const NAMES = ['Blessing Eze', 'Samuel Okeke', 'Ngozi Adeyemi', 'Ibrahim Musa', 'Funke Alade', 'Chukwuemeka Nwosu', 'Aisha Bello', 'Tobi Ogunleye', 'Kelechi Obi', 'Zainab Yusuf', 'Emeka Okoro', 'Temitope Ajayi', 'Grace Ibe', 'Segun Balogun', 'Halima Sani', 'Victor Nnamdi', 'Yetunde Fashola', 'David Okon', 'Precious Udoh', 'Ayo Adewale', 'Mariam Lawal', 'Obinna Eze', 'Damilola Ojo', 'Ruth Ekanem', 'Chioma Okafor', 'Kemi Lawal', 'Tunde Alabi', 'Adaeze Ibe'];
+    const ASK = ['Do you ship outside Lagos?', 'Is the Riviera Gold still in stock?', 'How long does the warranty last?', 'Can I pay on delivery?', 'Do you have a size guide for the straps?', 'Can I change the delivery address?', 'Is the Noir Chrono available in black?', 'Do you offer gift wrapping?', 'My order has not arrived yet.', 'Can I exchange it for a different colour?', 'Which watch would you recommend as a gift?', 'Is the Sport Pro waterproof?', 'Do you accept bank transfer?', 'How do I track my order?', 'Do you do engraving?'];
+    const ANS = ['Yes, we deliver nationwide. Lagos takes 1 to 2 days and other states 2 to 4 days.', 'Yes, it is available. Would you like me to help you place the order?', 'The warranty covers 12 months from the delivery date.', 'We accept Paystack, Flutterwave and bank transfer. Pay on delivery is not available yet.', 'Of course. The strap size is on each product page, under details.', 'Please send me your order number and the new address and I will update it.', 'Let me check that for you. One moment please.', 'Yes, we can gift wrap it for free. Just tell us at checkout.', 'I am sorry about the delay. Please share your order number so I can check it right away.', 'Yes, within 7 days of delivery, as long as the watch is unworn.'];
+    const THX = ['Thanks!', 'Thank you so much.', 'Great, thank you.', 'Perfect, thanks for your help.', 'Okay, noted. Thanks!'];
+    const r = rng(4242), pick = a => a[Math.floor(r() * a.length)];
+    let ci = 0;
+    for (let i = 0; i < 36; i++) {
+      const guest = i % 9 === 2 || i % 9 === 6, age = Math.round(400 + i * 1100 + r() * 300), thanks = r() < .65;
+      const m = [['v', pick(ASK), age], ['a', pick(ANS), age - 2 - Math.round(r() * 7)]];
+      if (thanks) m.push(['v', pick(THX), age - 15 - Math.round(r() * 20)]);
+      const name = guest ? '' : NAMES[ci++ % NAMES.length];
+      H.push(['LC-' + (7836 - i), guest ? 'guest' : 'customer', name, guest ? '' : name.toLowerCase().replace(/[^a-z ]/g, '').replace(' ', '.') + '@example.com', age < 1440 && !thanks ? 'open' : 'resolved', 0, m]);
+    }
+    const items = H.map((h, i) => ({ id: h[0], kind: h[1], name: h[2], email: h[3], customerId: h[1] === 'customer' ? 'CU-' + (3001 + i) : null, status: h[4], unread: h[5], messages: h[6].map(msg) }));
+    return { next: mn, items };
+  }
+  let LC = null;
+  const lcGet = () => { if (!LC) { try { LC = JSON.parse(localStorage.getItem(LC_KEY)); } catch (e) { } if (!LC || !Array.isArray(LC.items)) LC = lcSeed(); } return LC; };
+  const lcSave = () => { try { localStorage.setItem(LC_KEY, JSON.stringify(LC)); } catch (e) { } };
+  const lcAll = () => lcGet().items;
+  const lcLast = c => c.messages[c.messages.length - 1];
+  const lcFind = id => { const c = lcAll().find(x => x.id === id); if (!c) throw new Error('Admin API 404'); return c; };
+  const lcOut = c => { const m = lcLast(c); return { id: c.id, kind: c.kind, name: c.name || '', customerId: c.customerId || null, email: c.email || '', verified: c.kind === 'customer', status: c.status, unread: c.unread, lastMessage: { text: m.text, from: m.from, time: m.time }, started: c.messages[0].time, updated: m.time }; };
+  const lcCounts = list => ({ all: list.length, unread: list.filter(c => c.unread > 0).length, open: list.filter(c => c.status === 'open').length, resolved: list.filter(c => c.status === 'resolved').length, customers: list.filter(c => c.kind === 'customer').length, guests: list.filter(c => c.kind === 'guest').length });
+  const LC_FILTER = { all: () => true, unread: c => c.unread > 0, open: c => c.status === 'open', resolved: c => c.status === 'resolved', customers: c => c.kind === 'customer', guests: c => c.kind === 'guest' };
+
   const api = {
     admin: { name: 'Gbolly', role: 'Store owner', initial: 'G' },
     store: { online: true, url: '/index.html' },
@@ -652,7 +785,66 @@
       };
     },
 
-    badges() { return { orders: 6, chat: 3 }; },
+    marketing() { const m = mkGet(); return { live: mkLive(), settings: Object.assign({}, m.settings), history: m.history.map(x => Object.assign({}, x)) }; },
+    publishAnnouncement(b) { return mkAdd(b, true); },
+    saveAnnouncement(b) { return mkAdd(b, false); },
+    stopAnnouncement() { const m = mkGet(); m.liveId = null; mkSave(); return { live: null }; },
+    deleteAnnouncement(id) {
+      const m = mkGet(), i = m.history.findIndex(x => x.id === id);
+      if (i < 0) throw new Error('Admin API 404');
+      m.history.splice(i, 1); if (m.liveId === id) m.liveId = null; mkSave();
+      return { deleted: 1 };
+    },
+    updateMarketingSettings(b) {
+      const m = mkGet(); b = b || {};
+      const c = mkHex(b.defaultColor);
+      if (!c || MK_POS.indexOf(b.position) < 0 || MK_SPEED.indexOf(b.speed) < 0) throw mkBad();
+      m.settings = { defaultColor: c, position: b.position, speed: b.speed }; mkSave();
+      return Object.assign({}, m.settings);
+    },
+
+    /* Reviews page list. query = { range, status, type, rating, q, sort, page, pageSize }
+       status: all (= pending + approved) | pending | approved | deleted.  counts are for the chosen range + type + rating + search, totals for the range only. */
+    reviews(query) {
+      const o = query || {}, size = Math.max(1, +o.pageSize || 6), q = String(o.q || '').toLowerCase().trim();
+      const inR = RV_ALL().filter(r => Date.now() - r.date <= (RANGE_MS[o.range] || RANGE_MS['30d']));
+      const hay = r => [r.name, r.city, r.title, r.text, r.id, r.type === 'product' && byId[r.pid] ? byId[r.pid].name : ''].join(' ').toLowerCase();
+      const base = inR.filter(r => (!o.type || r.type === o.type) && (!o.rating || r.rating === +o.rating) && (!q || hay(r).includes(q)));
+      const list = base.filter(r => o.status === 'pending' || o.status === 'approved' || o.status === 'deleted' ? r.status === o.status : r.status !== 'deleted').sort(RV_SORT[o.sort] || RV_SORT.new);
+      const pages = Math.max(1, Math.ceil(list.length / size)), page = Math.min(pages, Math.max(1, +o.page || 1));
+      return { items: list.slice((page - 1) * size, page * size).map(rvOut), total: list.length, page, pageSize: size, counts: rvCount(base), totals: rvCount(inR) };
+    },
+    setReviewStatus(id, status) {
+      if (RV_STATUS.indexOf(status) < 0) throw new Error('Admin API 422');
+      const r = rvFind(id); r.status = status; rvSave(); return rvOut(r);
+    },
+    deleteReview(id) {
+      const m = rvGet(), r = rvFind(id); m.items.splice(m.items.indexOf(r), 1); rvSave(); return { deleted: 1 };
+    },
+
+    /* Live Chat page (see the endpoints in admin-api.js).
+       chats(query) = { filter: all | unread | open | resolved | customers | guests, q, pageSize }  -> the conversation list + the 4 number cards. */
+    chats(query) {
+      const o = query || {}, q = String(o.q || '').toLowerCase().trim(), size = Math.max(1, +o.pageSize || 50), all = lcAll();
+      const hay = c => [c.name || 'Guest', c.id, c.email].concat(c.messages.map(m => m.text)).join(' ').toLowerCase();
+      const found = all.filter(c => !q || hay(c).includes(q));
+      const list = found.filter(LC_FILTER[o.filter] || LC_FILTER.all).sort((a, b) => lcLast(b).time - lcLast(a).time);
+      const n = lcCounts(all);
+      return { items: list.slice(0, size).map(lcOut), total: list.length, counts: lcCounts(found),
+        stats: { total: n.all, customers: n.customers, guests: n.guests, active: all.filter(c => c.status === 'open' && c.unread > 0).length, delta: { total: 12, customers: 8, guests: 15 }, compareLabel: 'vs last 30 days' } };
+    },
+    chat(id) { const c = lcFind(id); return Object.assign(lcOut(c), { messages: c.messages.map(m => Object.assign({}, m)) }); },
+    sendChatMessage(id, text) {
+      const t = String(text || '').trim(); if (!t || t.length > 1000) throw new Error('Admin API 422');
+      const c = lcFind(id), m = { id: 'M-' + (++lcGet().next), from: 'admin', text: t, time: Date.now() };
+      c.messages.push(m); c.unread = 0; c.status = 'open'; lcSave();
+      return { message: Object.assign({}, m), chat: lcOut(c) };
+    },
+    markChatRead(id) { const c = lcFind(id); if (c.unread) { c.unread = 0; lcSave(); } return { id: c.id, unread: 0 }; },
+    setChatStatus(id, status) { if (LC_STATUS.indexOf(status) < 0) throw new Error('Admin API 422'); const c = lcFind(id); c.status = status; lcSave(); return lcOut(c); },
+    deleteChat(id) { const m = lcGet(), c = lcFind(id); m.items.splice(m.items.indexOf(c), 1); lcSave(); return { deleted: 1 }; },
+
+    badges() { return { orders: 6, chat: lcAll().filter(c => c.unread > 0).length, reviews: RV_ALL().filter(r => r.status === 'pending').length }; },
 
     search(q) {
       q = (q || '').toLowerCase().trim(); if (!q) return [];

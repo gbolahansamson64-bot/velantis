@@ -19,11 +19,9 @@
     { id: 'analytics', label: 'Analytics',     icon: 'chart',     href: '/admin/admin-analytics.html', built: true },
     { id: 'reports',   label: 'Reports',       icon: 'report',    href: '/admin/admin-reports.html',   built: true },
     { id: 'live',      label: 'Live Visitors', icon: 'pulse',     href: '/admin/admin-live-visitors.html', built: true, dot: true },
-    { id: 'marketing', label: 'Marketing',     icon: 'megaphone', href: '/admin/admin-marketing.html' },
-    { id: 'discounts', label: 'Discounts',     icon: 'percent',   href: '/admin/admin-discounts.html' },
-    { id: 'content',   label: 'Content',       icon: 'file',      href: '/admin/admin-content.html' },
-    { id: 'reviews',   label: 'Reviews',       icon: 'star',      href: '/admin/admin-reviews.html' },
-    { id: 'chat',      label: 'Live Chat',     icon: 'chat',      href: '/admin/admin-live-chat.html',     badge: 'chat' },
+    { id: 'marketing', label: 'Marketing',     icon: 'megaphone', href: '/admin/admin-marketing.html', built: true },
+    { id: 'reviews',   label: 'Reviews',       icon: 'star',      href: '/admin/admin-reviews.html', built: true, badge: 'reviews' },
+    { id: 'chat',      label: 'Live Chat',     icon: 'chat',      href: '/admin/admin-live-chat.html', built: true, badge: 'chat' },
     { id: 'settings',  label: 'Settings',      icon: 'gear',      href: '/admin/admin-settings.html' }
   ];
 

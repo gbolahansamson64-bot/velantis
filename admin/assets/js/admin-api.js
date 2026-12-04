@@ -136,9 +136,74 @@
          visitors[{ id, name?, city, country, device:'Phone'|'Computer'|'Tablet', browser?, source, stage, page(path), pageLabel, since(ms: when they arrived) }],
          sources[{ label, pct }], devices[{ label, pct }], pages[{ label, n }] } */
     getLiveVisitors: () => get('/live-visitors', d => d.live()),
+    /* GET /api/admin/marketing  ->  the Marketing page (announcement bar):
+       { live: null | { id, text, link, linkText, color, publishedAt(ms) }   (the announcement showing on the shop right now; null = the bar is hidden),
+         settings: { defaultColor('#RRGGBB'), position('top'|'bottom'), speed('slow'|'normal'|'fast') },
+         history: [{ id, text, link, linkText, color('#RRGGBB'), status('Published'|'Saved'), date(ms) }]  (newest first; 'Published' = it has been live at least once, 'Saved' = kept but never published) }
+       The shop reads the live one from the PUBLIC endpoint GET /api/announcement (no login), see announcement.js (ANNOUNCEMENT_URL):
+       { active, text, link, linkText, bg, position, speed }  = live + settings merged; when nothing is live answer { active: false }. */
+    getMarketing: () => get('/marketing', d => d.marketing()),
+    /* POST /api/admin/marketing/announcements/publish  body { text, link, linkText, color }  ->  { live, item }   (same shapes as above)
+       Puts the announcement on the shop (it replaces the one that is live) and records it in history as 'Published'.
+       Rules: text 1 to 100 characters (trimmed); link '' or starting with https:// http:// / # mailto: tel:  (max 200); linkText max 20 characters (the shop shows 'Learn more' when it is empty);
+       color #RGB or #RRGGBB (store it as #RRGGBB). Answer 422 when a value is not allowed.
+       Tip: when an identical announcement (same text, link, linkText, color) is already in history, update that entry instead of adding a duplicate. */
+    publishAnnouncement: body => send('POST', '/marketing/announcements/publish', body, d => d.publishAnnouncement(body)),
+    /* POST /api/admin/marketing/announcements  body = same as publish  ->  { live, item }   Saves it to history as 'Saved' WITHOUT putting it on the shop (an entry that was already 'Published' stays 'Published'). Same 422 rules. */
+    saveAnnouncement: body => send('POST', '/marketing/announcements', body, d => d.saveAnnouncement(body)),
+    /* DELETE /api/admin/marketing/announcement  ->  { live: null }   Takes the live announcement down (the bar disappears from the shop). It stays in history. */
+    stopAnnouncement: () => send('DELETE', '/marketing/announcement', null, d => d.stopAnnouncement()),
+    /* DELETE /api/admin/marketing/announcements/:id  ->  { deleted: 1 }   Removes it from history. If it is the live one it is taken down too. Answer 404 when it does not exist. */
+    deleteAnnouncement: id => send('DELETE', '/marketing/announcements/' + encodeURIComponent(id), null, d => d.deleteAnnouncement(id)),
+    /* PUT /api/admin/marketing/settings  body { defaultColor, position, speed }  ->  the saved settings (same shape as settings above)
+       position and speed also apply to the announcement that is live now. Answer 422 when a value is not allowed. */
+    updateMarketingSettings: body => send('PUT', '/marketing/settings', body, d => d.updateMarketingSettings(body)),
+    /* GET /api/admin/reviews?range=&status=&type=&rating=&q=&sort=&page=&pageSize=  ->  { items[], total, page, pageSize, counts{ all, pending, approved, deleted }, totals{ all, pending, approved, deleted } }
+       The Reviews page. Two kinds of review come through here: type 'product' (a review of one watch, written on the product's reviews page)
+       and type 'site' (a review of the website, shown in the homepage reviews slider).
+       range: today | 7d | 30d | 90d, filters by the date the review was submitted.
+       status: all | pending | approved | deleted.  'all' means pending + approved (a deleted review is only listed on the Deleted tab).
+       type: product | site (empty = both).  rating: 1..5 (empty = every rating).  sort: new | old | high | low.  q matches name, city, title, text and product name.
+       counts = the tab numbers for the chosen range + type + rating + q, so the tabs always add up.  totals = the numbers for the chosen range only. The page also asks for type=product and type=site with pageSize=1 and uses their 'total' for the two number cards (Product Reviews / Website Reviews) and 'counts' of the unfiltered call for the tab numbers.
+       each item: { id, type('product'|'site'), name, city, avatar?(url), reviewerType('customer'|'guest'), customerId?(string, only for a customer, null for a guest), verified(bool, true for a customer), rating(1-5), title?, text,
+                    status('pending'|'approved'|'deleted'), date(ms), product?: { id, name, image } (only when type is 'product') }
+       WHO CAN REVIEW: a PRODUCT review (type 'product') can be written by a GUEST (no account: reviewerType 'guest', customerId null, name may be empty -> send 'Guest User') or by a CUSTOMER (has an account: reviewerType 'customer', customerId set).
+       A WEBSITE review (type 'site') can only be written by a CUSTOMER, so reviewerType is always 'customer' there. The page shows a 'Guest' tag for guests.
+       Only reviews with status 'approved' may be shown on the shop. New reviews from the shop must be saved as 'pending'. */
+    getReviews: query => get('/reviews?' + qs(query), d => d.reviews(query)),
+    /* PATCH /api/admin/reviews/:id/status  body { status: 'approved'|'pending'|'deleted' }  ->  the updated review (same shape as an item above)
+       Approve = 'approved'.  Unpublish (take it off the website) and Restore (undo a delete) = 'pending'.  Delete = 'deleted' (soft delete: it stays in the Deleted tab).
+       Answer 404 when the review does not exist and 422 when the status is not allowed. */
+    setReviewStatus: (id, status) => send('PATCH', '/reviews/' + encodeURIComponent(id) + '/status', { status }, d => d.setReviewStatus(id, status)),
+    /* DELETE /api/admin/reviews/:id  ->  { deleted: 1 }   "Delete forever" (only offered on the Deleted tab). Answer 404 when it does not exist. */
+    deleteReview: id => send('DELETE', '/reviews/' + encodeURIComponent(id), null, d => d.deleteReview(id)),
+    /* GET /api/admin/chats?filter=&q=&pageSize=  ->  the Live Chat page: the conversation list + the 4 number cards
+       { items[], total, counts{ all, unread, open, resolved, customers, guests }, stats{ total, customers, guests, active, delta{ total, customers, guests }, compareLabel } }
+       filter: all | unread | open | resolved | customers | guests (empty = all).  q matches the visitor's name, the chat id (LC-7842), the email and the message text.
+       Newest activity first.  pageSize = how many items to return (default 50); 'total' is how many match, so the page can offer \"Show more\".
+       counts = the numbers shown in the filter menu, for the chosen q only.  stats = the 4 number cards (they ignore filter and q):
+       total / customers / guests = how many conversations there are, active = OPEN conversations with at least 1 unread visitor message (waiting for a reply),
+       delta = % change in chats started in the last 30 days compared with the 30 days before, compareLabel = the words next to it.
+       each item: { id('LC-7842'), kind('customer'|'guest'), name ('' for an anonymous guest: the page shows 'Guest'), customerId?(null for a guest), email('' for a guest), verified(true for a customer),
+                    status('open'|'resolved'), unread(number of visitor messages the admin has not opened), lastMessage{ text, from('visitor'|'admin'), time(ms) }, started(ms), updated(ms) }
+       The page asks again every 5 seconds. A backend with WebSocket / Server-Sent Events can push the same objects instead. */
+    getChats: query => get('/chats?' + qs(query), d => d.chats(query)),
+    /* GET /api/admin/chats/:id  ->  one conversation: the same fields as an item above, plus messages[{ id, from('visitor'|'admin'), text, time(ms) }] (oldest first). Answer 404 when it does not exist. */
+    getChat: id => get('/chats/' + encodeURIComponent(id), d => d.chat(id)),
+    /* POST /api/admin/chats/:id/messages  body { text }  ->  { message{ id, from:'admin', text, time }, chat }  (chat = the updated list item)
+       text 1 to 1000 characters after trimming, answer 422 otherwise. Sending also reopens a 'resolved' chat and counts as reading it (unread becomes 0).
+       The visitor must receive the message on the shop's chat widget. Answer 404 when the chat does not exist. */
+    sendChatMessage: (id, text) => send('POST', '/chats/' + encodeURIComponent(id) + '/messages', { text }, d => d.sendChatMessage(id, text)),
+    /* POST /api/admin/chats/:id/read  ->  { id, unread: 0 }   Called when the admin opens a conversation. Answer 404 when it does not exist. */
+    markChatRead: id => send('POST', '/chats/' + encodeURIComponent(id) + '/read', null, d => d.markChatRead(id)),
+    /* PATCH /api/admin/chats/:id/status  body { status: 'open'|'resolved' }  ->  the updated list item.  \"Mark as Resolved\" sends 'resolved'. A new message from the visitor should set it back to 'open'.
+       Answer 404 when it does not exist and 422 when the status is not allowed. */
+    setChatStatus: (id, status) => send('PATCH', '/chats/' + encodeURIComponent(id) + '/status', { status }, d => d.setChatStatus(id, status)),
+    /* DELETE /api/admin/chats/:id  ->  { deleted: 1 }   Permanently deletes the conversation and its messages (the page asks \"Are you sure?\" first). Answer 404 when it does not exist. */
+    deleteChat: id => send('DELETE', '/chats/' + encodeURIComponent(id), null, d => d.deleteChat(id)),
     /* GET /api/admin/notifications  ->  [{ id, type, title, text, time(ms), unread }] */
     getNotifications: () => get('/notifications', d => d.notifications()),
-    /* GET /api/admin/nav-badges  ->  { orders, chat } */
+    /* GET /api/admin/nav-badges  ->  { orders, chat, reviews }   (reviews = how many are waiting for approval, i.e. status 'pending', whatever the date range) */
     getNavBadges: () => get('/nav-badges', d => d.badges()),
     /* GET /api/admin/search?q=...  ->  [{ type, label, sub, href, img? }] */
     search: q => get('/search?q=' + encodeURIComponent(q), d => d.search(q)),

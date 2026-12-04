@@ -99,7 +99,7 @@ window.VelantisCart=window.VelantisCart||(()=>{
    <div class="acc">
     <button id="accountBtn" aria-label="Account" aria-haspopup="true"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span class="acc-txt"><small id="accHi">Welcome</small><b id="accNm">Sign in / Register</b></span></button>
     <div class="acc-dd" role="menu">
-     <div class="acc-user"><span class="acc-av" id="accAv" aria-hidden="true"></span><p class="acc-hello">Welcome back,<b id="accWho"></b></p></div>
+     <div class="acc-user"><span class="acc-av" id="accAv" aria-hidden="true"></span><p class="acc-hello">Welcome back,<b><span id="accWho"></span><i class="acc-ver" role="img" aria-label="Verified account" title="Verified account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="m7.5 12.4 3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></b></p></div>
      <a class="acc-signin" href="login.html" role="menuitem">Sign in</a>
      <a class="acc-reg" href="login.html#signup" role="menuitem">Register</a>
      <span class="acc-line"></span>

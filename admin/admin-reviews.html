@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Reviews | Velantis Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/images/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
+<meta name="theme-color" content="#0e0d0c">
+<!-- light is the default; if dark mode was chosen earlier, switch it on before the page paints (no flash) -->
+<script>try{if(localStorage.getItem('velantis_admin_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<style>
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/cormorant-garamond-latin.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/jost-latin.woff2) format('woff2')}
+</style>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/jost-latin.woff2" crossorigin>
+<!-- shared admin styles first, then the styles that only the Reviews page needs -->
+<link rel="stylesheet" href="/admin/assets/css/admin.css">
+<link rel="stylesheet" href="/admin/assets/css/admin-reviews.css">
+<!-- light / dark colours: always last so it can override the styles above -->
+<link rel="stylesheet" href="/admin/assets/css/admin-theme.css">
+</head>
+<body class="adm-body" data-page="reviews">
+<a class="skip" href="#admMain">Skip to content</a>
+
+<div class="adm">
+  <!-- sidebar + top bar are built by admin-shell.js so every admin page shares them -->
+  <aside class="adm-sb" id="admSidebar" aria-label="Sidebar"></aside>
+
+  <div class="adm-main">
+    <header class="adm-top" id="admTop"></header>
+
+    <main class="adm-content" id="admMain">
+      <div class="rv-head">
+        <div>
+          <h1>Reviews</h1>
+          <p class="ov-sub">Review and moderate customer feedback from your website.</p>
+        </div>
+        <div class="range" id="rvRangeDd">
+          <span class="sr" id="rvRangeLbl">Date range</span>
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <!-- our own dropdown (same as the Orders page) -->
+          <button type="button" class="dd-btn" id="rvRange" aria-haspopup="listbox" aria-expanded="false" aria-controls="rvRangeMenu" aria-labelledby="rvRangeLbl rvRangeVal"><span id="rvRangeVal">Last 30 days</span></button>
+          <ul class="pop dd-menu" id="rvRangeMenu" role="listbox" tabindex="-1" aria-labelledby="rvRangeLbl" hidden>
+            <li role="option" id="rvR-today" data-v="today">Today</li>
+            <li role="option" id="rvR-7d" data-v="7d">Last 7 days</li>
+            <li role="option" id="rvR-30d" data-v="30d">Last 30 days</li>
+            <li role="option" id="rvR-90d" data-v="90d">Last 90 days</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="alert" id="rvError" role="alert" hidden>The reviews could not be loaded. Check admin-api.js and try again.</p>
+
+      <!-- A. two number cards: product reviews (guests + customers) and website reviews (customers only). Each one opens its list. -->
+      <section class="rv-kpis" id="rvKpis" aria-label="Review types"></section>
+
+      <!-- B. tabs (status | type), search, filter -->
+      <div class="rv-bar">
+        <div class="rv-tabs" id="rvTabs" role="tablist" aria-label="Show reviews"></div>
+        <div class="rv-tools">
+          <label class="rv-search"><span class="sr">Search reviews</span>
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="rvSearch" type="search" placeholder="Search reviews…" autocomplete="off">
+          </label>
+          <div class="rel rv-filter">
+            <button type="button" class="rv-fbtn" id="rvFilterBtn" aria-haspopup="true" aria-expanded="false" aria-controls="rvFilter">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 3H2l8 9.46V19l4 2v-8.54z"/></svg>Filter<span class="rv-fn" id="rvFilterN" hidden>1</span>
+            </button>
+            <div class="pop rv-fpop" id="rvFilter" hidden>
+              <div class="rv-fhead"><b>Filter reviews</b><button type="button" class="link" id="rvFilterClear">Clear</button></div>
+              <p class="rv-flabel">Rating</p>
+              <div class="rv-chips" id="rvRatings"></div>
+              <p class="rv-flabel">Sort by</p>
+              <div class="rv-chips" id="rvSorts"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- shows up when one or more rows are ticked -->
+      <div class="rv-bulk" id="rvBulk" hidden>
+        <b id="rvBulkN"></b>
+        <div class="rv-bulk-b" id="rvBulkAct"></div>
+        <button type="button" class="link" id="rvBulkClear">Clear selection</button>
+      </div>
+
+      <!-- C. the reviews table -->
+      <section class="rv-card" id="rvList" aria-label="Reviews" aria-live="polite"></section>
+
+      <div class="rv-foot">
+        <p id="rvShowing" aria-live="polite"></p>
+        <nav class="rv-pager" id="rvPager" aria-label="Pagination"></nav>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- "View" pop-up: the whole review in one place -->
+<dialog class="rv-vw" id="rvView" aria-labelledby="rvViewT">
+  <div class="rv-vw-in">
+    <button type="button" class="rv-vw-x" id="rvViewX" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <div id="rvViewBody"></div>
+  </div>
+</dialog>
+
+<!-- "Delete forever" confirmation (only used on the Deleted tab) -->
+<dialog class="rv-dlg" id="rvDlg" aria-labelledby="rvDlgT">
+  <div class="rv-dlg-in">
+    <button type="button" class="rv-dlg-x" id="rvDlgX" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <span class="rv-dlg-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></span>
+    <h2 id="rvDlgT">Delete this review forever?</h2>
+    <p class="rv-dlg-n" id="rvDlgN"></p>
+    <p class="rv-dlg-w">This cannot be undone. The review is removed from the dashboard and from your website.</p>
+    <div class="rv-dlg-f">
+      <button type="button" class="rv-dlg-no" id="rvDlgNo">Keep it</button>
+      <button type="button" class="rv-dlg-yes" id="rvDlgYes">Delete forever</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="adm-scrim" id="admScrim"></div>
+<div class="toast" id="admToast" role="status" aria-live="polite"></div>
+
+<!-- order matters: sample data -> data provider -> shared shell -> this page -->
+<script src="/admin/assets/js/admin-demo-data.js"></script>
+<script src="/admin/assets/js/admin-api.js"></script>
+<script src="/admin/assets/js/admin-shell.js"></script>
+<script src="/admin/assets/js/admin-reviews.js"></script>
+</body>
+</html>

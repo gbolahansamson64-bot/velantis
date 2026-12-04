@@ -848,3 +848,9 @@ a.add:hover svg{transform:translateX(3px)}
 /* WISHLIST HEART (home collection): its own round cream background so it stays visible on any product photo background */
 .fav{border-radius:50%;background:rgba(255,253,248,.94);border:1px solid rgba(168,134,85,.35);box-shadow:0 3px 10px rgba(60,40,10,.18);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);transition:background .2s,box-shadow .2s,transform .2s}
 .fav:hover{background:#fff;box-shadow:0 5px 14px rgba(60,40,10,.26);transform:scale(1.06)}
+/* Verified tick after the customer name on the home page review cards (same blue seal as the admin Reviews page).
+   Drawn with CSS only, so it shows on every card (including ones added later and the marquee copies) with no HTML change.
+   Size = width/height, colour = the fill="%231d8cf8" inside the url(). */
+.rv-card b::after{content:"";display:inline-block;width:16px;height:16px;margin-left:6px;vertical-align:-3px;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%231d8cf8'/%3E%3Cpath d='m7.5 12.4 3 3 6-6.4' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+@media(max-width:640px){.rv-card b::after{width:15px;height:15px;margin-left:5px}}

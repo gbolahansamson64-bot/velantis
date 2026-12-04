@@ -49,6 +49,11 @@ ul{list-style:none}h1,h2,h3{font-weight:600}
 .search input:focus~kbd{display:none}
 .top-r{margin-left:auto;display:flex;align-items:center;gap:8px}.rel{position:relative}
 .bell-n{position:absolute;top:2px;right:1px;min-width:17px;height:17px;border-radius:99px;background:#d93025;color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center;padding:0 4px;border:2px solid #fff;box-sizing:content-box;transform:scale(.85)}
+/* bigger bell, with the red count sitting on its corner instead of covering the icon */
+#admBell{width:46px;height:46px}
+#admBell .ic{width:25px;height:25px}
+#admBell .bell-n{top:-1px;right:-4px}
+@media (max-width:760px){#admBell{width:40px;height:40px}#admBell .ic{width:23px;height:23px}#admBell .bell-n{top:-3px;right:-5px}}
 .me-btn{display:flex;align-items:center;gap:10px;height:44px;padding:0 10px 0 5px;border-radius:99px}.me-btn:hover{background:#f0eee9}.me-name{font-weight:500}
 
 /* dropdown panels */

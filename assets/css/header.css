@@ -586,3 +586,8 @@ html.ct-open,html.ct-open body{overflow:hidden}
 .acc-pic{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
 .tools #accountBtn .acc-btnpic{flex:none;width:clamp(28px,2.2vw,34px);height:clamp(28px,2.2vw,34px);border-radius:50%;object-fit:cover;box-shadow:0 0 0 1.5px rgba(214,176,116,.75)}
 .tools #accountBtn.has-pic svg.i{display:none}
+/* Verified tick beside the name in the desktop account dropdown (same blue seal as the account page and admin Reviews) */
+.acc-hello b{display:flex;align-items:center;gap:6px}
+.acc-hello b>span{min-width:0;overflow-wrap:anywhere}
+.acc-ver{flex:none;display:inline-block;width:18px;height:18px;color:#1d8cf8;line-height:0}
+.acc-ver svg{width:100%;height:100%;display:block}

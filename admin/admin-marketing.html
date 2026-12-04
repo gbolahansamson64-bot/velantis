@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Marketing | Velantis Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/images/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
+<meta name="theme-color" content="#0e0d0c">
+<!-- light is the default; if dark mode was chosen earlier, switch it on before the page paints (no flash) -->
+<script>try{if(localStorage.getItem('velantis_admin_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<style>
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/cormorant-garamond-latin.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/jost-latin.woff2) format('woff2')}
+</style>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/jost-latin.woff2" crossorigin>
+<!-- shared admin styles first, then the styles that only the Marketing page needs -->
+<link rel="stylesheet" href="/admin/assets/css/admin.css">
+<link rel="stylesheet" href="/admin/assets/css/admin-marketing.css">
+<!-- light / dark colours: always last so it can override the styles above -->
+<link rel="stylesheet" href="/admin/assets/css/admin-theme.css">
+</head>
+<body class="adm-body" data-page="marketing">
+<a class="skip" href="#admMain">Skip to content</a>
+
+<div class="adm">
+  <!-- sidebar + top bar are built by admin-shell.js so every admin page shares them -->
+  <aside class="adm-sb" id="admSidebar" aria-label="Sidebar"></aside>
+
+  <div class="adm-main">
+    <header class="adm-top" id="admTop"></header>
+
+    <main class="adm-content" id="admMain">
+      <div class="mk-head">
+        <h1>Marketing</h1>
+        <p class="ov-sub">Manage your announcement bar and marketing campaigns.</p>
+      </div>
+
+      <p class="alert" id="mkError" role="alert" hidden>The marketing data could not be loaded. Check admin-api.js and try again.</p>
+
+      <!-- A. what the shop is showing right now (drawn by admin-marketing.js) -->
+      <section class="mk-live off" id="mkLive" aria-label="Announcement status" aria-live="polite"></section>
+
+      <!-- B. write the message + live preview -->
+      <div class="mk-row">
+        <section class="card mk-create" id="mkCreate" aria-labelledby="hMkCreate">
+          <div class="card-h"><h2 id="hMkCreate"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-5v12L3 14z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>Create announcement</h2></div>
+          <p class="mk-lead">Add a message to be displayed on your website’s announcement bar.</p>
+
+          <div class="mk-form">
+            <div class="mk-col">
+              <label class="mk-lbl" for="mkText">Announcement message</label>
+              <textarea class="mk-f" id="mkText" rows="3" maxlength="100" placeholder="e.g. Free shipping on orders over ₦50,000!"></textarea>
+              <p class="mk-count" id="mkCountW"><span id="mkCount">0</span>/100</p>
+
+              <div class="mk-two">
+                <div>
+                  <label class="mk-lbl" for="mkLink">Link <small>(optional)</small></label>
+                  <input class="mk-f" id="mkLink" type="text" maxlength="200" placeholder="/shop.html" autocomplete="off" autocapitalize="off" spellcheck="false">
+                </div>
+                <div>
+                  <label class="mk-lbl" for="mkLinkText">Link text</label>
+                  <input class="mk-f" id="mkLinkText" type="text" maxlength="20" placeholder="Shop now" autocomplete="off">
+                </div>
+              </div>
+            </div>
+
+            <div class="mk-col">
+              <span class="mk-lbl" id="mkColLbl">Background colour</span>
+              <div id="mkPicker" aria-labelledby="mkColLbl"></div>
+              <p class="mk-hint">The text turns light or dark by itself so it is always easy to read.</p>
+            </div>
+          </div>
+
+          <p class="mk-msg" id="mkMsg" role="alert" hidden></p>
+
+          <div class="mk-actions">
+            <button type="button" class="mk-pub" id="mkPublish"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>Publish announcement</button>
+            <button type="button" class="os-btn" id="mkSave"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>Save to history</button>
+            <button type="button" class="link" id="mkClear">Clear</button>
+          </div>
+        </section>
+
+        <section class="card mk-prev" aria-labelledby="hMkPrev">
+          <div class="card-h">
+            <h2 id="hMkPrev"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Live preview</h2>
+            <div class="mk-seg" role="group" aria-label="Preview size">
+              <button type="button" data-dev="desktop" aria-pressed="true">Desktop</button>
+              <button type="button" data-dev="phone" aria-pressed="false">Phone</button>
+            </div>
+          </div>
+          <div class="mk-stage">
+            <div class="mk-frame" id="mkFrame" data-pos="top">
+              <div class="mk-bar" id="mkBar" aria-hidden="true"></div>
+              <div class="mk-site" aria-hidden="true">
+                <div class="mk-site-h"><b>VELANTIS</b><i></i><i></i><i></i></div>
+                <div class="mk-site-b"><span></span><span></span></div>
+              </div>
+            </div>
+          </div>
+          <p class="mk-hint" id="mkPrevNote">This is how the bar will look on your store.</p>
+        </section>
+      </div>
+
+      <!-- C. history + quick settings -->
+      <div class="mk-row mk-row2">
+        <section class="card mk-hist" aria-labelledby="hMkHist">
+          <div class="card-h"><h2 id="hMkHist"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>Past announcements</h2></div>
+          <p class="mk-lead">Your previously used announcements. Click “Use again” to load one back into the editor.</p>
+          <div class="mk-tools">
+            <div class="mk-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.3-4.3"/></svg><label class="sr" for="mkSearch">Search past announcements</label><input id="mkSearch" type="search" placeholder="Search past announcements…" autocomplete="off"></div>
+            <div class="mk-tabs" role="group" aria-label="Show">
+              <button type="button" data-f="all" aria-pressed="true">All <span id="mkN-all">0</span></button>
+              <button type="button" data-f="Published" aria-pressed="false">Published <span id="mkN-pub">0</span></button>
+              <button type="button" data-f="Saved" aria-pressed="false">Saved <span id="mkN-sav">0</span></button>
+            </div>
+          </div>
+          <ul class="mk-list" id="mkList"></ul>
+          <button type="button" class="os-btn mk-more" id="mkMore" hidden>Show more</button>
+        </section>
+
+        <section class="card mk-set" aria-labelledby="hMkSet">
+          <div class="card-h"><h2 id="hMkSet"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.2a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.8l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.2a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.2a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.8v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.2a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>Quick settings</h2></div>
+
+          <div class="mk-grp">
+            <span class="mk-lbl" id="mkDefLbl">Default announcement colour</span>
+            <div id="mkDefPicker" aria-labelledby="mkDefLbl"></div>
+            <p class="mk-hint">Used for each new announcement you start.</p>
+          </div>
+
+          <fieldset class="mk-grp">
+            <legend class="mk-lbl">Announcement bar position</legend>
+            <label class="mk-opt"><input type="radio" name="mkPos" value="top"><span>Top <small>(default)</small></span></label>
+            <label class="mk-opt"><input type="radio" name="mkPos" value="bottom"><span>Bottom</span></label>
+          </fieldset>
+
+          <fieldset class="mk-grp">
+            <legend class="mk-lbl">Scroll speed</legend>
+            <div class="mk-spd">
+              <label class="mk-opt"><input type="radio" name="mkSpd" value="slow"><span>Slow</span></label>
+              <label class="mk-opt"><input type="radio" name="mkSpd" value="normal"><span>Normal</span></label>
+              <label class="mk-opt"><input type="radio" name="mkSpd" value="fast"><span>Fast</span></label>
+            </div>
+          </fieldset>
+
+          <p class="mk-hint">Position and speed also apply to the announcement that is live now.</p>
+          <button type="button" class="os-btn dark mk-setsave" id="mkSetSave" disabled>Save settings</button>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- "Delete announcement" confirm popup (always asks first) -->
+<dialog class="os-dlg mk-dlg" id="mkDel" aria-labelledby="mkDelT">
+  <div class="os-h">
+    <div><h2 id="mkDelT">Delete this announcement?</h2><p id="mkDelP"></p></div>
+    <button type="button" class="os-x" id="mkDelX" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="os-body">
+    <p class="mk-warn" id="mkDelW"></p>
+    <p class="os-msg err" id="mkDelM" role="status" aria-live="polite"></p>
+  </div>
+  <footer class="os-f"><button type="button" class="os-btn" id="mkDelNo">Cancel</button><button type="button" class="os-btn mk-danger" id="mkDelYes">Delete</button></footer>
+</dialog>
+
+<div class="adm-scrim" id="admScrim"></div>
+<div class="toast" id="admToast" role="status" aria-live="polite"></div>
+
+<!-- order matters: sample data -> data provider -> shared shell -> this page -->
+<script src="/admin/assets/js/admin-demo-data.js"></script>
+<script src="/admin/assets/js/admin-api.js"></script>
+<script src="/admin/assets/js/admin-shell.js"></script>
+<script src="/admin/assets/js/admin-marketing.js"></script>
+</body>
+</html>
