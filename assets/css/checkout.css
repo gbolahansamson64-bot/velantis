@@ -55,8 +55,17 @@
 .ck-f input,.ck-f select{display:block;width:100%;height:54px;padding:0 16px 0 50px;border:1.5px solid #e3d6bd;border-radius:14px;background:#fffdf8;color:var(--ink);font:400 16px var(--sans);outline:0;-webkit-appearance:none;appearance:none;transition:border-color .2s,box-shadow .2s}
 .ck-f input::placeholder{color:#8a7b66;opacity:1}
 .ck-f input:focus,.ck-f select:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(176,125,34,.14)}
-.ck-sel select{padding-right:46px;cursor:pointer;background:#fffdf8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232b1d10' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center/20px}
-.ck-sel select:invalid,.ck-sel select option[value=""]{color:#8a7b66}
+.ck-sel input{padding-right:46px;background:#fffdf8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232b1d10' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center/20px}
+/* state suggestions */
+.ck-slist{position:absolute;z-index:40;left:0;right:0;top:calc(54px + 6px);max-height:240px;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:8px;list-style:none;border:1px solid #e3d6bd;border-radius:16px;background:#fffaf0;box-shadow:0 24px 48px -18px rgba(60,35,10,.4),0 4px 12px -6px rgba(60,35,10,.18);animation:ckSlIn .18s ease-out}
+.ck-slist[hidden]{display:none}
+.ck-sel.ck-up .ck-slist{top:auto;bottom:calc(100% + 6px)}
+.ck-slist li{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;font-size:15px;color:var(--ink);cursor:pointer}
+.ck-slist li:hover,.ck-slist li.on{background:#f1e6d1}
+.ck-slist li.on{background:linear-gradient(135deg,#e6c98f,#c9a572);color:#2b1d0a;font-weight:500}
+.ck-slist li.none{color:#8a7b66;cursor:default;background:none}
+@keyframes ckSlIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.ck-slist{animation:none}}
 .ck-err{display:none;margin:6px 4px 0;font-size:13px;color:var(--bad)}
 .ck-f.bad input,.ck-f.bad select{border-color:var(--bad);box-shadow:0 0 0 4px rgba(184,69,58,.1)}
 .ck-f.bad .ck-err,.ck-fail.on{display:block}

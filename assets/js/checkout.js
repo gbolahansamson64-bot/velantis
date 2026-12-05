@@ -97,15 +97,52 @@ window.VelantisCart=window.VelantisCart||(()=>{
  const acct=String(u.email||u.name||'').trim().toLowerCase(),DKEY=acct?DRAFT+':'+acct:'';
  try{localStorage.removeItem(DRAFT)}catch(e){}
  const d=DKEY?get(DKEY):{};
+ const acctPhone=(()=>{try{return acct?localStorage.getItem('velantis_phone:'+acct)||'':''}catch(e){return''}})(); /* the number saved on the account page wins over the last order's draft */
  const set=(id,v)=>{if(v)$(id).value=v};
- set('ckName',d.name||u.name);set('ckEmail',d.email||u.email);set('ckPhone',d.phone);set('ckState',d.state);set('ckAddress',d.address);
+ set('ckName',d.name||u.name);set('ckEmail',d.email||u.email);set('ckPhone',acctPhone||d.phone);set('ckState',d.state);set('ckCity',d.city);set('ckAddress',d.address);
+
+
+ /* STATE FIELD: type to search, then tap a suggestion (e.g. "la" shows Lagos). Tapping the empty box shows the whole list. Only a state from the list is accepted. */
+ const STATES=['Abia','Adamawa','Akwa Ibom','Anambra','Bauchi','Bayelsa','Benue','Borno','Cross River','Delta','Ebonyi','Edo','Ekiti','Enugu','FCT Abuja','Gombe','Imo','Jigawa','Kaduna','Kano','Katsina','Kebbi','Kogi','Kwara','Lagos','Nasarawa','Niger','Ogun','Ondo','Osun','Oyo','Plateau','Rivers','Sokoto','Taraba','Yobe','Zamfara'];
+ const canonState=v=>{const t=String(v||'').trim().toLowerCase();if(!t)return'';const x=STATES.find(s=>s.toLowerCase()===t);if(x)return x;if(t==='abuja'||t==='fct')return'FCT Abuja';return''};
+ (()=>{
+  const inp=$('ckState'),list=$('ckStateList');if(!inp||!list)return;
+  let items=[],cur=-1;
+  const find=q=>{const t=q.trim().toLowerCase();if(!t)return STATES.slice();return STATES.filter(s=>s.toLowerCase().startsWith(t)).concat(STATES.filter(s=>!s.toLowerCase().startsWith(t)&&s.toLowerCase().includes(t)))};
+  const hi=n=>{cur=n;[...list.children].forEach((li,k)=>{const on=k===n;li.classList.toggle('on',on);li.setAttribute('aria-selected',on?'true':'false');if(on){inp.setAttribute('aria-activedescendant',li.id);li.scrollIntoView({block:'nearest'})}});if(n<0)inp.removeAttribute('aria-activedescendant')};
+  const close=()=>{list.hidden=true;inp.setAttribute('aria-expanded','false');inp.removeAttribute('aria-activedescendant');list.parentNode.classList.remove('ck-up');cur=-1};
+  const place=()=>{const vv=window.visualViewport,vh=vv?vv.height:innerHeight,r=inp.getBoundingClientRect(),below=vh-r.bottom,need=Math.min(list.offsetHeight,240)+16;list.parentNode.classList.toggle('ck-up',below<need&&r.top>below)}; /* little room below (phone keyboard): open upwards */
+  const open=(all)=>{
+   const q=inp.value,exact=canonState(q);
+   items=find(all&&exact&&exact.toLowerCase()===q.trim().toLowerCase()?'':q); /* tapping a box that already holds a state shows the whole list; while typing, the list always stays filtered */
+   list.innerHTML=items.length?items.map((s,k)=>'<li role="option" id="ckSt'+k+'" aria-selected="false" data-v="'+s+'">'+s+'</li>').join(''):'<li class="none" role="presentation">No state found</li>';
+   list.hidden=false;inp.setAttribute('aria-expanded','true');place();
+   hi(items.length&&q.trim()?0:-1);
+  };
+  const pick=s=>{inp.value=s;close();inp.dispatchEvent(new Event('input',{bubbles:true}))};
+  inp.addEventListener('focus',()=>open(true));
+  inp.addEventListener('click',()=>{if(list.hidden)open(true)});
+  inp.addEventListener('input',()=>open(false));
+  inp.addEventListener('keydown',e=>{
+   if(e.key==='ArrowDown'){e.preventDefault();if(list.hidden)open(true);else if(items.length)hi(Math.min(cur+1,items.length-1))}
+   else if(e.key==='ArrowUp'){e.preventDefault();if(items.length)hi(Math.max(cur-1,0))}
+   else if(e.key==='Enter'){if(!list.hidden&&cur>-1){e.preventDefault();pick(items[cur])}}
+   else if(e.key==='Escape'){if(!list.hidden){e.preventDefault();close()}}
+   else if(e.key==='Tab')close();
+  });
+  list.addEventListener('mousedown',e=>e.preventDefault()); /* keep the box focused so the keyboard does not flicker */
+  list.addEventListener('click',e=>{const li=e.target.closest('li[data-v]');if(li){e.preventDefault();pick(li.dataset.v);inp.blur()}});
+  inp.addEventListener('blur',()=>{close();const s=canonState(inp.value);if(s)inp.value=s}); /* runs before the check below, so "lagos " becomes "Lagos" */
+  document.addEventListener('pointerdown',e=>{if(!list.hidden&&!inp.parentNode.contains(e.target))close()});
+ })();
 
  /* checks */
  const rules={
   ckName:v=>v.trim().length>=2||'Please enter your full name.',
   ckEmail:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())||'Please enter a valid email address.',
   ckPhone:v=>{const n=v.replace(/\D/g,'');return(n.length>=10&&n.length<=14)||'Please enter a valid phone number.'},
-  ckState:v=>!!v||'Please select your state.',
+  ckState:v=>{const s=canonState(v);if(!s)return v.trim()?'Please choose your state from the list.':'Please select your state.';$('ckState').value=s;return true},
+  ckCity:v=>v.trim().length>=2||'Please enter your city or area.',
   ckAddress:v=>v.trim().length>=6||'Please enter your full delivery address.'
  };
  const mark=(id,msg)=>{const f=$(id).closest('.ck-f');f.classList.toggle('bad',msg!==true);f.querySelector('.ck-err').textContent=msg===true?'':msg};
@@ -123,7 +160,8 @@ window.VelantisCart=window.VelantisCart||(()=>{
   let list=[];try{list=JSON.parse(localStorage.getItem(okey)||'[]');if(!Array.isArray(list))list=[]}catch(e){list=[]}
   const now=new Date(),pad=(n,l)=>String(n).padStart(l||2,'0');
   const ref='VL-'+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+'-'+pad(list.length+1,3); /* e.g. VL-20261127-001 (a backend should issue the real number) */
-  const f={name:$('ckName').value.trim(),email:$('ckEmail').value.trim(),phone:$('ckPhone').value.trim(),state:$('ckState').value,address:$('ckAddress').value.trim(),note:$('ckNote').value.trim()};
+  const f={name:$('ckName').value.trim(),email:$('ckEmail').value.trim(),phone:$('ckPhone').value.trim(),state:$('ckState').value,city:$('ckCity').value.trim(),address:$('ckAddress').value.trim(),note:$('ckNote').value.trim()};
+  try{if(acct&&f.phone)localStorage.setItem('velantis_phone:'+acct,f.phone)}catch(e){} /* keeps the account's saved number in step with the one just used */
   try{if(DKEY){localStorage.setItem(DKEY,JSON.stringify(f));localStorage.setItem('velantis_last_order:'+acct,JSON.stringify({ref,gateway,total,items,details:f,date:new Date().toISOString()}))}list.push({ref,date:now.toISOString(),status:'processing',gateway,sub,shipping:SHIPPING,total,items,details:f});localStorage.setItem(okey,JSON.stringify(list))}catch(e){}
   if(window.VelantisCart)window.VelantisCart.write([]);
   try{sessionStorage.removeItem('velantis_guest_ok')}catch(e){} /* the next checkout asks again */

@@ -164,6 +164,40 @@
   showPhoto();changed();note('Photo removed. Your default picture is back.');
  });
 
+
+ /* ---------- PHONE NUMBER (same saved number as the account page, key "velantis_phone:<email>"; checkout fills it in) ---------- */
+ const PHONE='velantis_phone:';
+ const phoneKey=u=>PHONE+String((u&&(u.email||u.name))||'').trim().toLowerCase();
+ const getPhone=()=>{try{return String(localStorage.getItem(phoneKey(user))||'')}catch(e){return''}};
+ const phoneOk=v=>{const n=v.replace(/\D/g,'');return /^[+\d\s().-]+$/.test(v)&&n.length>=10&&n.length<=14};
+ const PH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a1 1 0 01-1 1A15 15 0 014 5a1 1 0 011-1z"/></svg>';
+ prof.insertAdjacentHTML('beforeend',
+  '<div class="pp-phone"><div class="pp-ph-row">'+PH+'<div class="pp-ph-txt"><b>Phone number</b><span id="ppPhVal"></span></div><button type="button" class="pp-ph-btn" id="ppPhBtn" aria-expanded="false" aria-controls="ppPhForm">Add</button></div>'+
+  '<form class="pp-ph-form" id="ppPhForm" hidden novalidate><input class="pp-ph-in" id="ppPhIn" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 0803 123 4567" maxlength="20" aria-label="Phone number">'+
+  '<p class="pp-ph-err" id="ppPhErr" role="alert" hidden></p>'+
+  '<div class="pp-ph-act"><button type="submit" class="pp-ph-save">Save number</button><button type="button" class="pp-ph-cancel" id="ppPhCancel">Cancel</button><button type="button" class="pp-ph-rm" id="ppPhRm" hidden>Remove</button></div></form>'+
+  '<p class="pp-ph-ok" id="ppPhOk" role="status" aria-live="polite" hidden></p></div>');
+ {
+  const val=$('ppPhVal'),btn=$('ppPhBtn'),form=$('ppPhForm'),inp=$('ppPhIn'),err=$('ppPhErr'),ok=$('ppPhOk'),rm=$('ppPhRm');let t=0;
+  const draw=()=>{const p=getPhone();val.textContent=p||'Add it once, checkout fills it in';val.classList.toggle('is-empty',!p);btn.textContent=p?'Edit':'Add';rm.hidden=!p};
+  const toast=m=>{clearTimeout(t);ok.textContent=m;ok.hidden=false;t=setTimeout(()=>{ok.hidden=true},3500)};
+  const open=()=>{inp.value=getPhone();err.hidden=true;inp.classList.remove('is-bad');form.hidden=false;btn.setAttribute('aria-expanded','true');ok.hidden=true;inp.focus()};
+  const close=()=>{form.hidden=true;btn.setAttribute('aria-expanded','false');btn.focus()};
+  btn.addEventListener('click',()=>form.hidden?open():close());
+  $('ppPhCancel').addEventListener('click',close);
+  inp.addEventListener('input',()=>{err.hidden=true;inp.classList.remove('is-bad')});
+  form.addEventListener('keydown',e=>{if(e.key==='Escape'&&!form.hidden){e.stopPropagation();close()}});
+  form.addEventListener('submit',e=>{
+   e.preventDefault();const v=inp.value.trim().replace(/\s+/g,' ');
+   if(!phoneOk(v)){err.textContent=v?'Please enter a valid phone number (10 to 14 digits).':'Please enter your phone number.';err.hidden=false;inp.classList.add('is-bad');inp.focus();return}
+   try{localStorage.setItem(phoneKey(user),v)}catch(x){err.textContent='Your browser could not save the number (storage is full or blocked).';err.hidden=false;return}
+   draw();close();toast('Saved. Checkout will use it from now on.');
+  });
+  rm.addEventListener('click',()=>{try{localStorage.removeItem(phoneKey(user))}catch(x){}draw();close();toast('Phone number removed.')});
+  window.addEventListener('storage',e=>{if(!e.key||e.key.indexOf(PHONE)===0)draw()});
+  draw();
+ }
+
  /* stay in step with changes made in another tab / on the account page */
  window.addEventListener('storage',e=>{if(!e.key||e.key.indexOf(PHOTO)===0)showPhoto()});
  window.addEventListener('pageshow',showPhoto);

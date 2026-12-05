@@ -69,9 +69,15 @@
    <section class="rvp-main" aria-labelledby="rvListTitle">
     <div class="rvp-bar">
      <h2 id="rvListTitle">Verified reviews</h2>
-     <label class="rvp-sort"><span>Sort by</span>
-      <select id="rvSort"><option value="new">Most recent</option><option value="high">Highest rating</option><option value="low">Lowest rating</option><option value="help">Most helpful</option></select>
-     </label>
+     <div class="rvp-sort" id="rvSortBox">
+      <button type="button" class="rvp-sort-btn" id="rvSortBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="rvSortList" aria-label="Sort reviews"><span>Sort by</span> <b id="rvSortLabel">Most recent</b></button>
+      <ul class="rvp-sort-list" id="rvSortList" role="listbox" aria-label="Sort reviews" hidden>
+       <li role="option" tabindex="-1" data-v="new" aria-selected="true">Most recent</li>
+       <li role="option" tabindex="-1" data-v="high" aria-selected="false">Highest rating</li>
+       <li role="option" tabindex="-1" data-v="low" aria-selected="false">Lowest rating</li>
+       <li role="option" tabindex="-1" data-v="help" aria-selected="false">Most helpful</li>
+      </ul>
+     </div>
     </div>
     <div class="rvp-chips" id="rvChips" hidden></div>
     <div class="rvp-list" id="rvList" aria-live="polite"></div>

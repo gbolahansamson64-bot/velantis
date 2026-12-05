@@ -34,7 +34,8 @@
     getOrders: query => get('/orders?' + qs(query), d => d.orders(query)),
     /* GET /api/admin/orders/:id  ->  one order for the Order details page:
        { id, customer, email, phone, date, paymentMethod, paymentStatus, fulfilmentStatus, paymentRef,
-         shippingAddress{ line1, city, state, country }, items[{ id, name, image, qty, price }], subtotal, shipping, total,
+         shippingAddress{ line1, city, state, country }   (line1 = the customer's "Full Address", city = their "City / Area", state = their State, all from checkout),
+         items[{ id, name, image, qty, price }], subtotal, shipping, total,
          timeline[{ label, time(ms), tone?:'bad', note?:string }] (newest first) }   -> answer 404 when the order does not exist */
     getOrder: id => get('/orders/' + encodeURIComponent(id), d => d.order(id)),
     /* PATCH /api/admin/orders/:id/status  body { paymentStatus?: 'Pending'|'Paid', fulfilmentStatus?: 'Pending'|'Processing'|'Shipped'|'Delivered'|'Cancelled', note?: string (max 200) }

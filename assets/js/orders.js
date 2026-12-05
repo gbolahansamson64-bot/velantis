@@ -91,7 +91,7 @@
      return`<li class="${cls}"${k===idx?' aria-current="step"':''}><i>${cls==='on'?svg(I.check):k+1}</i><span>${s}</span></li>`}).join('')+'</ol>';
   const rows=o.items.map(i=>`<div class="or-li">${i.img?`<img src="${esc(i.img)}" alt="" loading="lazy">`:'<span class="or-ph"></span>'}<div><b>${esc((i.b+' '+i.m).trim())}</b><small>Qty: ${+i.q||1}${i.d?' · '+esc(i.d):''}</small></div><strong>${fmt(i.p*i.q)}</strong></div>`).join('');
   const d=o.details||{};
-  const ship=[d.name,d.phone,d.address,d.state].filter(Boolean).map(esc).join('<br>');
+  const ship=[d.name,d.phone,d.address,d.city,d.state].filter(Boolean).map(esc).join('<br>');
   return`<div class="or-dt" id="dt-${esc(o.ref)}">${trk}${rows}
    <div class="or-info2"><div class="or-box"><h4>Delivery</h4><p>${ship||'Not available'}</p></div><div class="or-box"><h4>Payment</h4><p>${esc(GATE[o.gateway]||o.gateway||'Online payment')}<br>Ref: ${esc(o.ref)}</p></div></div>
    <dl class="or-sum"><div><dt>Subtotal</dt><dd>${fmt(o.sub!=null?o.sub:o.total)}</dd></div><div><dt>Shipping</dt><dd>${fmt(o.shipping||0)}</dd></div><div class="t"><dt>Total</dt><dd>${fmt(o.total)}</dd></div></dl></div>`;

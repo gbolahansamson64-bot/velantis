@@ -163,6 +163,21 @@
    <div><b>Velantis Premium Member</b><p>Enjoy exclusive perks and early access.</p></div>
   </div>
 
+  <!-- PHONE NUMBER: saved on this account so checkout fills it in next time (wired in auth.js, key velantis_phone:<email>) -->
+  <div class="ac-phone" id="acPhone">
+   <div class="ac-ph-top">
+    <svg class="ac-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a1 1 0 01-1 1A15 15 0 014 5a1 1 0 011-1z"/></svg>
+    <div class="ac-ph-txt"><b>Phone number</b><p id="acPhoneVal">Add your number once and checkout fills it in for you.</p></div>
+    <button type="button" class="ac-ph-btn" id="acPhoneBtn" aria-expanded="false" aria-controls="acPhoneForm">Add</button>
+   </div>
+   <form class="ac-ph-form" id="acPhoneForm" hidden novalidate>
+    <label class="au-in"><input id="acPhoneIn" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 0803 123 4567" maxlength="20" aria-label="Phone number"></label>
+    <p class="ac-ph-err" id="acPhoneErr" role="alert" hidden></p>
+    <div class="ac-ph-act"><button type="submit" class="ac-ph-save">Save number</button><button type="button" class="ac-ph-cancel" id="acPhoneCancel">Cancel</button><button type="button" class="ac-ph-rm" id="acPhoneRm" hidden>Remove</button></div>
+   </form>
+   <p class="ac-ph-ok" id="acPhoneOk" role="status" aria-live="polite" hidden></p>
+  </div>
+
   <nav class="ac-list" aria-label="Account menu">
    <a class="ac-row" href="orders.html"><svg class="ac-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>My Orders</span><svg class="ac-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a>
    <a class="ac-row" href="wishlist.html"><svg class="ac-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.5A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/></svg><span>My Wishlist</span><svg class="ac-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a>

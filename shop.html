@@ -144,15 +144,16 @@
     <div class="sh-bar">
      <p class="sh-count" id="shCount" role="status" aria-live="polite"></p>
      <button type="button" class="sh-ftoggle" id="shFToggle" aria-controls="shFilters" aria-expanded="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Filters<i class="sh-fn" id="shFN" hidden>0</i></button>
-     <label class="sh-sort"><span>Sort by:</span>
-      <select id="shSort" aria-label="Sort products">
-       <option value="popular">Most Popular</option>
-       <option value="newest">Newest</option>
-       <option value="rated">Top Rated</option>
-       <option value="low">Price: Low to High</option>
-       <option value="high">Price: High to Low</option>
-      </select>
-     </label>
+     <div class="sh-sort" id="shSortBox">
+      <button type="button" class="sh-sort-btn" id="shSortBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="shSortList"><span>Sort by:</span> <span id="shSortLabel">Most Popular</span></button>
+      <ul class="sh-sort-list" id="shSortList" role="listbox" aria-label="Sort products" hidden>
+       <li role="option" tabindex="-1" data-v="popular" aria-selected="true">Most Popular</li>
+       <li role="option" tabindex="-1" data-v="newest" aria-selected="false">Newest</li>
+       <li role="option" tabindex="-1" data-v="rated" aria-selected="false">Top Rated</li>
+       <li role="option" tabindex="-1" data-v="low" aria-selected="false">Price: Low to High</li>
+       <li role="option" tabindex="-1" data-v="high" aria-selected="false">Price: High to Low</li>
+      </ul>
+     </div>
      <div class="sh-view" role="group" aria-label="Layout">
       <button type="button" id="shGrid" aria-pressed="true" aria-label="Grid view"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></button>
       <button type="button" id="shList" aria-pressed="false" aria-label="List view"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button>

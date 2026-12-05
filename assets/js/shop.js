@@ -231,7 +231,40 @@
  $('#shEmptyClear').addEventListener('click',clearAll);
 
  /* ---------- SORT + VIEW ---------- */
- $('#shSort').addEventListener('change',e=>{S.sort=e.target.value;change()});
+ /* Custom sort dropdown (replaces the phone's own select popup, which used to push the bottom nav out of place) */
+ const sBox=$('#shSortBox'),sBtn=$('#shSortBtn'),sList=$('#shSortList'),sLab=$('#shSortLabel');
+ const sOpts=[...sList.querySelectorAll('[role="option"]')];
+ const sOpen=()=>!sList.hidden;
+ const sClose=(focusBtn)=>{if(!sOpen())return;sList.hidden=true;sBtn.setAttribute('aria-expanded','false');sBox.classList.remove('open','up');if(focusBtn)sBtn.focus()};
+ const sShow=()=>{
+  sList.hidden=false;sBtn.setAttribute('aria-expanded','true');sBox.classList.add('open');
+  const nav=document.querySelector('.mnav'),navH=nav&&getComputedStyle(nav).display!=='none'?nav.offsetHeight:0;
+  const r=sBtn.getBoundingClientRect(),need=sList.offsetHeight+16;
+  const below=window.innerHeight-r.bottom-navH,above=r.top-(document.querySelector('header,.hdr')?document.querySelector('header,.hdr').offsetHeight:0);
+  sBox.classList.toggle('up',below<need&&above>below); /* not enough room below (or the bottom nav is in the way): open upwards */
+  (sOpts.find(o=>o.getAttribute('aria-selected')==='true')||sOpts[0]).focus({preventScroll:true});
+ };
+ const sPick=o=>{
+  S.sort=o.dataset.v;
+  sOpts.forEach(x=>x.setAttribute('aria-selected',x===o?'true':'false'));
+  sLab.textContent=o.textContent;
+  sClose(true);change();
+ };
+ sBtn.addEventListener('click',()=>sOpen()?sClose():sShow());
+ sBtn.addEventListener('keydown',e=>{if((e.key==='ArrowDown'||e.key==='ArrowUp')&&!sOpen()){e.preventDefault();sShow()}});
+ sOpts.forEach(o=>o.addEventListener('click',()=>sPick(o)));
+ sList.addEventListener('keydown',e=>{
+  const i=sOpts.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){e.preventDefault();sOpts[Math.min(i+1,sOpts.length-1)].focus({preventScroll:true})}
+  else if(e.key==='ArrowUp'){e.preventDefault();sOpts[Math.max(i-1,0)].focus({preventScroll:true})}
+  else if(e.key==='Home'){e.preventDefault();sOpts[0].focus({preventScroll:true})}
+  else if(e.key==='End'){e.preventDefault();sOpts[sOpts.length-1].focus({preventScroll:true})}
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();if(i>-1)sPick(sOpts[i])}
+  else if(e.key==='Escape'){e.preventDefault();sClose(true)}
+  else if(e.key==='Tab')sClose();
+ });
+ document.addEventListener('pointerdown',e=>{if(sOpen()&&!sBox.contains(e.target))sClose()});
+ window.addEventListener('resize',()=>sClose());
  const gBtn=$('#shGrid'),lBtn=$('#shList');
  const setView=v=>{S.view=v;gBtn.setAttribute('aria-pressed',v==='grid');lBtn.setAttribute('aria-pressed',v==='list');render()};
  gBtn.addEventListener('click',()=>setView('grid'));

@@ -59,3 +59,25 @@ html.pp-lock{overflow:hidden}
  .pp-modal,.pp-box{animation:none}
  .pp-ov,.or .pp-btn,.pp-go,.pp-rot{transition:none}
 }
+
+/* phone number block inside the sidebar profile card */
+.pp-phone{margin-top:18px;padding-top:16px;border-top:1px solid var(--ln);text-align:left}
+.pp-ph-row{display:flex;align-items:center;gap:12px}
+.pp-phone svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.pp-ph-txt{flex:1;min-width:0}
+.pp-ph-txt b{display:block;font-size:13.5px;font-weight:500;color:var(--ink)}
+.pp-ph-txt span{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:var(--ink);overflow-wrap:anywhere}
+.pp-ph-txt span.is-empty{color:var(--mute);font-size:12.5px}
+.or .pp-ph-btn{flex:none;height:32px;padding:0 14px;border:1px solid var(--ln);border-radius:999px;background:rgba(255,255,255,.65);color:var(--ink);font-size:12.5px;font-weight:500;line-height:1;font-family:inherit;cursor:pointer;transition:background .2s,border-color .2s}
+.or .pp-ph-btn:hover{border-color:var(--gold);background:#fff}
+.pp-ph-form{margin-top:12px}
+.or .pp-ph-in{display:block;width:100%;height:44px;padding:0 14px;border:1px solid var(--ln);border-radius:12px;background:#fffdf8;color:var(--ink);font-size:14px;font-weight:400;font-family:inherit;outline:0}
+.or .pp-ph-in:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,165,114,.22)}
+.or .pp-ph-in.is-bad{border-color:#a63d33;box-shadow:0 0 0 3px rgba(166,61,51,.12)}
+.or .pp-ph-err{margin-top:6px;font-size:12.5px;color:#a63d33}
+.pp-ph-act{display:flex;align-items:center;gap:8px;margin-top:10px}
+.or .pp-ph-save{height:36px;padding:0 16px;border:0;border-radius:999px;background:linear-gradient(135deg,#e6c98f,#c9a572);color:#2b1d0a;font-size:13px;font-weight:500;line-height:1;font-family:inherit;cursor:pointer}
+.or .pp-ph-cancel,.or .pp-ph-rm{height:36px;padding:0 8px;border:0;background:none;color:var(--mute);font-size:13px;font-weight:400;line-height:1;font-family:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.or .pp-ph-rm{margin-left:auto;color:#a63d33}
+.or .pp-ph-ok{margin-top:10px;font-size:12.5px;color:#4d7a3b}
+.or .pp-ph-btn:focus-visible,.or .pp-ph-save:focus-visible,.or .pp-ph-cancel:focus-visible,.or .pp-ph-rm:focus-visible{outline:2px solid var(--gold);outline-offset:2px}

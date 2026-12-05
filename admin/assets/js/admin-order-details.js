@@ -68,7 +68,10 @@
     const a = o.shippingAddress;
     $('#odDelivery').innerHTML =
       row('Status', '<span class="pill ' + esc(cls(o.fulfilmentStatus)) + '">' + esc(o.fulfilmentStatus) + '</span>') +
-      (a ? row('Ship to', [a.line1, a.city + (a.state ? ', ' + a.state : ''), a.country].filter(Boolean).map(esc).join('<br>')) : '');
+      (a ? row('Address', esc(a.line1 || '–')) +
+           row('City / Area', esc(a.city || '–')) +
+           row('State', esc(a.state || '–')) +
+           row('Country', esc(a.country || 'Nigeria')) : '');
 
     /* quick facts strip */
     const stat = (label, value, strong) => '<div class="od-stat' + (strong ? ' strong' : '') + '"><span>' + label + '</span><b>' + value + '</b></div>';
@@ -76,7 +79,7 @@
       stat('Order total', fmt.naira(o.total), true) +
       stat('Items', n + (n === 1 ? ' item' : ' items')) +
       stat('Payment method', esc(o.paymentMethod)) +
-      stat('Ship to', a ? esc(a.city + (a.state && a.state !== a.city ? ', ' + a.state : '')) : '–');
+      stat('Ship to', a ? esc([a.city, a.state && a.state !== a.city ? a.state : ''].filter(Boolean).join(', ') || '–') : '–');
 
     $('#odPage').hidden = false;
   }

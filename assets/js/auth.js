@@ -250,6 +250,36 @@
   try{const l=JSON.parse(localStorage.getItem('velantis_orders:'+String(u.email||u.name||'').trim().toLowerCase())||'null');if(Array.isArray(l))return l.length}catch(e){}
   return u.orders;
  }
+
+ /* ---------- PHONE NUMBER: one per customer, in this browser. checkout.js reads the same key and fills the phone box with it ---------- */
+ const PHONE='velantis_phone:';
+ const phoneKey=u=>PHONE+String((u&&(u.email||u.name))||'').trim().toLowerCase();
+ const getPhone=u=>{try{return String(localStorage.getItem(phoneKey(u))||'')}catch(e){return''}};
+ const phoneOk=v=>{const n=v.replace(/\D/g,'');return /^[+\d\s().-]+$/.test(v)&&n.length>=10&&n.length<=14};
+ function drawPhone(u){
+  const p=getPhone(u),val=$('acPhoneVal'),btn=$('acPhoneBtn');if(!val||!btn)return;
+  val.textContent=p||'Add your number once and checkout fills it in for you.';
+  btn.textContent=p?'Edit':'Add';$('acPhoneRm').hidden=!p;
+ }
+ (()=>{
+  const form=$('acPhoneForm'),btn=$('acPhoneBtn'),inp=$('acPhoneIn'),err=$('acPhoneErr'),ok=$('acPhoneOk');if(!form||!btn||!inp)return;
+  let t=0;
+  const toast=m=>{clearTimeout(t);ok.textContent=m;ok.hidden=false;t=setTimeout(()=>{ok.hidden=true},3500)};
+  const open=()=>{const u=readUser();if(!u)return;inp.value=getPhone(u);err.hidden=true;inp.closest('.au-in').classList.remove('is-bad');form.hidden=false;btn.setAttribute('aria-expanded','true');ok.hidden=true;inp.focus()};
+  const close=()=>{form.hidden=true;btn.setAttribute('aria-expanded','false');btn.focus()};
+  btn.addEventListener('click',()=>form.hidden?open():close());
+  $('acPhoneCancel').addEventListener('click',close);
+  inp.addEventListener('input',()=>{err.hidden=true;inp.closest('.au-in').classList.remove('is-bad')});
+  form.addEventListener('keydown',e=>{if(e.key==='Escape'&&!form.hidden){e.stopPropagation();close()}});
+  form.addEventListener('submit',e=>{
+   e.preventDefault();const u=readUser();if(!u)return;
+   const v=inp.value.trim().replace(/\s+/g,' ');
+   if(!phoneOk(v)){err.textContent=v?'Please enter a valid phone number (10 to 14 digits).':'Please enter your phone number.';err.hidden=false;inp.closest('.au-in').classList.add('is-bad');inp.focus();return}
+   try{localStorage.setItem(phoneKey(u),v)}catch(x){err.textContent='Your browser could not save the number (storage is full or blocked).';err.hidden=false;return}
+   drawPhone(u);close();toast('Phone number saved. Checkout will use it from now on.');
+  });
+  $('acPhoneRm').addEventListener('click',()=>{const u=readUser();if(!u)return;try{localStorage.removeItem(phoneKey(u))}catch(x){}drawPhone(u);close();toast('Phone number removed.')});
+ })();
  function render(){
   const card=$('auCard'),view=$('acView');if(!card||!view)return;
   const u=readUser();
@@ -260,6 +290,7 @@
   $('acName').textContent=n;$('acInit').textContent=n.charAt(0).toUpperCase();loadAvatar(u);
   $('acOrders').textContent=whole(orderCount(u));$('acFavs').textContent=favCount();$('acPts').textContent=whole(u.points);
   const has=!!getPhoto(u);$('acPhotoDel').hidden=!has;$('acPhotoTxt').textContent=has?'Change photo':'Add photo';
+  drawPhone(u);
   document.title='My Account | Velantis';
  }
  /* ---------- PROFILE PHOTO: pick, edit (move / zoom / rotate), save, remove ---------- */
@@ -377,7 +408,7 @@
   try{localStorage.removeItem(KEY)}catch(e){}
   location.replace(location.pathname+location.search); /* reload: back to the sign in form, header updated too */
  });
- window.addEventListener('storage',e=>{if(!e.key||e.key===KEY||e.key.indexOf(PHOTO)===0||(window.VelantisFavs&&e.key.indexOf(window.VelantisFavs.BASE)===0))render()});
+ window.addEventListener('storage',e=>{if(!e.key||e.key===KEY||e.key.indexOf(PHOTO)===0||e.key.indexOf(PHONE)===0||(window.VelantisFavs&&e.key.indexOf(window.VelantisFavs.BASE)===0))render()});
  window.addEventListener('pageshow',render);
 
  /* login.html#signup opens the Create Account tab, login.html#forgot opens Forgot password */

@@ -61,8 +61,24 @@ body{background:var(--bg)}
 .rvp-main{padding:0} /* the site gives every <section> top padding; not wanted here */
 .rvp-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}
 .rvp-bar h2{font-family:var(--serif);font-size:clamp(24px,2.4vw,30px);font-weight:600;color:var(--ink)}
-.rvp-sort{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
-.rvp-sort select{height:40px;padding:0 34px 0 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--rvp-card);font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.rvp-sort{position:relative;display:inline-block}
+.rvp-sort-btn{position:relative;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 38px 0 16px;border:1.5px solid var(--line);border-radius:999px;background:var(--rvp-card);font:inherit;font-size:14px;color:var(--ink);cursor:pointer;white-space:nowrap;transition:border-color .2s,box-shadow .2s}
+.rvp-sort-btn span{font-size:13px;color:var(--mute)}
+.rvp-sort-btn b{font-weight:400}
+.rvp-sort-btn:hover,.rvp-sort.open .rvp-sort-btn{border-color:#c9a572}
+.rvp-sort.open .rvp-sort-btn{box-shadow:0 0 0 3px rgba(201,165,114,.22)}
+.rvp-sort-btn::after{content:"";position:absolute;right:16px;top:50%;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-70%) rotate(45deg);pointer-events:none;transition:transform .25s}
+.rvp-sort.open .rvp-sort-btn::after{transform:translateY(-30%) rotate(225deg)}
+.rvp-sort-btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.rvp-sort-list{position:absolute;z-index:60;top:calc(100% + 8px);right:0;min-width:max(100%,200px);max-width:calc(100vw - 32px);margin:0;padding:8px;list-style:none;border:1px solid var(--line);border-radius:20px;background:var(--rvp-card);box-shadow:0 24px 48px -18px rgba(60,35,10,.4),0 4px 12px -6px rgba(60,35,10,.18);animation:rvSortIn .18s ease-out}
+.rvp-sort-list[hidden]{display:none}
+.rvp-sort.up .rvp-sort-list{top:auto;bottom:calc(100% + 8px)}
+.rvp-sort-list li{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:44px;padding:0 16px;border-radius:14px;font-size:14px;color:var(--ink);cursor:pointer;white-space:nowrap;outline:0;transition:background .15s}
+.rvp-sort-list li:hover,.rvp-sort-list li:focus-visible{background:#f1e6d1}
+.rvp-sort-list li[aria-selected=true]{background:var(--rvp-btn);color:#2b1d0a;font-weight:500}
+.rvp-sort-list li[aria-selected=true]::after{content:"";flex:none;width:6px;height:11px;margin-top:-3px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
+@keyframes rvSortIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.rvp-sort-list{animation:none}}
 .rvp-chips{margin-bottom:14px}
 .rvp-chips button{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px 0 16px;border-radius:999px;background:#1c100b;color:#f6ead2;font-size:13px}
 .rvp-chips svg{width:14px;height:14px}
@@ -141,7 +157,7 @@ html.rvp-lock{overflow:hidden}
  .rvp-sum{padding:18px}
  .rvp-score>b{font-size:58px}
  .rvp-bar{flex-wrap:wrap}
- .rvp-sort span{display:none}
+ .rvp-sort-btn span{display:none}
  .rvp-card{padding:16px}
  .rvp-card time{font-size:12px}
  .rvp-dlg{align-items:flex-end;padding:0}
