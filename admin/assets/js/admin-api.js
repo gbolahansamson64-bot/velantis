@@ -237,7 +237,7 @@
     /* GET /api/admin/settings  ->  the Settings page (every section in one answer):
        { profile{ name, email, phone, role, avatar },
          store{ name, tagline, email, phone, whatsapp, address{ line1, city, state, country }, online },
-         shipping{ flatFee, freeOver, deliveryMin, deliveryMax, deliveryNote },
+         shipping{ freeOver, stateFees[{ state, fee }], deliveryMin, deliveryMax, deliveryNote },
          payments{ methods{ paystack, flutterwave, bankTransfer }, bank{ bankName, accountName, accountNumber } },
          notifications{ email, types{ order, chat, stock, review } }   (each type is { app, email }: show it in the bell / send it by email),
          security{ passwordChangedAt(ms | null) } }
@@ -252,8 +252,11 @@
        name 2 to 40, tagline max 80, email valid, phone / whatsapp '' or phone-like, line1 max 100, city 1 to 50, state one of Nigeria's 36 states or 'FCT'. country is always 'Nigeria'.
        online = false closes the store: the shop must show that it is closed and refuse new orders, and GET /store-status must answer { online: false }. Answer 422 when a value is not allowed. */
     updateStore: body => send('PUT', '/settings/store', body, d => d.updateStore(body)),
-    /* PUT /api/admin/settings/shipping  body { flatFee, freeOver, deliveryMin, deliveryMax, deliveryNote }  ->  the saved shipping settings
-       flatFee and freeOver are whole naira (0 to 1,000,000 and 0 to 10,000,000). flatFee 0 = free delivery on every order. freeOver 0 = no free-delivery threshold (the fee is always charged).
+    /* PUT /api/admin/settings/shipping  body { freeOver, stateFees, deliveryMin, deliveryMax, deliveryNote }  ->  the saved shipping settings
+       stateFees is a list of { state, fee }: the states the owner delivers to with their delivery fee (state is one of the 36 states or 'FCT Abuja', written exactly like the shop's checkout list; no state twice; fee whole naira 0 to 1,000,000, 0 = free in that state). [] = no state has a fee yet.
+       A state that is NOT in the list has no fee yet: checkout cannot charge it, it shows "Contact us for the delivery fee" which opens the live chat with the question already typed. The owner agrees the fee in the chat, then adds the state here, and from then on every customer from that state sees the fee.
+       freeOver is whole naira (0 to 10,000,000). 0 = no free-delivery threshold; above 0, orders at or above it ship free to the listed states.
+       The shop reads the fees from the PUBLIC endpoint GET /api/shipping -> { freeOver, stateFees[{ state, fee }] } (no login; set SHIPPING_URL in checkout.js). The fee a customer pays = freeOver reached ? 0 : the state's fee; a state that is not listed cannot be paid for yet.
        deliveryMin / deliveryMax are whole business days (1 to 30, max >= min). deliveryNote max 120 characters, shown at checkout.
        The shop's checkout must read these (and the server must recompute the delivery fee on every order; never trust the browser). Answer 422 when a value is not allowed. */
     updateShipping: body => send('PUT', '/settings/shipping', body, d => d.updateShipping(body)),

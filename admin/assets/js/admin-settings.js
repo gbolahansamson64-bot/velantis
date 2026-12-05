@@ -5,7 +5,7 @@
      AdminAPI.getSettings()            -> every section at once
      AdminAPI.updateProfile(body)      -> name, email, phone, photo
      AdminAPI.updateStore(body)        -> store details, address, open / closed
-     AdminAPI.updateShipping(body)     -> delivery fee, free-delivery amount, delivery time
+     AdminAPI.updateShipping(body)     -> the delivery fee of each state, free-delivery amount, delivery time
      AdminAPI.updatePayments(body)     -> which payment methods are on, bank transfer details
      AdminAPI.updateNotifications(b)   -> which alerts go to the dashboard / email
      AdminAPI.changePassword(body)     -> { current, next }
@@ -26,6 +26,8 @@
   const DONE = { profile: 'Profile saved', store: 'Store details saved', shipping: 'Delivery settings saved', payments: 'Payment settings saved', notifications: 'Alert settings saved' };
   const FORMS = Object.keys(SAVERS);
   const naira = n => '\u20A6' + Math.round(n).toLocaleString('en-US');
+  /* the states a delivery fee can be set for: the same names the shop's checkout uses */
+  const STATES = ['Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa', 'Benue', 'Borno', 'Cross River', 'Delta', 'Ebonyi', 'Edo', 'Ekiti', 'Enugu', 'FCT Abuja', 'Gombe', 'Imo', 'Jigawa', 'Kaduna', 'Kano', 'Katsina', 'Kebbi', 'Kogi', 'Kwara', 'Lagos', 'Nasarawa', 'Niger', 'Ogun', 'Ondo', 'Osun', 'Oyo', 'Plateau', 'Rivers', 'Sokoto', 'Taraba', 'Yobe', 'Zamfara'];
 
   /* ---------- state ---------- */
   let saved = {};            /* what the server has, per section, as the JSON of read(section) */
@@ -46,6 +48,7 @@
       setP(o, el.dataset.k, v);
     });
     if (s === 'profile') o.avatar = avatar;
+    if (s === 'shipping') o.stateFees = readFees();
     return o;
   }
   function write(s, d) {
@@ -55,6 +58,7 @@
       if (el.type === 'checkbox') el.checked = !!v; else el.value = v == null ? '' : v;
     });
     if (s === 'profile') { avatar = d.avatar || ''; if (d.role !== undefined) $('#stRole').value = d.role || ''; drawAvatar(); }
+    if (s === 'shipping') drawFees(d.stateFees);
     showErrors(s, {});
     extras(s);
   }
@@ -70,9 +74,16 @@
   }
   function showErrors(s, errs) {
     fields(s).forEach(el => { if (el.classList.contains('st-f')) fieldError(el, errs[el.dataset.k]); });
+    if (s === 'shipping') $$('#stFees [data-fee]').forEach(r => {
+      const msg = errs['fee:' + r.dataset.fee], i = r.querySelector('input:not([data-free])'), p = r.querySelector('.st-err');
+      p.textContent = msg || ''; p.hidden = !msg;
+      if (msg) i.setAttribute('aria-invalid', 'true'); else i.removeAttribute('aria-invalid');
+    });
     const m = $('#stM-' + s); if (m) { m.hidden = !errs._; m.textContent = errs._ || ''; }
   }
   function firstBad(s, errs) {
+    const row = s === 'shipping' ? $$('#stFees [data-fee]').find(r => errs['fee:' + r.dataset.fee]) : null;
+    if (row) { const f = row.querySelector('input:not([data-free])'); if (f.disabled) f.disabled = false; f.focus(); return; }
     const el = fields(s).find(e => errs[e.dataset.k]); if (el) el.focus();
     else if (errs._) { const m = $('#stM-' + s); if (m) m.scrollIntoView({ block: 'nearest' }); }
   }
@@ -102,11 +113,13 @@
     },
     shipping(o) {
       const e = {};
-      if (!intIn(o.flatFee, 0, 1000000)) e.flatFee = 'Enter a whole amount from 0 to 1,000,000.';
       if (!intIn(o.freeOver, 0, 10000000)) e.freeOver = 'Enter a whole amount from 0 to 10,000,000.';
       if (!intIn(o.deliveryMin, 1, 30)) e.deliveryMin = 'Enter a number of days from 1 to 30.';
       if (!intIn(o.deliveryMax, 1, 30)) e.deliveryMax = 'Enter a number of days from 1 to 30.';
       else if (!e.deliveryMin && o.deliveryMax < o.deliveryMin) e.deliveryMax = 'This cannot be shorter than the fastest time.';
+      let badFee = false;
+      o.stateFees.forEach(r => { if (!intIn(r.fee, 0, 1000000)) { e['fee:' + r.state] = 'Enter a whole amount from 0 to 1,000,000.'; badFee = true; } });
+      if (badFee) e._ = 'Check the highlighted state fees.';
       return e;
     },
     payments(o) {
@@ -128,11 +141,46 @@
     }
   };
 
+  /* ---------- delivery fee for each state ----------
+     The rows live in #stFees. Each row is one state with its fee: { state, fee }. read('shipping').stateFees collects them,
+     drawFees() draws them again (in alphabetical order). A state that has no row has no fee yet: checkout sends that customer to the live chat to ask. */
+  function readFees() {
+    return $$('#stFees [data-fee]').map(r => { const v = r.querySelector('input:not([data-free])').value; return { state: r.dataset.fee, fee: v === '' ? '' : Number(v) }; });
+  }
+  function drawFees(list) {
+    const rows = (Array.isArray(list) ? list : []).filter(r => r && STATES.indexOf(r.state) > -1)
+      .sort((a, b) => STATES.indexOf(a.state) - STATES.indexOf(b.state));
+    $('#stFees').innerHTML = rows.map(r =>
+      '<div class="st-fee" data-fee="' + esc(r.state) + '"><span class="st-fee-n">' + esc(r.state) + '</span>' +
+      '<div class="st-fee-c"><div class="st-aff"><span class="st-pre" aria-hidden="true">\u20A6</span>' +
+      '<input class="st-f pre" type="number" inputmode="numeric" min="0" max="1000000" step="100" data-s="shipping" aria-label="Delivery fee for ' + esc(r.state) + '" value="' + (Number(r.fee) || 0) + '"' + (Number(r.fee) === 0 ? ' disabled' : '') + '></div>' +
+      '<p class="st-err" hidden></p></div>' +
+      '<label class="st-fee-free"><input type="checkbox" class="st-sw" data-free aria-label="Free delivery to ' + esc(r.state) + '"' + (Number(r.fee) === 0 ? ' checked' : '') + '><span>Free</span></label>' +
+      '<button type="button" class="st-fee-x" data-rm="' + esc(r.state) + '" aria-label="Remove ' + esc(r.state) + '">&times;</button></div>').join('');
+    $('#stFeesNone').hidden = rows.length > 0;
+    const sel = $('#stAddState'), left = STATES.filter(n => !rows.some(r => r.state === n));
+    sel.innerHTML = '<option value="">' + (left.length ? 'Choose a state' : 'Every state is listed') + '</option>' + left.map(n => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join('');
+    sel.disabled = !left.length; $('#stAddFree').disabled = !left.length; $('#stAddFee').disabled = !left.length || $('#stAddFree').checked; $('#stAddBtn').disabled = !left.length;
+  }
+  function addState() {
+    const sel = $('#stAddState'), fee = $('#stAddFee'), free = $('#stAddFree').checked, n = free ? 0 : fee.value === '' ? NaN : Number(fee.value);
+    fieldError(sel, ''); fieldError(fee, '');
+    if (!sel.value) { fieldError(sel, 'Choose a state.'); sel.focus(); return; }
+    if (!intIn(n, 0, 1000000)) { fieldError(fee, 'Enter a whole amount from 0 to 1,000,000.'); fee.focus(); return; }
+    const list = readFees(); list.push({ state: sel.value, fee: n });
+    drawFees(list); fee.value = ''; $('#stAddFree').checked = false; fee.disabled = false; extras('shipping'); sync('shipping'); sel.focus();
+  }
+  function removeState(name) {
+    drawFees(readFees().filter(r => r.state !== name)); showErrors('shipping', {}); extras('shipping'); sync('shipping');
+  }
+
   /* ---------- things that follow the fields ---------- */
   function extras(s) {
     if (s === 'shipping') {
-      const o = read('shipping'), fee = Number(o.flatFee) || 0, free = Number(o.freeOver) || 0, a = Number(o.deliveryMin), b = Number(o.deliveryMax);
-      let t = !fee ? 'Delivery is free on every order.' : 'Delivery costs ' + naira(fee) + (free ? ', and is free on orders of ' + naira(free) + ' or more.' : ' on every order.');
+      const o = read('shipping'), free = Number(o.freeOver) || 0, a = Number(o.deliveryMin), b = Number(o.deliveryMax), n = o.stateFees.length, nf = o.stateFees.filter(r => r.fee === 0).length;
+      let t = !n ? 'No state has a delivery fee yet, so customers cannot pay for delivery anywhere. Add the states you deliver to above.'
+        : n + (n === 1 ? ' state has' : ' states have') + ' a delivery fee' + (nf ? ' (' + nf + ' free)' : '') + '. A customer from any other state sees a link to message you and ask for the fee.';
+      if (n && free) t += ' Orders of ' + naira(free) + ' or more ship free to the listed states.';
       if (a >= 1 && b >= a) t += ' Customers are told to expect their watch in ' + (a === b ? a + ' business day' + (a === 1 ? '' : 's') : a + ' to ' + b + ' business days') + '.';
       $('#stShipSum').textContent = t;
     }
@@ -284,6 +332,25 @@
     document.addEventListener('input', onEdit); document.addEventListener('change', onEdit);
     $$('[data-save]').forEach(b => b.addEventListener('click', () => save(b.dataset.save)));
     $$('[data-discard]').forEach(b => b.addEventListener('click', () => discard(b.dataset.discard)));
+    $('#stAddBtn').addEventListener('click', addState);
+    $('#stAddFee').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.stopPropagation(); addState(); } });
+    $('#stAddState').addEventListener('change', () => { fieldError($('#stAddState'), ''); });
+    $('#stAddFee').addEventListener('input', () => { fieldError($('#stAddFee'), ''); });
+    $('#stAddFree').addEventListener('change', e => { const f = $('#stAddFee'); fieldError(f, ''); f.disabled = e.target.checked; if (e.target.checked) f.value = ''; });
+    $('#stFees').addEventListener('change', e => {            /* the Free switch of a row: free = fee 0, switching it off asks for a fee again */
+      const sw = e.target.closest('[data-free]'); if (!sw) return;
+      const r = sw.closest('[data-fee]'), i = r.querySelector('input:not([data-free])');
+      if (sw.checked) { if (Number(i.value) > 0) r.dataset.prev = i.value; i.value = '0'; i.disabled = true; }
+      else { i.disabled = false; i.value = r.dataset.prev || ''; i.focus(); }
+      const p = r.querySelector('.st-err'); p.textContent = ''; p.hidden = true; i.removeAttribute('aria-invalid');
+      extras('shipping'); sync('shipping');
+    });
+    $('#stFees').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) removeState(b.dataset.rm); });
+    $('#stFees').addEventListener('input', e => {
+      const r = e.target.closest('[data-fee]'); if (!r || e.target.matches('[data-free]')) return;
+      const p = r.querySelector('.st-err'); p.textContent = ''; p.hidden = true; e.target.removeAttribute('aria-invalid');
+      extras('shipping'); sync('shipping');
+    });
     /* Enter in a one-line field saves that section */
     document.addEventListener('keydown', e => {
       if (e.key !== 'Enter' || e.isComposing) return;

@@ -40,6 +40,7 @@
     memberDays: num(ds.memberDays, 90),
     mediaDays: num(ds.mediaDays, 30),
     voiceMax: parseInt(ds.voiceMax, 10) || 30,
+    launcher: ds.launcher !== 'off',   /* data-launcher="off" hides the round chat button (the chat then only opens from a link that calls VelantisChat.open) */
     demoReplies: true
   }, window.VELANTIS_CHAT || {});
   CFG.firebaseUrl = (CFG.firebaseUrl || '').replace(/\/$/, '');
@@ -508,6 +509,7 @@ textarea{font-size:16px}\
   function scheduleRender() { if (renderQ) return; renderQ = true; requestAnimationFrame(function () { renderQ = false; render(); }); }
 
   var WELCOME_KEY = 'vlc_pending_welcome';
+  var pendingText = ''; // text a page asked to have waiting in the message box (VelantisChat.open({ text }))
   function updateBadge() {
     var seen = +LS.get(seenKey()) || 0, n = 0;
     Object.keys(msgs).forEach(function (k) { var m = msgs[k]; if (m.from === 'agent' && m.ts > seen) n++; });
@@ -566,6 +568,7 @@ textarea{font-size:16px}\
   /* ---------- session flow ---------- */
   function showChat() {
     gate.classList.add('off'); chat.classList.add('on');
+    if (pendingText) { ta.value = pendingText; pendingText = ''; autosize(); } // the message a page prepared (not sent: the customer presses send)
     if (rc && !micOK()) endRec(false); syncBtns(); // mic only for signed-in members
     if (!stop) { stop = T.listen(session, addMsg, resetMsgs); }
     render();
@@ -614,7 +617,7 @@ textarea{font-size:16px}\
   }
   function closePanel() {
     if (rc) endRec(false); Object.keys(auds).forEach(function (k) { auds[k].pause(); });
-    opened = false; panel.classList.remove('open'); fab.classList.remove('open'); fab.setAttribute('aria-expanded', 'false'); fab.setAttribute('aria-label', 'Open live chat'); emo.classList.remove('on');
+    opened = false; pendingText = ''; panel.classList.remove('open'); fab.classList.remove('open'); fab.setAttribute('aria-expanded', 'false'); fab.setAttribute('aria-label', 'Open live chat'); emo.classList.remove('on');
     scrim.classList.remove('on'); unlockPage();
     if (session) LS.set(seenKey(), String(Date.now()));
     fab.focus({ preventScroll: true });
@@ -849,7 +852,7 @@ textarea{font-size:16px}\
   wF.appendChild(hint);
   function hideHint() { clearTimeout(hintT1); clearTimeout(hintT2); hint.classList.remove('on'); fab.classList.remove('nudge'); }
   function showHint() {
-    if (LS.get(HINT_KEY) || pos || opened || press || document.hidden || fab.classList.contains('inline') || !touchLike()) return;
+    if (!CFG.launcher || LS.get(HINT_KEY) || pos || opened || press || document.hidden || fab.classList.contains('inline') || !touchLike()) return;
     var r = fab.getBoundingClientRect(), z = pageZoom(), right = r.left + r.width / 2 > window.innerWidth / 2, h = hint.offsetHeight || 40;
     var above = r.top - h - 14 >= 8;
     hint.style.top = ((above ? r.top - h - 14 : r.bottom + 14) / z) + 'px';
@@ -1059,6 +1062,7 @@ textarea{font-size:16px}\
   /* ---------- mount ---------- */
   var mq = window.matchMedia('(max-width:520px)');
   function place() {
+    hostF.style.display = CFG.launcher ? '' : 'none';
     var slot = document.getElementById('velantis-chat-slot') || document.querySelector('[data-livechat-slot]');
     if (mq.matches && slot) {            // mobile + slot found: button sits in the page and scrolls with it
       if (hostF.parentNode !== slot) slot.appendChild(hostF);
@@ -1085,5 +1089,7 @@ textarea{font-size:16px}\
 
   /* tiny public API:  VelantisChat.open() / .close() \u2014 handy for a "Chat with us" link */
   window.addEventListener('storage', function (e) { if (e.key === WELCOME_KEY || e.key === CFG.userKey) { session = resolveSession(); if (!opened) updateBadge(); } });
-  window.VelantisChat = { open: openPanel, close: closePanel, refresh: function () { session = resolveSession(); if (!opened) updateBadge(); } };
+  /* VelantisChat.open()  opens the chat.  VelantisChat.open({ text: 'Hello...' })  opens it with that text already typed in the message box. */
+  function openChat(o) { if (o && typeof o.text === 'string') pendingText = o.text.slice(0, 1000); openPanel(); }
+  window.VelantisChat = { open: openChat, close: closePanel, refresh: function () { session = resolveSession(); if (!opened) updateBadge(); } };
 })();

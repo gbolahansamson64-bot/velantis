@@ -29,7 +29,7 @@
     wrap.appendChild(btn); sel.after(wrap); document.body.appendChild(menu);
 
     /* the visible label of the field names the button for screen readers */
-    const lab = sel.closest('label'), cap = lab && lab.querySelector('span');
+    const lab = sel.closest('label'), own = sel.id && document.querySelector('label[for="' + sel.id + '"]'), cap = lab ? lab.querySelector('span') : own;
     if (cap) { cap.id = cap.id || id + 'l'; btn.setAttribute('aria-labelledby', cap.id + ' ' + btn.id); menu.setAttribute('aria-labelledby', cap.id); }
 
     /* the real select goes out of sight but stays in the page */

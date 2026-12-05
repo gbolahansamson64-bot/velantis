@@ -19,7 +19,7 @@
   link:'',            /* optional, e.g. '/shop.html' - leave '' for no link */
   linkText:'Shop now',
   bg:'',              /* background colour as #hex, e.g. '#000000'. '' keeps the gold look. The text turns light or dark by itself so it stays readable */
-  position:'top',     /* 'top' (slides away on scroll) or 'bottom' (stays on screen) */
+  position:'top',     /* 'top' or 'bottom' - either way the bar stays on screen while scrolling */
   speed:'normal'      /* 'slow' | 'normal' | 'fast' */
  };
 
@@ -52,7 +52,6 @@
   '.ann-ic::before{content:"";position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border:2px solid currentColor;border-radius:50%;opacity:0;animation:annPing 3.4s ease-out infinite}'+
   '.ann-m{flex:1;min-width:0;height:100%;display:flex;align-items:center;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}'+
   '.ann-tr{display:flex;flex:none;width:max-content;animation:annMove var(--ann-d,30s) linear infinite;will-change:transform}'+
-  '.ann:hover .ann-tr{animation-play-state:paused}'+
   '.ann-g{display:flex;flex:none;align-items:center}'+
   '.ann-i{display:inline-flex;align-items:center;white-space:nowrap;font-weight:600}'+
   '.ann-i::after{content:"";width:5px;height:5px;margin:0 30px;border-radius:50%;background:currentColor;opacity:.55;flex:none}'+
@@ -82,7 +81,7 @@
  }
 
  const measure=()=>{if(bar&&!bar.hidden)document.documentElement.style.setProperty('--ann-h',bar.offsetHeight+'px')};
- const onScroll=()=>{const away=!atBottom()&&window.scrollY>HIDE_AT;if(bar)bar.classList.toggle('ann-away',away);document.body.classList.toggle('ann-gone',away)};
+ const onScroll=()=>{if(bar)bar.classList.remove('ann-away');document.body.classList.remove('ann-gone')}; /* the bar now stays pinned at the top while scrolling (it no longer slides away) */
 
  function hideBar(){
   if(bar)bar.hidden=true;

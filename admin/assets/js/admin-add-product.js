@@ -134,13 +134,12 @@
 
   /* ---------- save ---------- */
   function collect(st) {
-    const n = id => val(id) === '' ? null : +val(id), phys = $('#npPhys').checked, title = val('#npTitle');
+    const n = id => val(id) === '' ? null : +val(id), title = val('#npTitle');
     return {
       title, handle: val('#npHandle') || slug(title), description: $('#npDesc').value.trim(), features: $('#npFeat').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 8), sizes: val('#npSize') === '' ? [] : [+val('#npSize') + 'mm'], style: $('#npStyle').value, type: $('#npType').value, vendor: val('#npVendor'),
       status: st, price: n('#npPrice'), comparePrice: n('#npCompare'), sku: val('#npSku'),
       trackQuantity: $('#npTrack').checked, stock: $('#npTrack').checked ? n('#npQty') : 0, lowStockThreshold: n('#npLow'), continueSelling: $('#npOversell').checked,
-      tags: S.tags.slice(), badge: S.badge, physical: phys,
-      weight: phys ? n('#npW') : null, dimensions: phys ? { length: n('#npL'), width: n('#npWd'), height: n('#npH') } : null,
+      tags: S.tags.slice(), badge: S.badge,
       details: { gender: $('#npGender').value, strap: $('#npStrap').value, colour: $('#npColour').value },
       seo: { title: val('#npSeoTitle'), description: val('#npSeoDesc') },
       photoCount: S.images.length, hasVideo: !!S.video
@@ -216,8 +215,6 @@
     $('#npSku').value = P.sku || '';
     $('#npTrack').checked = P.trackQuantity !== false; $('#npQty').disabled = !$('#npTrack').checked; setNum('#npQty', P.stock);
     setNum('#npLow', P.lowStockThreshold == null ? 5 : P.lowStockThreshold); $('#npOversell').checked = !!P.continueSelling;
-    $('#npPhys').checked = P.physical !== false; $('#npShip').hidden = !$('#npPhys').checked;
-    const dm = P.dimensions || {}; setNum('#npW', P.weight); setNum('#npL', dm.length); setNum('#npWd', dm.width); setNum('#npH', dm.height);
     const dt = P.details || {}; setSel('#npGender', dt.gender); setSel('#npStrap', dt.strap); setSel('#npColour', dt.colour);
     const mm = parseFloat((P.sizes || [])[0]); setNum('#npSize', mm > 0 ? mm : '');   /* one case size per watch */
     S.tags = (P.tags || []).slice(); tags();
@@ -276,7 +273,6 @@
 
     /* switches */
     $('#npTrack').addEventListener('change', e => { $('#npQty').disabled = !e.target.checked; if (!e.target.checked) setErr('qty', ''); preview(); });
-    $('#npPhys').addEventListener('change', e => { $('#npShip').hidden = !e.target.checked; });
     document.querySelectorAll('input[name=npSt]').forEach(r => r.addEventListener('change', preview));
     $('#npBadge').addEventListener('click', e => { const b = e.target.closest('.p-chip'); if (!b) return; S.badge = b.dataset.v; document.querySelectorAll('#npBadge .p-chip').forEach(c => c.setAttribute('aria-pressed', c === b)); dirty(); preview(); });
 

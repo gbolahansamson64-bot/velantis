@@ -105,9 +105,17 @@
 .ck-rows div{display:flex;justify-content:space-between;align-items:center;font-size:15.5px}
 .ck-rows dt{display:flex;align-items:center;gap:8px}
 .ck-rows dd{margin:0;font-weight:500}
+.ck-rows dd.ck-free{color:#1f8a4c;font-weight:600} /* delivery is free */
 .ck-rows dt svg{width:18px;height:18px;color:var(--mute)}
 .ck-total{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-radius:16px;background:linear-gradient(135deg,#f6e3c0,#ecd2a1);font-size:19px}
 .ck-total b{font-size:clamp(22px,1.9vw,26px);font-weight:600;letter-spacing:.01em}
+.ck-ask{margin:0 0 14px;padding:14px 16px;border:1px solid var(--ln);border-radius:14px;background:#fff6e4;font-size:14px;line-height:1.45}
+.ck-ask[hidden]{display:none}
+.ck-ask p{margin:0 0 8px}
+.ck .ck-ask-btn{display:inline-flex;align-items:center;gap:8px;padding:0;border:0;background:none;color:#7f5420;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ck .ck-ask-btn:hover{color:var(--g2)}
+.ck .ck-ask-btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+.ck-ask-btn svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ck-secure{display:flex;align-items:center;gap:16px;margin-top:16px;padding:14px 18px;border-radius:16px;background:#f6ecd9}
 .ck-secure svg{flex:none;width:40px;height:40px;stroke-width:1.5}
 .ck-secure p{display:flex;flex-direction:column;gap:2px}

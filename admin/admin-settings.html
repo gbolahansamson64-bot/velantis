@@ -116,7 +116,7 @@
                 <div class="st-fld full"><label class="st-lbl" for="stLine1">Street address <small>(optional)</small></label><input class="st-f" id="stLine1" type="text" data-s="store" data-k="address.line1" maxlength="100" autocomplete="address-line1"></div>
                 <div class="st-fld"><label class="st-lbl" for="stCity">City</label><input class="st-f" id="stCity" type="text" data-s="store" data-k="address.city" maxlength="50" autocomplete="address-level2"></div>
                 <div class="st-fld"><label class="st-lbl" for="stState">State</label>
-                  <select class="st-f st-sel" id="stState" data-s="store" data-k="address.state" autocomplete="address-level1">
+                  <select class="st-f st-sel np-sel" id="stState" data-s="store" data-k="address.state" autocomplete="address-level1">
                     <option value="">Choose a state</option>
                     <option>Abia</option><option>Adamawa</option><option>Akwa Ibom</option><option>Anambra</option><option>Bauchi</option><option>Bayelsa</option><option>Benue</option><option>Borno</option><option>Cross River</option><option>Delta</option><option>Ebonyi</option><option>Edo</option><option>Ekiti</option><option>Enugu</option><option>FCT</option><option>Gombe</option><option>Imo</option><option>Jigawa</option><option>Kaduna</option><option>Kano</option><option>Katsina</option><option>Kebbi</option><option>Kogi</option><option>Kwara</option><option>Lagos</option><option>Nasarawa</option><option>Niger</option><option>Ogun</option><option>Ondo</option><option>Osun</option><option>Oyo</option><option>Plateau</option><option>Rivers</option><option>Sokoto</option><option>Taraba</option><option>Yobe</option><option>Zamfara</option>
                   </select>
@@ -146,13 +146,25 @@
           </section>
 
           <!-- ============ SHIPPING ============ -->
-          <section class="st-panel" id="stP-shipping" aria-labelledby="stH-shipping" hidden>
+          <section class="st-panel" id="stP-shipping" aria-labelledby="stH-states" hidden>
             <div class="card">
-              <div class="card-h"><h2 id="stH-shipping">Delivery fees</h2></div>
-              <p class="st-lead">What customers pay for delivery at checkout. Amounts are in naira.</p>
+              <div class="card-h"><h2 id="stH-states">Fees by state</h2></div>
+              <p class="st-lead">Add each state you deliver to with its delivery fee (amounts in naira), then press Save changes. When a customer picks a state that is not listed here, checkout cannot charge them: it shows a link that opens the live chat with a message asking you for the fee. Once you agree it with them, add that state here and every customer from that state sees the fee from then on. To give a state free delivery, tick "Free delivery to this state" when you add it, or switch Free on in its row.</p>
+              <div class="st-add">
+                <div class="st-fld"><label class="st-lbl" for="stAddState">State</label><select class="st-f st-sel np-sel" id="stAddState"></select></div>
+                <div class="st-fld"><label class="st-lbl" for="stAddFee">Delivery fee</label><div class="st-aff"><span class="st-pre" aria-hidden="true">₦</span><input class="st-f pre" id="stAddFee" type="number" inputmode="numeric" min="0" max="1000000" step="100" placeholder="e.g. 3500"></div></div>
+                <button type="button" class="os-btn dark" id="stAddBtn">Add state</button>
+                <label class="st-chk st-add-free"><input type="checkbox" id="stAddFree"> Free delivery to this state</label>
+              </div>
+              <div class="st-fees" id="stFees"></div>
+              <p class="st-note" id="stFeesNone" hidden>No state has a delivery fee yet. Customers cannot pay for delivery until you add the states you deliver to.</p>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><h2 id="stH-free">Free delivery</h2></div>
+              <p class="st-lead">Optional. Orders at or above this amount get free delivery to every state listed above.</p>
               <div class="st-grid">
-                <div class="st-fld"><label class="st-lbl" for="stFee">Delivery fee</label><div class="st-aff"><span class="st-pre" aria-hidden="true">₦</span><input class="st-f pre" id="stFee" type="number" inputmode="numeric" min="0" max="1000000" step="100" data-s="shipping" data-k="flatFee" aria-describedby="stFee-h"></div><p class="st-hint" id="stFee-h">Enter 0 for free delivery on every order.</p></div>
-                <div class="st-fld"><label class="st-lbl" for="stFree">Free delivery from</label><div class="st-aff"><span class="st-pre" aria-hidden="true">₦</span><input class="st-f pre" id="stFree" type="number" inputmode="numeric" min="0" max="10000000" step="1000" data-s="shipping" data-k="freeOver" aria-describedby="stFree-h"></div><p class="st-hint" id="stFree-h">Orders at or above this amount ship free. Enter 0 to always charge the fee.</p></div>
+                <div class="st-fld"><label class="st-lbl" for="stFree">Free delivery from</label><div class="st-aff"><span class="st-pre" aria-hidden="true">₦</span><input class="st-f pre" id="stFree" type="number" inputmode="numeric" min="0" max="10000000" step="1000" data-s="shipping" data-k="freeOver" aria-describedby="stFree-h"></div><p class="st-hint" id="stFree-h">Enter 0 to always charge the state's fee.</p></div>
               </div>
             </div>
 
@@ -290,6 +302,7 @@
 <script src="/admin/assets/js/admin-demo-data.js"></script>
 <script src="/admin/assets/js/admin-api.js"></script>
 <script src="/admin/assets/js/admin-shell.js"></script>
+<script src="/admin/assets/js/admin-select.js"></script>
 <script src="/admin/assets/js/admin-settings.js"></script>
 </body>
 </html>

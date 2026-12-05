@@ -384,12 +384,12 @@
      Kept in the browser (key 'velantis_admin_demo_settings_v1') so the page remembers what you save while you click around.
      The sidebar and top bar read the profile and the store open / closed state from here too.
      A password is NEVER stored: changePassword only records the day it was changed (a demo cannot check the current one).
-     It never touches the shop. Disappears together with this file. */
+     It never touches the shop, with one exception: until the backend is live the shop's checkout.js reads the saved delivery fees (shipping) from this same key. Disappears together with this file. */
   const ST_KEY = 'velantis_admin_demo_settings_v1';
   const stSeed = () => ({
     profile: { name: 'Gbolly', email: 'owner@velantis.com', phone: '', role: 'Store owner', avatar: '' },
     store: { name: 'Velantis', tagline: 'Timeless luxury watches, delivered across Nigeria', email: 'support@velantis.com', phone: '', whatsapp: '', address: { line1: '', city: 'Lagos', state: 'Lagos', country: 'Nigeria' }, online: true },
-    shipping: { flatFee: 0, freeOver: 0, deliveryMin: 2, deliveryMax: 5, deliveryNote: '' },      /* flatFee 0 = free, like checkout.js today */
+    shipping: { freeOver: 0, stateFees: [], deliveryMin: 2, deliveryMax: 5, deliveryNote: '' },      /* stateFees = [{ state, fee }]: the states the owner added with their delivery fee (a state not listed has no fee yet) */
     payments: { methods: { paystack: true, flutterwave: true, bankTransfer: true }, bank: { bankName: '', accountName: '', accountNumber: '' } },
     notifications: { email: 'owner@velantis.com', types: { order: { app: true, email: true }, chat: { app: true, email: false }, stock: { app: true, email: true }, review: { app: true, email: false } } },
     security: { passwordChangedAt: null }
@@ -399,6 +399,7 @@
   const stSave = () => { try { localStorage.setItem(ST_KEY, JSON.stringify(ST)); } catch (e) { } };
   const stOut = o => JSON.parse(JSON.stringify(o));
   const stBad = () => new Error('Admin API 422');
+  const ST_STATES = ['Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa', 'Benue', 'Borno', 'Cross River', 'Delta', 'Ebonyi', 'Edo', 'Ekiti', 'Enugu', 'FCT Abuja', 'Gombe', 'Imo', 'Jigawa', 'Kaduna', 'Kano', 'Katsina', 'Kebbi', 'Kogi', 'Kwara', 'Lagos', 'Nasarawa', 'Niger', 'Ogun', 'Ondo', 'Osun', 'Oyo', 'Plateau', 'Rivers', 'Sokoto', 'Taraba', 'Yobe', 'Zamfara'];
   const stText = (v, min, max) => { v = String(v == null ? '' : v).trim(); if (v.length < min || v.length > max) throw stBad(); return v; };
   const stMail = v => { v = String(v || '').trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || v.length > 120) throw stBad(); return v; };
   const stPhone = v => { v = String(v || '').trim(); if (v && !/^[+()\d][\d\s()+-]{6,19}$/.test(v)) throw stBad(); return v; };
@@ -907,7 +908,10 @@
     updateShipping(b) {
       b = b || {}; const s = stGet(), min = stInt(b.deliveryMin, 1, 30), max = stInt(b.deliveryMax, 1, 30);
       if (max < min) throw stBad();
-      s.shipping = { flatFee: stInt(b.flatFee, 0, 1000000), freeOver: stInt(b.freeOver, 0, 10000000), deliveryMin: min, deliveryMax: max, deliveryNote: stText(b.deliveryNote, 0, 120) };
+      const raw = Array.isArray(b.stateFees) ? b.stateFees : [], seen = {};
+      if (raw.length > ST_STATES.length) throw stBad();
+      const stateFees = raw.map(r => { r = r || {}; if (ST_STATES.indexOf(r.state) < 0 || seen[r.state]) throw stBad(); seen[r.state] = 1; return { state: r.state, fee: stInt(r.fee, 0, 1000000) }; });
+      s.shipping = { freeOver: stInt(b.freeOver, 0, 10000000), stateFees, deliveryMin: min, deliveryMax: max, deliveryNote: stText(b.deliveryNote, 0, 120) };
       stSave(); return stOut(s.shipping);
     },
     updatePayments(b) {

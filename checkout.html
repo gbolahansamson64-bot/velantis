@@ -15,7 +15,7 @@
 </head>
 <body data-page="checkout">
 
-<!-- TOP BAR: only a back button (to the cart) and the page title. No site header, footer or live chat on checkout. -->
+<!-- TOP BAR: only a back button (to the cart) and the page title. No site header or footer on checkout. The live chat has no button here; it only opens from the "Contact us for the delivery fee" link. -->
 <header class="ck-top">
  <button type="button" class="ck-bk" id="ckBackCart" aria-label="Back to cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
  <div class="ck-ttl" id="ckTtl">Checkout</div>
@@ -73,6 +73,11 @@
      <div><dt>Subtotal</dt><dd id="ckSub">₦0</dd></div>
      <div><dt>Shipping Fee <svg viewBox="0 0 24 24" aria-label="Free delivery on every order"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.01"/></svg></dt><dd id="ckShip">₦0</dd></div>
     </dl>
+    <!-- a state with no delivery fee set yet: the customer asks for it in the live chat (filled by checkout.js) -->
+    <div class="ck-ask" id="ckShipAsk" role="status" hidden>
+     <p>We have not set a delivery fee for <b id="ckAskState"></b> yet.</p>
+     <button type="button" class="ck-ask-btn" id="ckAskBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H9.5L5 19.5v-4H4z"/></svg>Contact us for the delivery fee</button>
+    </div>
     <div class="ck-total"><span>Total</span><b id="ckTotal">₦0</b></div>
     <div class="ck-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><rect x="8.5" y="10.5" width="7" height="5.5" rx="1"/><path d="M10 10.5V9a2 2 0 014 0v1.5"/></svg><p><b>Your payment is secure</b><small>Powered by Flutterwave &amp; Paystack</small></p></div>
    </section>
@@ -109,5 +114,6 @@
 
 <script src="/assets/js/checkout-choice.js"></script>
 <script src="/assets/js/checkout.js"></script>
+<script src="/assets/js/live-chat.js" data-launcher="off" data-logo="/assets/images/velantis-chat-profile.webp"></script>
 </body>
 </html>

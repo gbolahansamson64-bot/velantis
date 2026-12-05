@@ -2,7 +2,9 @@
    CHECKOUT (checkout.html)
    Reads the cart (VelantisCart, made by header.js), shows the order summary, checks the form and "pays".
    TO GO LIVE: put the real Flutterwave / Paystack call inside pay() where marked. It must call finish(gateway) once payment succeeds.
-   Quick tuning: CURRENCY = money symbol, SHIPPING = delivery fee (0 = free).
+   Quick tuning: CURRENCY = money symbol. The delivery fee is NOT set here: it comes from the admin dashboard (Settings > Shipping), one fee for each state the owner added.
+   A state with no fee yet cannot be paid for: checkout shows "Contact us for the delivery fee", which opens the live chat with that question already typed.
+   SHIPPING_URL below is where the shop reads the fees from once the backend is live.
    ===================================================================== */
 /* The cart storage normally comes from header.js. Checkout has no site header, so the same cart reader/writer is defined here (header.js uses the same one when it is present). */
 window.VelantisCart=window.VelantisCart||(()=>{
@@ -25,12 +27,32 @@ window.VelantisCart=window.VelantisCart||(()=>{
  }catch(e){}
 })();
 (()=>{
- const $=id=>document.getElementById(id),CURRENCY='₦',SHIPPING=0,DRAFT='velantis_checkout';/* saved details are kept per signed-in account: DRAFT+':'+email */
+ const $=id=>document.getElementById(id),CURRENCY='₦',DRAFT='velantis_checkout';/* saved details are kept per signed-in account: DRAFT+':'+email */
+ /* DELIVERY FEE (set in the admin dashboard, never typed here).
+    Live: set SHIPPING_URL to the public endpoint (GET /api/shipping, no login, see admin/README.md) -> { freeOver, stateFees:[{state,fee}] }.
+    Until then the fees saved in the admin dashboard's sample data are read from the browser (SHIP_DEMO, same site) - delete that line when the backend is live.
+    Fee = the customer's state fee (0 when freeOver is reached). A state that is not in stateFees has no fee yet. The server must work the fee out again from the state on every order. */
+ const SHIPPING_URL='',SHIP_DEMO='velantis_admin_demo_settings_v1';
+ const normS=v=>{const t=String(v||'').trim().toLowerCase();return t==='abuja'||t==='fct'?'fct abuja':t};
+ const wholeN=v=>{v=Number(v);return isFinite(v)&&v>=0?Math.round(v):0};
+ const shipClean=o=>{o=o&&typeof o==='object'?o:{};return{freeOver:wholeN(o.freeOver),stateFees:(Array.isArray(o.stateFees)?o.stateFees:[]).filter(r=>r&&typeof r.state==='string').map(r=>({k:normS(r.state),fee:wholeN(r.fee)}))}};
+ const shipDemo=()=>{try{const x=JSON.parse(localStorage.getItem(SHIP_DEMO)||'null');return x&&x.shipping?shipClean(x.shipping):null}catch(e){return null}};
+ let ship=(!SHIPPING_URL&&shipDemo())||shipClean({}),fee=0,mode='pick',curSt='';/* fee = what this order pays for delivery. mode: 'pick' = no state chosen yet, 'ok' = the state has a fee, 'ask' = the state has no fee yet. curSt = the chosen state */
+ /* the states (same list as the State field below) */
+ const STATES=['Abia','Adamawa','Akwa Ibom','Anambra','Bauchi','Bayelsa','Benue','Borno','Cross River','Delta','Ebonyi','Edo','Ekiti','Enugu','FCT Abuja','Gombe','Imo','Jigawa','Kaduna','Kano','Katsina','Kebbi','Kogi','Kwara','Lagos','Nasarawa','Niger','Ogun','Ondo','Osun','Oyo','Plateau','Rivers','Sokoto','Taraba','Yobe','Zamfara'];
+ const canonState=v=>{const t=String(v||'').trim().toLowerCase();if(!t)return'';const x=STATES.find(s=>s.toLowerCase()===t);if(x)return x;if(t==='abuja'||t==='fct')return'FCT Abuja';return''};
  const fmt=n=>CURRENCY+Math.round(n).toLocaleString('en-US');
  const cart=()=>window.VelantisCart?window.VelantisCart.read():[];
  const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')||{}}catch(e){return{}}};
  let items=cart(),sub=0,total=0,paying=false,completed=false;const form=$('ckForm');
- const calc=()=>{sub=items.reduce((s,i)=>s+i.p*i.q,0);total=sub+SHIPPING};calc();
+ const calc=()=>{
+  sub=items.reduce((s,i)=>s+i.p*i.q,0);
+  const el=$('ckState');curSt=el?canonState(el.value):'';
+  const own=curSt&&ship.stateFees.find(r=>r.k===normS(curSt));
+  mode=!curSt?'pick':own?'ok':'ask'; /* a state that is not in the owner's list has no delivery fee yet */
+  fee=mode==='ok'?(ship.freeOver>0&&sub>=ship.freeOver?0:own.fee):0; /* big enough order: free delivery to the listed states */
+  total=sub+fee;
+ };calc();
 
  /* BACK TO CART: the cart is a slide-out panel on the shop/home pages, so go back to the page the customer came from (or the shop) and open it there (header.js reads this flag) */
  const toCart=()=>{
@@ -57,10 +79,19 @@ window.VelantisCart=window.VelantisCart||(()=>{
    b.textContent=(i.b+' '+i.m).trim();q.textContent='Qty: '+i.q;p.textContent=fmt(i.p*i.q);
    t.append(b,q);row.append(im,t,p);box.append(row);
   });
-  $('ckSub').textContent=fmt(sub);$('ckShip').textContent=fmt(SHIPPING);$('ckTotal').textContent=fmt(total);
-  if(!paying)$('ckPayTxt').textContent='Pay Now '+fmt(total);
+  $('ckSub').textContent=fmt(sub);$('ckShip').textContent=mode==='ok'?(fee?fmt(fee):'Free'):mode==='ask'?'Not set yet':'Select state';$('ckTotal').textContent=fmt(total);
+  $('ckShip').classList.toggle('ck-free',mode==='ok'&&!fee); /* "Free" is shown in green */
+  const si=$('ckShip').parentNode.querySelector('svg');if(si)si.setAttribute('aria-label',mode==='ok'?(fee?'Delivery fee for your state':'Free delivery'):mode==='ask'?'No delivery fee is set for your state yet':'Choose your state to see the delivery fee');
+  const ak=$('ckShipAsk');if(ak){ak.hidden=mode!=='ask';$('ckAskState').textContent=curSt}
+  if(!paying){$('ckPay').disabled=mode==='ask';$('ckPayTxt').textContent=mode==='ask'?'Delivery fee needed':'Pay Now '+fmt(total)}
  }
  paint();
+ /* a state with no fee yet: the link opens the live chat with the question already typed in the message box (the customer just presses send) */
+ $('ckAskBtn').addEventListener('click',()=>{
+  if(!curSt)return;
+  const text='Hello, I would like to order from '+curSt+', but there is no delivery fee set for '+curSt+' yet. Please what is the delivery fee to '+curSt+'?';
+  if(window.VelantisChat&&window.VelantisChat.open)window.VelantisChat.open({text});else location.href='contact.html';
+ });
 
  /* prefill: last checkout details first, then the signed-in account */
  const u=get('velantis_user');
@@ -100,11 +131,10 @@ window.VelantisCart=window.VelantisCart||(()=>{
  const acctPhone=(()=>{try{return acct?localStorage.getItem('velantis_phone:'+acct)||'':''}catch(e){return''}})(); /* the number saved on the account page wins over the last order's draft */
  const set=(id,v)=>{if(v)$(id).value=v};
  set('ckName',d.name||u.name);set('ckEmail',d.email||u.email);set('ckPhone',acctPhone||d.phone);set('ckState',d.state);set('ckCity',d.city);set('ckAddress',d.address);
+ calc();paint(); /* the saved state decides the delivery fee */
 
 
  /* STATE FIELD: type to search, then tap a suggestion (e.g. "la" shows Lagos). Tapping the empty box shows the whole list. Only a state from the list is accepted. */
- const STATES=['Abia','Adamawa','Akwa Ibom','Anambra','Bauchi','Bayelsa','Benue','Borno','Cross River','Delta','Ebonyi','Edo','Ekiti','Enugu','FCT Abuja','Gombe','Imo','Jigawa','Kaduna','Kano','Katsina','Kebbi','Kogi','Kwara','Lagos','Nasarawa','Niger','Ogun','Ondo','Osun','Oyo','Plateau','Rivers','Sokoto','Taraba','Yobe','Zamfara'];
- const canonState=v=>{const t=String(v||'').trim().toLowerCase();if(!t)return'';const x=STATES.find(s=>s.toLowerCase()===t);if(x)return x;if(t==='abuja'||t==='fct')return'FCT Abuja';return''};
  (()=>{
   const inp=$('ckState'),list=$('ckStateList');if(!inp||!list)return;
   let items=[],cur=-1;
@@ -136,6 +166,11 @@ window.VelantisCart=window.VelantisCart||(()=>{
   document.addEventListener('pointerdown',e=>{if(!list.hidden&&!inp.parentNode.contains(e.target))close()});
  })();
 
+ /* the delivery fee follows the chosen state (the field's own script above has already tidied "lagos " into "Lagos" by the time blur reaches here) */
+ ['input','change','blur'].forEach(ev=>$('ckState').addEventListener(ev,()=>{if(paying||completed)return;calc();paint()}));
+ /* live: read the fees from the backend (when SHIPPING_URL is set) */
+ if(SHIPPING_URL&&window.fetch)fetch(SHIPPING_URL,{headers:{Accept:'application/json'}}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{ship=shipClean(j);if(!paying&&!completed){calc();paint()}},()=>{});
+
  /* checks */
  const rules={
   ckName:v=>v.trim().length>=2||'Please enter your full name.',
@@ -162,7 +197,7 @@ window.VelantisCart=window.VelantisCart||(()=>{
   const ref='VL-'+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+'-'+pad(list.length+1,3); /* e.g. VL-20261127-001 (a backend should issue the real number) */
   const f={name:$('ckName').value.trim(),email:$('ckEmail').value.trim(),phone:$('ckPhone').value.trim(),state:$('ckState').value,city:$('ckCity').value.trim(),address:$('ckAddress').value.trim(),note:$('ckNote').value.trim()};
   try{if(acct&&f.phone)localStorage.setItem('velantis_phone:'+acct,f.phone)}catch(e){} /* keeps the account's saved number in step with the one just used */
-  try{if(DKEY){localStorage.setItem(DKEY,JSON.stringify(f));localStorage.setItem('velantis_last_order:'+acct,JSON.stringify({ref,gateway,total,items,details:f,date:new Date().toISOString()}))}list.push({ref,date:now.toISOString(),status:'processing',gateway,sub,shipping:SHIPPING,total,items,details:f});localStorage.setItem(okey,JSON.stringify(list))}catch(e){}
+  try{if(DKEY){localStorage.setItem(DKEY,JSON.stringify(f));localStorage.setItem('velantis_last_order:'+acct,JSON.stringify({ref,gateway,total,items,details:f,date:new Date().toISOString()}))}list.push({ref,date:now.toISOString(),status:'processing',gateway,sub,shipping:fee,total,items,details:f});localStorage.setItem(okey,JSON.stringify(list))}catch(e){}
   if(window.VelantisCart)window.VelantisCart.write([]);
   try{sessionStorage.removeItem('velantis_guest_ok')}catch(e){} /* the next checkout asks again */
   const gn=$('ckGuestNote'),ol=$('ckOrdersLink');if(gn)gn.hidden=!guest;if(ol)ol.hidden=guest;
@@ -193,13 +228,15 @@ window.VelantisCart=window.VelantisCart||(()=>{
   const w=window.VelantisCart.write; /* header.js saves the cart through this, so listen here */
   window.VelantisCart.write=function(){const r=w.apply(this,arguments);setTimeout(sync,0);return r};
  }
- window.addEventListener('storage',e=>{if(e.key==='velantis_user'&&!paying&&!completed){location.reload();return}if(!e.key||e.key.indexOf('velantis_cart')===0)sync()});
+ window.addEventListener('storage',e=>{if(e.key===SHIP_DEMO&&!SHIPPING_URL&&!paying&&!completed){const n=shipDemo();if(n){ship=n;calc();paint()}} /* the admin saved new delivery fees in another tab */
+  if(e.key==='velantis_user'&&!paying&&!completed){location.reload();return}if(!e.key||e.key.indexOf('velantis_cart')===0)sync()});
  window.addEventListener('pageshow',e=>{if(e.persisted&&!paying&&!completed)location.reload()}); /* Back button restored an old page: reload so it shows the current account's details */
  form.addEventListener('submit',e=>{
   e.preventDefault();$('ckFail').classList.remove('on');
   let first=null;
   Object.keys(rules).forEach(id=>{const r=rules[id]($(id).value);mark(id,r);if(r!==true&&!first)first=$(id)});
   if(first){first.focus({preventScroll:true});first.scrollIntoView({block:'center',behavior:'smooth'});return}
+  if(mode!=='ok'){const a=$('ckShipAsk');if(a&&!a.hidden)a.scrollIntoView({block:'center',behavior:'smooth'});return} /* no delivery fee for this state yet */
   pay(form.gateway.value);
  });
 })();

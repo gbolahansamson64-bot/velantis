@@ -103,12 +103,11 @@
 .np-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-size:14px}
 .np-sw+.np-sw{margin-top:14px}
 .np-sw input{position:absolute;opacity:0;width:0;height:0}
-.np-sw .tr{flex:none;position:relative;width:44px;height:26px;border-radius:99px;background:#d6d2ca;transition:background .15s}
-.np-sw .tr::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--card,#fff);transition:transform .15s}
-.np-sw input:checked+.tr{background:var(--ink)}
+.np-sw .tr{flex:none;position:relative;box-sizing:border-box;width:44px;height:26px;border-radius:99px;background:var(--chip,#f0eee9);border:1px solid var(--line);transition:background .15s,border-color .15s}
+.np-sw .tr::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.np-sw input:checked+.tr{background:var(--gold);border-color:var(--gold)}
 .np-sw input:checked+.tr::after{transform:translateX(18px)}
 .np-sw input:focus-visible+.tr{outline:2px solid var(--gold);outline-offset:2px}
-:root[data-theme=dark] .np-sw .tr{background:#4a453f}
 .np-sw small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
 
 /* status radios */
@@ -168,7 +167,6 @@
 :root[data-theme=dark] .np-bdg{background:rgba(224,160,47,.16);color:#f0bf62}
 
 .np-head .prd-actions button:disabled{opacity:.6;cursor:default}
-.np-off[hidden]{display:none}
 
 @media (max-width:1100px){.np-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){
@@ -264,21 +262,6 @@
             </div>
 
             <div class="np-2c">
-              <section class="card np-card" aria-labelledby="npH5">
-                <div class="card-h"><h2 id="npH5"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.7a1 1 0 0 0-.2-.6l-3.3-4.2a1 1 0 0 0-.8-.4H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>Shipping</h2></div>
-                <label class="np-sw"><span>This is a physical product</span><input type="checkbox" id="npPhys" checked><i class="tr"></i></label>
-                <div class="np-off" id="npShip" style="margin-top:14px">
-                  <div class="np-g">
-                    <label class="np-f"><span>Weight (kg)</span><input class="np-in" id="npW" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.3"></label>
-                  </div>
-                  <div class="np-g" style="margin-top:14px">
-                    <label class="np-f"><span>Length (cm)</span><input class="np-in" id="npL" type="number" inputmode="decimal" min="0" step="0.1"></label>
-                    <label class="np-f"><span>Width (cm)</span><input class="np-in" id="npWd" type="number" inputmode="decimal" min="0" step="0.1"></label>
-                    <label class="np-f"><span>Height (cm)</span><input class="np-in" id="npH" type="number" inputmode="decimal" min="0" step="0.1"></label>
-                  </div>
-                </div>
-              </section>
-
               <section class="card np-card" aria-labelledby="npH6">
                 <div class="card-h"><h2 id="npH6"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Watch details</h2></div>
                 <div class="np-g">
