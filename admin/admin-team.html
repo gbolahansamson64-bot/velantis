@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Team | Velantis Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/images/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
+<meta name="theme-color" content="#0e0d0c">
+<!-- light is the default; if dark mode was chosen earlier, switch it on before the page paints (no flash) -->
+<script>try{if(localStorage.getItem('velantis_admin_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<style>
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/cormorant-garamond-latin.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/jost-latin.woff2) format('woff2')}
+</style>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/jost-latin.woff2" crossorigin>
+<!-- shared admin styles, then the Settings form styles (the Team form and popup reuse them), then the Team page's own -->
+<link rel="stylesheet" href="/admin/assets/css/admin.css">
+<link rel="stylesheet" href="/admin/assets/css/admin-settings.css">
+<link rel="stylesheet" href="/admin/assets/css/admin-team.css">
+<!-- light / dark colours: always last so it can override the styles above -->
+<link rel="stylesheet" href="/admin/assets/css/admin-theme.css">
+</head>
+<body class="adm-body" data-page="team">
+<a class="skip" href="#admMain">Skip to content</a>
+
+<div class="adm">
+  <!-- sidebar + top bar are built by admin-shell.js so every admin page shares them -->
+  <aside class="adm-sb" id="admSidebar" aria-label="Sidebar"></aside>
+
+  <div class="adm-main">
+    <header class="adm-top" id="admTop"></header>
+
+    <main class="adm-content" id="admMain">
+      <div class="st-head">
+        <h1>Team</h1>
+        <p class="ov-sub">Choose exactly which pages each person can open. You can change their access or remove them at any time.</p>
+      </div>
+
+      <p class="alert" id="tmError" role="alert" hidden>The team could not be loaded. Check admin-api.js and try again.</p>
+
+      <div class="tm-grid" id="tmWrap" hidden>
+        <div class="tm-col">
+          <!-- ============ ADD ============ -->
+          <section class="card" aria-labelledby="tmH-add">
+            <div class="card-h"><h2 id="tmH-add">Add a team member</h2></div>
+            <div class="st-grid">
+              <div class="st-fld"><label class="st-lbl" for="tmName">Full name</label><input class="st-f" id="tmName" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Amaka Obi"></div>
+              <div class="st-fld"><label class="st-lbl" for="tmEmail">Email</label><input class="st-f" id="tmEmail" type="email" maxlength="120" autocomplete="off" placeholder="name@example.com"></div>
+            </div>
+            <fieldset class="tm-pick">
+              <legend class="st-lbl">Pages they can open</legend>
+              <div class="tm-pages" id="tmPages"></div>
+              <p class="st-hint">Overview, Analytics and Reports show your sales figures, so only tick them for someone you trust with that.</p>
+            </fieldset>
+            <p class="st-hint tm-hint">They get an email with a link to choose their own password. You never see or set it.</p>
+            <p class="st-msg" id="tmM-add" role="alert" hidden></p>
+            <div class="st-actions"><button type="button" class="os-btn dark" id="tmSend">Send invite</button></div>
+          </section>
+
+          <!-- ============ MEMBERS ============ -->
+          <section class="card" aria-labelledby="tmH-list">
+            <div class="card-h"><h2 id="tmH-list">People with access <small id="tmCount"></small></h2></div>
+            <ul class="tm-list" id="tmList"></ul>
+          </section>
+        </div>
+
+        <!-- always owner only: built from NAV (items with ownerOnly) -->
+        <aside class="card tm-access" aria-labelledby="tmH-acc">
+          <div class="card-h"><h2 id="tmH-acc">Always only you</h2></div>
+          <ul class="tm-cant" id="tmOwn"></ul>
+          <p class="st-hint">These can never be given to a team member, so nobody else can see your payment details, change your password or add people.</p>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- remove confirm popup -->
+<dialog class="os-dlg st-dlg" id="tmDlg" aria-labelledby="tmDT">
+  <div class="os-h">
+    <div><h2 id="tmDT">Remove this person?</h2><p id="tmDP"></p></div>
+    <button type="button" class="os-x" id="tmDX" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="os-body"><p class="os-msg err" id="tmDM" role="status" aria-live="polite"></p></div>
+  <footer class="os-f"><button type="button" class="os-btn" id="tmDNo">Cancel</button><button type="button" class="os-btn st-danger" id="tmDYes">Remove</button></footer>
+</dialog>
+
+<!-- edit access popup -->
+<dialog class="os-dlg st-dlg" id="tmEd" aria-labelledby="tmEdT">
+  <div class="os-h">
+    <div><h2 id="tmEdT">Edit access</h2><p id="tmEdP"></p></div>
+    <button type="button" class="os-x" id="tmEdX" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="os-body"><div class="tm-pages" id="tmEdPages"></div><p class="os-msg err" id="tmEdM" role="status" aria-live="polite"></p></div>
+  <footer class="os-f"><button type="button" class="os-btn" id="tmEdNo">Cancel</button><button type="button" class="os-btn dark" id="tmEdYes">Save access</button></footer>
+</dialog>
+
+<div class="adm-scrim" id="admScrim"></div>
+<div class="toast" id="admToast" role="status" aria-live="polite"></div>
+
+<!-- order matters: sample data -> data provider -> shared shell -> this page -->
+<script src="/admin/assets/js/admin-demo-data.js"></script>
+<script src="/admin/assets/js/admin-api.js"></script>
+<script src="/admin/assets/js/admin-shell.js"></script>
+<script src="/admin/assets/js/admin-team.js"></script>
+</body>
+</html>

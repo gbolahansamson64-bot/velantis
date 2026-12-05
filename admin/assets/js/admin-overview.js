@@ -145,11 +145,13 @@
   }
 
   /* ---------- store health ---------- */
+  /* a step that is not done links to the Settings section where it is fixed */
+  const HEALTH_TAB = { delivery: 'shipping', payments: 'payments', support: 'store' };
   function health() {
     const l = data.storeHealth, done = l.filter(x => x.done).length, pct = Math.round(done / l.length * 100), c = 2 * Math.PI * 38;
     $('#ovRing').innerHTML = '<svg viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="38" class="r-bg"/><circle cx="44" cy="44" r="38" class="r-fg" stroke-dasharray="' + (c * pct / 100).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 44 44)"/></svg><b>' + pct + '%</b>';
     $('#ovHealthMsg').innerHTML = '<b>' + (pct >= 90 ? 'Your store is in great shape!' : pct >= 60 ? 'Nearly ready to sell.' : 'A few things to set up.') + '</b><span>' + (l.length - done) + ' step' + (l.length - done === 1 ? '' : 's') + ' left</span>';
-    $('#ovHealth').innerHTML = l.map(x => '<li class="' + (x.done ? 'done' : '') + '"><span class="hc">' + (x.done ? icon('check') : '') + '</span><span>' + esc(x.label) + (x.done ? '' : '<small>' + esc(x.hint || 'Pending') + '</small>') + '</span></li>').join('');
+    $('#ovHealth').innerHTML = l.map(x => '<li class="' + (x.done ? 'done' : '') + '"><span class="hc">' + (x.done ? icon('check') : '') + '</span><span>' + (!x.done && HEALTH_TAB[x.id] ? '<a href="/admin/admin-settings.html#' + HEALTH_TAB[x.id] + '" style="text-decoration:underline;text-underline-offset:3px">' + esc(x.label) + '</a>' : esc(x.label)) + (x.done ? '' : '<small>' + esc(x.hint || 'Pending') + '</small>') + '</span></li>').join('');
   }
 
   /* ---------- range handling ---------- */

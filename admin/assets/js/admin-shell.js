@@ -5,6 +5,11 @@
    To add a page: add it to NAV below, then include this file.
    A NAV item with built:false only shows a "coming soon" toast; flip it
    to built:true when the page exists.
+   WHO SEES WHAT: AdminAPI.getAdmin() returns access[] (page ids). The owner has ['*'];
+   a team member has the list the owner picked for them on the Team page. The sidebar, search and bell show only what the
+   person may open, and a page they may not open sends them to their first allowed page.
+   ownerOnly:true on a NAV item (Team, Settings) means the owner only and it can never be given to a team member. This is for looks only:
+   the server must still refuse (403) every endpoint a person has no access to.
    ===================================================================== */
 (() => {
   'use strict';
@@ -22,8 +27,14 @@
     { id: 'marketing', label: 'Marketing',     icon: 'megaphone', href: '/admin/admin-marketing.html', built: true },
     { id: 'reviews',   label: 'Reviews',       icon: 'star',      href: '/admin/admin-reviews.html', built: true, badge: 'reviews' },
     { id: 'chat',      label: 'Live Chat',     icon: 'chat',      href: '/admin/admin-live-chat.html', built: true, badge: 'chat' },
-    { id: 'settings',  label: 'Settings',      icon: 'gear',      href: '/admin/admin-settings.html' }
+    { id: 'team',      label: 'Team',          icon: 'shield',    href: '/admin/admin-team.html',      built: true, ownerOnly: true },
+    { id: 'settings',  label: 'Settings',      icon: 'gear',      href: '/admin/admin-settings.html', built: true, ownerOnly: true }
   ];
+
+  /* which page a bell alert / search result belongs to, so a team member only gets the ones for pages they may open */
+  const ALERT_PAGE = { order: 'orders', chat: 'chat', stock: 'products', review: 'reviews' };
+  const FIND_PAGE = { order: 'orders', product: 'products', customer: 'customers', chat: 'chat', review: 'reviews' };
+  let canOpen = () => true;   /* set in mount() from AdminAPI.getAdmin().access; ids not in the list (and unknown ones) are refused */
 
   /* stroke icons on a 24px grid, drawn inline so there are no external files */
   const P = {
@@ -60,6 +71,10 @@
     moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'
   };
   const icon = (n, c) => '<svg class="ic' + (c ? ' ' + c : '') + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + P[n] + '</svg>';
+
+  /* the little round picture / initial for the signed-in admin (the picture is set on the Settings page, Profile) */
+  const safePic = u => /^(data:image\/(png|jpe?g|webp);base64,|https:\/\/|\/)/i.test(u || '') ? u : '';
+  const avatarHTML = me => safePic(me.avatar) ? '<img src="' + esc(me.avatar) + '" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block">' : esc(me.initial);
 
   /* ---------- formatting helpers shared by all admin pages ---------- */
   const fmt = {
@@ -127,17 +142,20 @@
   async function mount(opts) {
     const A = window.AdminAPI, active = opts.page;
     const [me, store, badges] = await Promise.all([A.getAdmin(), A.getStore(), A.getNavBadges()]);
+    const access = Array.isArray(me.access) ? me.access : ['*'], owner = access.includes('*');
+    canOpen = id => { const n = NAV.find(x => x.id === id); return n && n.ownerOnly ? owner : (owner || access.includes(id)); };
+    const nav = NAV.filter(n => canOpen(n.id));
 
     $('#admSidebar').innerHTML =
       '<a class="sb-logo" href="/admin/admin-home.html" aria-label="Velantis admin overview"><img src="/assets/images/velantis.webp" width="560" height="280" alt="Velantis"></a>' +
-      '<nav class="sb-nav" aria-label="Admin"><ul>' + NAV.map(n => {
+      '<nav class="sb-nav" aria-label="Admin"><ul>' + nav.map(n => {
         const b = n.badge && badges[n.badge] ? '<span class="sb-badge' + (n.badge === 'chat' ? ' red' : '') + '" aria-label="' + badges[n.badge] + ' new">' + badges[n.badge] + '</span>' : '';
         return '<li><a href="' + n.href + '"' + (n.id === active ? ' aria-current="page"' : '') + (n.built ? '' : ' data-soon="' + n.label + '"') + ' title="' + n.label + '">' +
           icon(n.icon) + '<span class="sb-label">' + n.label + '</span>' + (n.dot ? '<span class="sb-dot" aria-hidden="true"></span>' : '') + b + '</a></li>';
       }).join('') + '</ul></nav>' +
       '<div class="sb-foot"><div class="sb-store"><span class="status ' + (store.online ? 'on' : 'off') + '"></span><span class="sb-label">Store ' + (store.online ? 'online' : 'offline') + '</span></div>' +
       '<a class="sb-view" href="' + esc(store.url) + '" target="_blank" rel="noopener" title="View store"><span class="sb-label">View Store</span>' + icon('ext') + '</a>' +
-      '<div class="sb-me"><span class="avatar">' + esc(me.initial) + '</span><span class="sb-label"><b>' + esc(me.name) + '</b><small>' + esc(me.role) + '</small></span></div></div>';
+      (owner ? '<a class="sb-me" href="/admin/admin-settings.html#profile" title="My profile">' : '<div class="sb-me">') + '<span class="avatar">' + avatarHTML(me) + '</span><span class="sb-label"><b>' + esc(me.name) + '</b><small>' + esc(me.role) + '</small></span>' + (owner ? '</a>' : '</div>') + '</div>';
 
     $('#admTop').innerHTML =
       '<button class="icon-btn menu-btn" id="admMenuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="admSidebar">' + icon('menu') + '</button>' +
@@ -146,10 +164,10 @@
       '<div class="pop results" id="admResults" role="listbox" hidden></div></div>' +
       '<div class="top-r"><button type="button" class="icon-btn theme-btn" id="admTheme" aria-label="Switch to dark mode" title="Switch to dark mode">' + icon('moon', 'i-moon') + icon('sun', 'i-sun') + '</button><div class="rel"><button class="icon-btn" id="admBell" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">' + icon('bell') + '<span class="bell-n" id="admBellN" hidden></span></button>' +
       '<div class="pop notif" id="admNotif" hidden></div></div>' +
-      '<div class="rel"><button class="me-btn" id="admMe" aria-haspopup="true" aria-expanded="false"><span class="avatar dark">' + esc(me.initial) + '</span><span class="me-name">' + esc(me.name) + '</span>' + icon('down', 'sm') + '</button>' +
+      '<div class="rel"><button class="me-btn" id="admMe" aria-haspopup="true" aria-expanded="false"><span class="avatar dark">' + avatarHTML(me) + '</span><span class="me-name">' + esc(me.name) + '</span>' + icon('down', 'sm') + '</button>' +
       '<div class="pop menu" id="admMeMenu" hidden><div class="menu-head"><b>' + esc(me.name) + '</b><small>' + esc(me.role) + '</small></div>' +
-      '<a href="/admin/admin-settings.html" data-soon="Profile">' + icon('user') + 'My profile</a>' +
-      '<a href="/admin/admin-settings.html" data-soon="Settings">' + icon('gear') + 'Store settings</a>' +
+      (owner ? '<a href="/admin/admin-settings.html#profile">' + icon('user') + 'My profile</a>' +
+      '<a href="/admin/admin-settings.html#store">' + icon('gear') + 'Store settings</a>' : '') +
       '<a href="' + esc(store.url) + '" target="_blank" rel="noopener">' + icon('ext') + 'View store</a>' +
       '<button type="button" class="theme-item" id="admThemeItem">' + icon('moon', 'i-moon') + icon('sun', 'i-sun') + '<span id="admThemeLbl">Dark mode</span></button>' +
       '<a href="#" data-soon="Sign out">' + icon('out') + 'Sign out</a></div></div></div>';
@@ -159,14 +177,30 @@
     $('#admSidebar').addEventListener('click', e => { if (e.target.closest('a')) setDrawer(false); });
 
     dropdown($('#admMe'), $('#admMeMenu'));
+    $('#admMeMenu').addEventListener('click', e => { if (e.target.closest('a')) menus.forEach(m => m.close()); });
     initTheme();
     initNotifications(A);
     initSearch(A);
+
+    /* demo only: the Team page's "Preview as" dresses the dashboard as a team member; this bar is the way back */
+    if (me.preview) {
+      $('.adm-main').insertAdjacentHTML('afterbegin', '<div class="adm-preview" role="status"><span>Previewing the dashboard as <b>' + esc(me.name) + '</b> (' + esc(me.role) + ')</span><button type="button" id="admPreviewExit">Exit preview</button></div>');
+      $('#admPreviewExit').addEventListener('click', () => { if (window.VelantisAdminDemo && window.VelantisAdminDemo.setPreview) window.VelantisAdminDemo.setPreview(null); location.href = '/admin/admin-team.html'; });
+    }
+
+    /* a page this person may not open: say so, send them to the first page they may, and never resolve,
+       so the page's own script (which waits for mount) does not run and cannot draw anything */
+    if (!canOpen(active)) {
+      const main = $('#admMain'), first = nav[0];
+      if (main) main.innerHTML = '<div class="card adm-denied"><h1>No access</h1><p>Your account cannot open this page.' + (first ? ' Taking you to ' + esc(first.label) + '…' : '') + '</p>' + (first ? '<a class="os-btn dark" href="' + first.href + '">Go to ' + esc(first.label) + '</a>' : '') + '</div>';
+      if (first) location.replace(first.href);
+      return new Promise(() => { });
+    }
   }
 
   async function initNotifications(A) {
     const panel = $('#admNotif'), badge = $('#admBellN');
-    let list = await A.getNotifications();
+    let list = (await A.getNotifications()).filter(x => canOpen(ALERT_PAGE[x.type] || '_none'));
     const draw = () => {
       const n = list.filter(x => x.unread).length; badge.hidden = !n; badge.textContent = n;
       panel.innerHTML = '<div class="pop-head"><b>Notifications</b><button class="link" id="admReadAll"' + (n ? '' : ' disabled') + '>Mark all read</button></div><ul>' +
@@ -182,8 +216,8 @@
     menus.push({ close });
     input.addEventListener('input', async () => {
       const q = input.value.trim(), id = ++seq; if (!q) return close();
-      const pages = NAV.filter(n => n.label.toLowerCase().includes(q.toLowerCase())).map(n => ({ type: 'Page', label: n.label, sub: 'Admin section', href: n.href, soon: n.built ? '' : n.label }));
-      let rest = []; try { rest = await A.search(q); } catch (e) { }
+      const pages = NAV.filter(n => canOpen(n.id) && n.label.toLowerCase().includes(q.toLowerCase())).map(n => ({ type: 'Page', label: n.label, sub: 'Admin section', href: n.href, soon: n.built ? '' : n.label }));
+      let rest = []; try { rest = (await A.search(q)).filter(r => canOpen(FIND_PAGE[String(r.type).toLowerCase()] || '_none')); } catch (e) { }
       if (id !== seq) return;
       const all = pages.concat(rest).slice(0, 8);
       box.innerHTML = all.length ? all.map(r => '<a role="option" href="' + esc(r.href) + '"' + (r.soon ? ' data-soon="' + esc(r.soon) + '"' : '') + '>' + (r.img ? '<img src="' + esc(r.img) + '" alt="" width="36" height="36">' : '<span class="n-ic">' + icon('search') + '</span>') +
@@ -195,5 +229,18 @@
     document.addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); input.focus(); } });
   }
 
-  window.Admin = { $, esc, icon, fmt, toast, mount, NAV, theme };
+  /* the Settings page calls these after a save so the sidebar and top bar change without a reload */
+  function setMe(me) {
+    me = me || {}; const initial = me.initial || (String(me.name || '?').trim().charAt(0) || '?').toUpperCase(), m = Object.assign({}, me, { initial });
+    document.querySelectorAll('.sb-me .avatar, .me-btn .avatar').forEach(a => { a.innerHTML = avatarHTML(m); });
+    document.querySelectorAll('.sb-me b, .me-name, .menu-head b').forEach(n => { n.textContent = m.name || ''; });
+    document.querySelectorAll('.sb-me small, .menu-head small').forEach(n => { n.textContent = m.role || ''; });
+  }
+  function setStore(store) {
+    const on = !!(store && store.online), dot = $('.sb-store .status'), lbl = $('.sb-store .sb-label');
+    if (dot) dot.className = 'status ' + (on ? 'on' : 'off');
+    if (lbl) lbl.textContent = 'Store ' + (on ? 'online' : 'offline');
+  }
+
+  window.Admin = { $, esc, icon, fmt, toast, mount, NAV, theme, setMe, setStore };
 })();

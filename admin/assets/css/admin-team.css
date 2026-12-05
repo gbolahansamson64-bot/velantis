@@ -1,0 +1,51 @@
+/* =====================================================================
+   admin-team.css — styles only the Team page needs (admin-team.html).
+   The form fields, buttons and the remove popup reuse .st-* / .os-* from
+   admin-settings.css and admin.css. Dark colours come from admin-theme.css
+   (these rules use its variables, plus the few overrides at the bottom).
+   ===================================================================== */
+.tm-grid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.tm-col{display:grid;gap:18px;min-width:0}
+@media (min-width:1000px){.tm-grid{grid-template-columns:minmax(0,1fr) 300px;align-items:start}.tm-access{position:sticky;top:84px}}
+
+.tm-hint{margin-top:12px}
+.tm-grid .st-msg{margin-top:12px}
+
+/* ---------- people list ---------- */
+.tm-list{list-style:none;margin:0;padding:0}
+.tm-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.tm-row:first-child{border-top:0;padding-top:2px}
+.tm-row .avatar{grid-row:span 2;width:42px;height:42px;font-size:15px;background:var(--ctl,#f3f1ec);color:var(--ink);border:1px solid var(--line)}
+.tm-who{min-width:0}
+.tm-who b{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:500}
+.tm-who small{display:block;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+.tm-you{padding:1px 8px;border-radius:99px;background:var(--head,#f6f5f1);border:1px solid var(--line);color:var(--mute);font-size:11.5px;font-weight:500}
+.tm-info{grid-column:2/-1;color:var(--mute);font-size:13px}
+.tm-info span+span::before{content:"\00b7";margin:0 7px}
+.tm-act{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.tm-act .os-btn{height:34px;padding:0 14px;font-size:13px}
+.os-btn.tm-rm{color:#b42318;border-color:#f0c9c5}
+.os-btn.tm-rm:hover:not(:disabled){color:#8f1b12;border-color:#b42318}
+.tm-empty{padding:14px 0 4px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+
+/* ---------- page picker (add form and edit popup) ---------- */
+.tm-pick{min-width:0;margin:18px 0 0;padding:0;border:0}
+.tm-pick legend{padding:0}
+.tm-pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;margin-top:2px}
+.tm-pick .st-hint{margin-top:10px}
+.tm-chips{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tm-chip{padding:2px 10px;border-radius:99px;background:var(--head,#f6f5f1);border:1px solid var(--line);font-size:12.5px}
+
+/* ---------- "always only you" panel ---------- */
+.tm-cant{list-style:none;margin:0 0 12px;padding:0;color:var(--mute)}
+.tm-cant li{display:flex;align-items:center;gap:9px;padding:6px 0;font-size:14px;color:var(--ink)}
+.tm-access .ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--mute)}
+
+@media (max-width:560px){
+  .tm-row{grid-template-columns:auto minmax(0,1fr)}
+  .tm-row>.pill{grid-column:2;justify-self:start}
+}
+
+:root[data-theme=dark] .os-btn.tm-rm{color:#f6928f;border-color:#5a2b28;background:transparent}
+:root[data-theme=dark] .os-btn.tm-rm:hover:not(:disabled){color:#ffb3b0;border-color:#d9473f}
+.tm-pages .st-chk{margin-top:0}

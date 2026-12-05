@@ -487,3 +487,12 @@ body:has(.os-dlg[open]){overflow:hidden}
     padding-right:0 !important;
   }
 }
+
+/* ---------- team access: "No access" card and the demo "Preview as" bar (admin-shell.js) ---------- */
+.adm-denied{max-width:520px;margin:40px auto;text-align:center;display:grid;gap:12px;justify-items:center}
+.adm-denied h1{font-family:var(--serif);font-size:34px;line-height:1}
+.adm-denied p{color:var(--mute)}
+.adm-preview{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:8px clamp(16px,2.4vw,40px);background:#0e0d0c;border-bottom:1px solid #2f2c28;color:#fff;font-size:13.5px;text-align:center}
+.adm-preview b{font-weight:600}
+.adm-preview button{height:30px;padding:0 14px;border-radius:99px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;font-size:13px;font-weight:500}
+.adm-preview button:hover{border-color:var(--gold);color:var(--gold)}

@@ -1,0 +1,145 @@
+/* =====================================================================
+   admin-settings.css — styles that only the Settings page needs.
+   Colours come from the shared variables in admin.css / admin-theme.css (--card, --line, --mute ...),
+   so light / dark mode follow automatically. The light values of the few extra variables are set here;
+   admin-theme.css overrides them in dark mode.
+   ===================================================================== */
+:root{--ctl:#fff;--chip:#f1efeb;--hov:#f5f4f1;--head:#faf9f7;--row:#efece6}
+
+/* ---------- page head + layout ---------- */
+.st-head{margin-bottom:20px}
+.st-head h1{font-family:var(--serif);font-size:clamp(32px,3.4vw,44px);letter-spacing:-.01em;line-height:1}
+.st-wrap[hidden]{display:none}
+.st-wrap{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.st-panels{min-width:0;max-width:860px}
+.st-panel{display:grid;gap:16px}
+.st-panel[hidden]{display:none}
+
+/* section links: a sticky list on desktop, a scrolling row of pills on tablets and phones */
+.st-nav{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px;scrollbar-width:none}
+.st-nav::-webkit-scrollbar{display:none}
+.st-nav a{position:relative;display:flex;align-items:center;gap:10px;flex:none;padding:9px 16px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-weight:500;font-size:14px;white-space:nowrap;transition:background .15s,border-color .15s}
+.st-nav a .ic{width:17px;height:17px;color:var(--mute)}
+.st-nav a:hover{border-color:var(--gold)}
+.st-nav a[aria-current=page]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.st-nav a[aria-current=page] .ic{color:inherit}
+.st-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex:none}
+.st-dot[hidden]{display:none}
+@media (min-width:901px){
+  .st-wrap{grid-template-columns:210px minmax(0,1fr);align-items:start;gap:28px}
+  .st-nav{flex-direction:column;overflow:visible;position:sticky;top:92px;padding:0;margin:0;gap:4px}
+  .st-nav a{border-radius:10px;border-color:transparent;background:transparent;padding:10px 14px}
+  .st-nav a:hover{background:var(--chip);border-color:transparent}
+  .st-nav a[aria-current=page]{background:var(--chip);border-color:transparent;color:var(--ink)}
+  .st-nav .st-dot{margin-left:auto}
+}
+
+/* ---------- card text ---------- */
+.st-lead{margin:-6px 0 16px;color:var(--mute);font-size:14px;max-width:62ch}
+.st-hint{margin-top:6px;font-size:12.5px;color:var(--mute)}
+.st-hint b{font-weight:600;color:var(--ink)}
+.st-note{margin-top:14px;padding:10px 14px;border-radius:10px;background:var(--head);border:1px solid var(--line);font-size:13px;color:var(--mute)}
+
+/* ---------- fields ---------- */
+.st-grid{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.st-fld{min-width:0}
+.st-fld.full{grid-column:1/-1}
+.st-lbl{display:block;margin-bottom:6px;font-size:13.5px;font-weight:500}
+.st-lbl small{font-weight:400;color:var(--mute);font-size:12.5px}
+.st-f{width:100%;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--ctl);color:var(--ink);font:inherit;font-size:14px}
+.st-f::placeholder{color:var(--mute);opacity:.85}
+.st-f:focus-visible{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+.st-f[readonly]{background:var(--head);color:var(--mute);cursor:default}
+.st-f:disabled{background:var(--head);color:var(--mute);cursor:not-allowed}
+.st-f[aria-invalid=true]{border-color:var(--red)}
+.st-sel{appearance:none;-webkit-appearance:none;padding-right:36px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2377726a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px}
+.st-err{margin-top:5px;font-size:12.5px;color:var(--red)}
+.st-err[hidden]{display:none}
+.st-aff{position:relative}
+.st-pre,.st-suf{position:absolute;top:50%;transform:translateY(-50%);color:var(--mute);font-size:14px;pointer-events:none}
+.st-pre{left:12px}.st-f.pre{padding-left:28px}
+.st-suf{right:12px;font-size:13px}.st-f.suf{padding-right:104px}
+.st-f[type=number]{-moz-appearance:textfield;appearance:textfield}
+.st-f[type=number]::-webkit-outer-spin-button,.st-f[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;appearance:none;margin:0}
+.st-sum{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--head);border:1px solid var(--line);font-size:14px}
+
+/* ---------- profile photo ---------- */
+.st-me{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:20px}
+.st-av.avatar{width:76px;height:76px;font-family:var(--serif);font-size:32px;overflow:hidden}
+.st-av img{width:100%;height:100%;object-fit:cover;display:block}
+.st-me-btns{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.st-me-btns .link[hidden]{display:none}
+
+/* ---------- switch rows ---------- */
+.st-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 0;border-top:1px solid var(--row)}
+.st-lead+.st-row,.card-h+.st-row{border-top:0;padding-top:4px}
+.st-row-t{min-width:0}
+.st-row-t label{cursor:pointer}
+.st-row-t b{font-weight:500}
+.st-sw{appearance:none;-webkit-appearance:none;width:44px;height:26px;border-radius:99px;background:var(--chip);border:1px solid var(--line);position:relative;cursor:pointer;flex:none;transition:background .15s,border-color .15s}
+.st-sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.st-sw:checked{background:var(--gold);border-color:var(--gold)}
+.st-sw:checked::after{transform:translateX(18px)}
+.st-sw:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.st-sw:disabled{opacity:.5;cursor:not-allowed}
+.st-facts{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:6px;padding-top:16px;border-top:1px solid var(--row)}
+.st-facts dt{font-size:12.5px;color:var(--mute)}
+.st-facts dd{font-size:14px;font-weight:500;margin-top:2px}
+
+/* ---------- alerts grid (a div grid, not a <table>: admin.css turns every table into stacked cards on phones) ---------- */
+.st-al-h,.st-al-r{display:grid;grid-template-columns:minmax(0,1fr) 96px 96px;align-items:center;gap:8px}
+.st-al-h{padding-bottom:10px;font-size:12.5px;font-weight:500;color:var(--mute);text-align:center}
+.st-al-h span:first-child{text-align:left}
+.st-al-r{padding:12px 0;border-top:1px solid var(--row);text-align:center}
+.st-al-r>div{text-align:left}
+.st-al-r b{font-weight:500}
+.st-al-r small{display:block;color:var(--mute);font-size:12.5px}
+.st-al-r .st-sw{display:inline-block;vertical-align:middle}
+@media (max-width:480px){.st-al-h,.st-al-r{grid-template-columns:minmax(0,1fr) 74px 74px;gap:4px}}
+
+/* ---------- appearance buttons ---------- */
+.st-seg{display:inline-flex;padding:3px;border-radius:99px;background:var(--chip)}
+.st-seg button{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 16px;border-radius:99px;font-size:13.5px;font-weight:500;color:var(--mute)}
+.st-seg button .ic{width:16px;height:16px}
+.st-seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+
+/* ---------- password ---------- */
+.st-meter{display:flex;gap:4px;margin-top:8px}
+.st-meter i{flex:1;height:4px;border-radius:99px;background:var(--chip);transition:background .2s}
+.st-meter[data-lv="1"] i:nth-child(-n+1){background:var(--red)}
+.st-meter[data-lv="2"] i:nth-child(-n+2){background:#d97706}
+.st-meter[data-lv="3"] i:nth-child(-n+3){background:var(--gold)}
+.st-meter[data-lv="4"] i{background:var(--green)}
+.st-chk{display:flex;align-items:center;gap:9px;margin-top:14px;font-size:14px;cursor:pointer;width:fit-content}
+.st-chk input{width:16px;height:16px;margin:0;accent-color:var(--gold);cursor:pointer}
+.st-chk:focus-within{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+.st-actions{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+
+/* ---------- messages + save bar ---------- */
+.st-msg{padding:9px 14px;border-radius:10px;background:#fdecea;color:#8a1c15;font-size:13.5px}
+.st-msg[hidden]{display:none}
+.st-bar{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;padding:14px 20px}
+.st-bar .st-msg{flex:1 1 100%}
+.st-state{margin-right:auto;font-size:13px;color:var(--mute)}
+.st-state.dirty{color:var(--ink)}
+.os-btn.st-danger{background:#b42318;border-color:#b42318;color:#fff}
+.os-btn.st-danger:hover:not(:disabled){background:#8f1b12;border-color:#8f1b12;color:#fff}
+.st-dlg .os-body{padding-bottom:0}
+
+/* ---------- small screens ---------- */
+@media (max-width:640px){
+  .st-grid{grid-template-columns:minmax(0,1fr)}
+  .st-facts{grid-template-columns:minmax(0,1fr)}
+  .st-bar{padding:12px 16px}
+  .st-bar .os-btn{flex:1 1 0}
+  .st-state{flex:1 1 100%;margin:0}
+  .st-me{gap:14px}
+}
+@media (prefers-reduced-motion:reduce){.st-sw,.st-sw::after,.st-meter i,.st-nav a{transition:none}}
+
+/* ---------- dark mode extras (the shared colours come from admin-theme.css) ---------- */
+:root[data-theme=dark] .st-msg{background:rgba(240,98,95,.12);color:#f6928f}
+:root[data-theme=dark] .st-nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+:root[data-theme=dark] .os-btn.st-danger{background:#d9473f;border-color:#d9473f;color:#fff}
+:root[data-theme=dark] .os-btn.st-danger:hover:not(:disabled){background:#e5625b;border-color:#e5625b;color:#fff}
+@media (min-width:901px){:root[data-theme=dark] .st-nav a[aria-current=page]{background:var(--chip);color:var(--ink)}}

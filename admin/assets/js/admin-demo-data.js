@@ -380,9 +380,53 @@
   const lcCounts = list => ({ all: list.length, unread: list.filter(c => c.unread > 0).length, open: list.filter(c => c.status === 'open').length, resolved: list.filter(c => c.status === 'resolved').length, customers: list.filter(c => c.kind === 'customer').length, guests: list.filter(c => c.kind === 'guest').length });
   const LC_FILTER = { all: () => true, unread: c => c.unread > 0, open: c => c.status === 'open', resolved: c => c.status === 'resolved', customers: c => c.kind === 'customer', guests: c => c.kind === 'guest' };
 
+  /* ---------- Settings sample data ----------
+     Kept in the browser (key 'velantis_admin_demo_settings_v1') so the page remembers what you save while you click around.
+     The sidebar and top bar read the profile and the store open / closed state from here too.
+     A password is NEVER stored: changePassword only records the day it was changed (a demo cannot check the current one).
+     It never touches the shop. Disappears together with this file. */
+  const ST_KEY = 'velantis_admin_demo_settings_v1';
+  const stSeed = () => ({
+    profile: { name: 'Gbolly', email: 'owner@velantis.com', phone: '', role: 'Store owner', avatar: '' },
+    store: { name: 'Velantis', tagline: 'Timeless luxury watches, delivered across Nigeria', email: 'support@velantis.com', phone: '', whatsapp: '', address: { line1: '', city: 'Lagos', state: 'Lagos', country: 'Nigeria' }, online: true },
+    shipping: { flatFee: 0, freeOver: 0, deliveryMin: 2, deliveryMax: 5, deliveryNote: '' },      /* flatFee 0 = free, like checkout.js today */
+    payments: { methods: { paystack: true, flutterwave: true, bankTransfer: true }, bank: { bankName: '', accountName: '', accountNumber: '' } },
+    notifications: { email: 'owner@velantis.com', types: { order: { app: true, email: true }, chat: { app: true, email: false }, stock: { app: true, email: true }, review: { app: true, email: false } } },
+    security: { passwordChangedAt: null }
+  });
+  let ST = null;
+  const stGet = () => { if (!ST) { let o = null; try { o = JSON.parse(localStorage.getItem(ST_KEY)); } catch (e) { } ST = Object.assign(stSeed(), o && typeof o === 'object' ? o : {}); } return ST; };
+  const stSave = () => { try { localStorage.setItem(ST_KEY, JSON.stringify(ST)); } catch (e) { } };
+  const stOut = o => JSON.parse(JSON.stringify(o));
+  const stBad = () => new Error('Admin API 422');
+  const stText = (v, min, max) => { v = String(v == null ? '' : v).trim(); if (v.length < min || v.length > max) throw stBad(); return v; };
+  const stMail = v => { v = String(v || '').trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || v.length > 120) throw stBad(); return v; };
+  const stPhone = v => { v = String(v || '').trim(); if (v && !/^[+()\d][\d\s()+-]{6,19}$/.test(v)) throw stBad(); return v; };
+  const stInt = (v, a, b) => { if (typeof v !== 'number' || !Number.isInteger(v) || v < a || v > b) throw stBad(); return v; };
+  const stBool = v => { if (typeof v !== 'boolean') throw stBad(); return v; };
+
+  /* ---------- Team sample data ----------
+     Kept in the browser (key 'velantis_admin_demo_team_v1'). The owner comes from Settings > Profile.
+     A team member can open only the pages the owner ticked for them (member.access). There is no login in the demo, so "Preview as" on the Team page
+     (setPreview) makes the whole dashboard behave as that member until you press Exit preview. Disappears together with this file. */
+  const TM_KEY = 'velantis_admin_demo_team_v1', STAFF_ROLE = 'Team member', DEFAULT_ACCESS = ['orders', 'chat'];
+  const ASSIGNABLE = ['overview', 'orders', 'products', 'customers', 'analytics', 'reports', 'live', 'marketing', 'reviews', 'chat'];   /* everything except Team and Settings */
+  let TM = null;
+  const tmGet = () => { if (!TM) { let o = null; try { o = JSON.parse(localStorage.getItem(TM_KEY)); } catch (e) { } TM = o && Array.isArray(o.staff) ? o : { n: 2001, preview: null, staff: [{ id: 'TM-2001', name: 'Amaka Obi', email: 'amaka@example.com', status: 'active', access: DEFAULT_ACCESS.slice(), added: now - 12 * DAY, lastActive: now - 2 * HOUR }] }; TM.staff.forEach(m => { if (!Array.isArray(m.access)) m.access = DEFAULT_ACCESS.slice(); }); } return TM; };
+  const tmAccess = a => { if (!Array.isArray(a) || !a.length || a.some(x => ASSIGNABLE.indexOf(x) < 0)) throw stBad(); return ASSIGNABLE.filter(x => a.indexOf(x) >= 0); };
+  const tmSave = () => { try { localStorage.setItem(TM_KEY, JSON.stringify(TM)); } catch (e) { } };
+  const tmFind = id => { const m = tmGet().staff.find(x => x.id === id); if (!m) throw new Error('Admin API 404'); return m; };
+  const tmOut = m => ({ id: m.id, name: m.name, email: m.email, role: 'staff', status: m.status, access: m.access.slice(), added: m.added, lastActive: m.lastActive });
+
   const api = {
-    admin: { name: 'Gbolly', role: 'Store owner', initial: 'G' },
-    store: { online: true, url: '/index.html' },
+    /* the signed-in admin and the store state come from Settings, so the sidebar / top bar follow what you save there.
+       While previewing a team member (Team page > Preview as) this answers as that member. */
+    get admin() {
+      const t = tmGet(), m = t.preview && t.staff.find(x => x.id === t.preview);
+      if (m) return { name: m.name, role: STAFF_ROLE, initial: (m.name.trim().charAt(0) || '?').toUpperCase(), avatar: '', access: m.access.slice(), preview: true };
+      const p = stGet().profile; return { name: p.name, role: p.role, initial: (p.name.trim().charAt(0) || '?').toUpperCase(), avatar: p.avatar, access: ['*'] };
+    },
+    get store() { return { online: stGet().store.online, url: '/index.html' }; },
 
     overview(range) {
       const r = RANGES[range] || RANGES['30d'], f = r.sales / RANGES['30d'].sales;
@@ -845,6 +889,66 @@
     markChatRead(id) { const c = lcFind(id); if (c.unread) { c.unread = 0; lcSave(); } return { id: c.id, unread: 0 }; },
     setChatStatus(id, status) { if (LC_STATUS.indexOf(status) < 0) throw new Error('Admin API 422'); const c = lcFind(id); c.status = status; lcSave(); return lcOut(c); },
     deleteChat(id) { const m = lcGet(), c = lcFind(id); m.items.splice(m.items.indexOf(c), 1); lcSave(); return { deleted: 1 }; },
+
+    /* ---- Settings page ---- */
+    settings() { return stOut(stGet()); },
+    updateProfile(b) {
+      b = b || {}; const s = stGet(), av = String(b.avatar || '');
+      if (av && !(/^data:image\/(png|jpeg|webp);base64,/.test(av) && av.length <= 400000) && !/^https:\/\//.test(av)) throw stBad();
+      s.profile = Object.assign({}, s.profile, { name: stText(b.name, 2, 60), email: stMail(b.email), phone: stPhone(b.phone), avatar: av });
+      stSave(); return stOut(s.profile);
+    },
+    updateStore(b) {
+      b = b || {}; const s = stGet(), a = b.address || {};
+      s.store = { name: stText(b.name, 2, 40), tagline: stText(b.tagline, 0, 80), email: stMail(b.email), phone: stPhone(b.phone), whatsapp: stPhone(b.whatsapp),
+                  address: { line1: stText(a.line1, 0, 100), city: stText(a.city, 1, 50), state: stText(a.state, 2, 30), country: 'Nigeria' }, online: stBool(b.online) };
+      stSave(); return stOut(s.store);
+    },
+    updateShipping(b) {
+      b = b || {}; const s = stGet(), min = stInt(b.deliveryMin, 1, 30), max = stInt(b.deliveryMax, 1, 30);
+      if (max < min) throw stBad();
+      s.shipping = { flatFee: stInt(b.flatFee, 0, 1000000), freeOver: stInt(b.freeOver, 0, 10000000), deliveryMin: min, deliveryMax: max, deliveryNote: stText(b.deliveryNote, 0, 120) };
+      stSave(); return stOut(s.shipping);
+    },
+    updatePayments(b) {
+      b = b || {}; const s = stGet(), m = b.methods || {}, k = b.bank || {};
+      const methods = { paystack: stBool(m.paystack), flutterwave: stBool(m.flutterwave), bankTransfer: stBool(m.bankTransfer) };
+      if (!methods.paystack && !methods.flutterwave && !methods.bankTransfer) throw stBad();
+      const need = methods.bankTransfer, num = String(k.accountNumber || '').trim();
+      const bank = { bankName: stText(k.bankName, need ? 2 : 0, 40), accountName: stText(k.accountName, need ? 2 : 0, 60), accountNumber: num };
+      if (need ? !/^\d{10}$/.test(num) : (num && !/^\d{1,10}$/.test(num))) throw stBad();
+      s.payments = { methods, bank }; stSave(); return stOut(s.payments);
+    },
+    updateNotifications(b) {
+      b = b || {}; const s = stGet(), t = b.types || {}, types = {};
+      ['order', 'chat', 'stock', 'review'].forEach(id => { const x = t[id] || {}; types[id] = { app: stBool(x.app), email: stBool(x.email) }; });
+      const mail = String(b.email || '').trim(), any = Object.keys(types).some(id => types[id].email);
+      s.notifications = { email: any || mail ? stMail(mail) : '', types };
+      stSave(); return stOut(s.notifications);
+    },
+    changePassword(b) {
+      b = b || {}; const c = String(b.current || ''), n = String(b.next || '');
+      if (!c || n.length < 8 || n.length > 128 || !/[a-z]/i.test(n) || !/\d/.test(n) || n === c) throw stBad();
+      const s = stGet(); s.security = { passwordChangedAt: Date.now() }; stSave(); return stOut(s.security);
+    },
+    revokeSessions() { return { revoked: 0 }; },
+
+    /* Team page. The backend answers these for the owner only (see admin-api.js). */
+    team() {
+      const p = stGet().profile;
+      return { assignable: ASSIGNABLE.slice(), members: [{ id: 'TM-1000', name: p.name, email: p.email, role: 'owner', status: 'active', access: ['*'], added: null, lastActive: Date.now() }].concat(tmGet().staff.map(tmOut)) };
+    },
+    inviteMember(b) {
+      b = b || {}; const name = stText(b.name, 2, 60), email = stMail(b.email).toLowerCase(), access = tmAccess(b.access), t = tmGet();
+      if (email === String(stGet().profile.email).toLowerCase() || t.staff.some(x => x.email === email)) throw new Error('Admin API 409');
+      const m = { id: 'TM-' + (++t.n), name, email, status: 'invited', access, added: Date.now(), lastActive: null };
+      t.staff.push(m); tmSave(); return tmOut(m);
+    },
+    updateMember(id, b) { const m = tmFind(id); m.access = tmAccess((b || {}).access); tmSave(); return tmOut(m); },
+    resendInvite(id) { const m = tmFind(id); if (m.status !== 'invited') throw stBad(); return { sent: true }; },
+    removeMember(id) { const t = tmGet(), m = tmFind(id); t.staff = t.staff.filter(x => x !== m); if (t.preview === id) t.preview = null; tmSave(); return { deleted: 1 }; },
+    /* demo only: dress the whole dashboard as this member (null = back to the owner) */
+    setPreview(id) { const t = tmGet(); t.preview = id ? tmFind(id).id : null; tmSave(); },
 
     badges() { return { orders: 6, chat: lcAll().filter(c => c.status === 'open' && c.unread > 0).length, reviews: RV_ALL().filter(r => r.status === 'pending').length }; },
 

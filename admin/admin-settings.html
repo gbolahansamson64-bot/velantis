@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Settings | Velantis Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/images/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
+<meta name="theme-color" content="#0e0d0c">
+<!-- light is the default; if dark mode was chosen earlier, switch it on before the page paints (no flash) -->
+<script>try{if(localStorage.getItem('velantis_admin_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<style>
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/cormorant-garamond-latin.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/jost-latin.woff2) format('woff2')}
+</style>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/jost-latin.woff2" crossorigin>
+<!-- shared admin styles first, then the styles that only the Settings page needs -->
+<link rel="stylesheet" href="/admin/assets/css/admin.css">
+<link rel="stylesheet" href="/admin/assets/css/admin-settings.css">
+<!-- light / dark colours: always last so it can override the styles above -->
+<link rel="stylesheet" href="/admin/assets/css/admin-theme.css">
+</head>
+<body class="adm-body" data-page="settings">
+<a class="skip" href="#admMain">Skip to content</a>
+
+<div class="adm">
+  <!-- sidebar + top bar are built by admin-shell.js so every admin page shares them -->
+  <aside class="adm-sb" id="admSidebar" aria-label="Sidebar"></aside>
+
+  <div class="adm-main">
+    <header class="adm-top" id="admTop"></header>
+
+    <main class="adm-content" id="admMain">
+      <div class="st-head">
+        <h1>Settings</h1>
+        <p class="ov-sub">Manage your profile, store details, delivery, payments and alerts.</p>
+      </div>
+
+      <p class="alert" id="stError" role="alert" hidden>The settings could not be loaded. Check admin-api.js and try again.</p>
+
+      <div class="st-wrap" id="stWrap" hidden>
+        <!-- section links: the part after # in the address picks the section (#profile, #store, #shipping, #payments, #notifications, #security) -->
+        <nav class="st-nav" id="stNav" aria-label="Settings sections">
+          <a href="#profile" data-t="profile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span><i class="st-dot" hidden></i></a>
+          <a href="#store" data-t="store"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/></svg><span>Store</span><i class="st-dot" hidden></i></a>
+          <a href="#shipping" data-t="shipping"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 6h13v11H1z"/><path d="M14 10h4l3 3v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><span>Shipping</span><i class="st-dot" hidden></i></a>
+          <a href="#payments" data-t="payments"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg><span>Payments</span><i class="st-dot" hidden></i></a>
+          <a href="#notifications" data-t="notifications"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span>Notifications</span><i class="st-dot" hidden></i></a>
+          <a href="#security" data-t="security"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Security</span></a>
+        </nav>
+
+        <div class="st-panels">
+
+          <!-- ============ PROFILE ============ -->
+          <section class="st-panel" id="stP-profile" aria-labelledby="stH-profile" hidden>
+            <div class="card">
+              <div class="card-h"><h2 id="stH-profile">My profile</h2></div>
+              <p class="st-lead">This is how you appear in the dashboard. Only you and your team see it.</p>
+
+              <div class="st-me">
+                <span class="avatar dark st-av" id="stAv" aria-hidden="true">G</span>
+                <div class="st-me-b">
+                  <div class="st-me-btns">
+                    <input type="file" id="stPhoto" accept="image/png,image/jpeg,image/webp" class="sr" tabindex="-1" aria-hidden="true">
+                    <button type="button" class="os-btn" id="stPhotoBtn">Upload photo</button>
+                    <button type="button" class="link" id="stPhotoDel" hidden>Remove photo</button>
+                  </div>
+                  <p class="st-hint">JPG, PNG or WebP. It is cropped to a square and shrunk automatically.</p>
+                </div>
+              </div>
+
+              <div class="st-grid">
+                <div class="st-fld full"><label class="st-lbl" for="stName">Full name</label><input class="st-f" id="stName" type="text" data-s="profile" data-k="name" maxlength="60" autocomplete="name"></div>
+                <div class="st-fld"><label class="st-lbl" for="stEmail">Email</label><input class="st-f" id="stEmail" type="email" data-s="profile" data-k="email" maxlength="120" autocomplete="email" autocapitalize="off" spellcheck="false"></div>
+                <div class="st-fld"><label class="st-lbl" for="stPhone">Phone <small>(optional)</small></label><input class="st-f" id="stPhone" type="tel" data-s="profile" data-k="phone" maxlength="20" autocomplete="tel" placeholder="+234 800 000 0000"></div>
+                <div class="st-fld"><label class="st-lbl" for="stRole">Role</label><input class="st-f" id="stRole" type="text" readonly aria-describedby="stRole-h"><p class="st-hint" id="stRole-h">Your role is set by the store owner account.</p></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><h2 id="stH-look">Appearance</h2></div>
+              <p class="st-lead">Pick the look you find easiest on the eyes. This choice is remembered on this device only.</p>
+              <div class="st-seg" role="group" aria-labelledby="stH-look">
+                <button type="button" data-th="light" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Light</button>
+                <button type="button" data-th="dark" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Dark</button>
+              </div>
+            </div>
+
+            <div class="card st-bar">
+              <p class="st-msg" id="stM-profile" role="alert" hidden></p>
+              <span class="st-state" id="stS-profile" aria-live="polite"></span>
+              <button type="button" class="os-btn" data-discard="profile" disabled>Discard</button>
+              <button type="button" class="os-btn dark" data-save="profile" disabled>Save changes</button>
+            </div>
+          </section>
+
+          <!-- ============ STORE ============ -->
+          <section class="st-panel" id="stP-store" aria-labelledby="stH-store" hidden>
+            <div class="card">
+              <div class="card-h"><h2 id="stH-store">Store details</h2></div>
+              <p class="st-lead">Customers see these details in the shop footer, on receipts and in emails.</p>
+              <div class="st-grid">
+                <div class="st-fld"><label class="st-lbl" for="stStoreName">Store name</label><input class="st-f" id="stStoreName" type="text" data-s="store" data-k="name" maxlength="40" autocomplete="organization"></div>
+                <div class="st-fld"><label class="st-lbl" for="stTagline">Tagline <small>(optional)</small></label><input class="st-f" id="stTagline" type="text" data-s="store" data-k="tagline" maxlength="80"></div>
+                <div class="st-fld"><label class="st-lbl" for="stStoreEmail">Support email</label><input class="st-f" id="stStoreEmail" type="email" data-s="store" data-k="email" maxlength="120" autocapitalize="off" spellcheck="false"></div>
+                <div class="st-fld"><label class="st-lbl" for="stStorePhone">Support phone <small>(optional)</small></label><input class="st-f" id="stStorePhone" type="tel" data-s="store" data-k="phone" maxlength="20" placeholder="+234 800 000 0000"></div>
+                <div class="st-fld"><label class="st-lbl" for="stWhats">WhatsApp number <small>(optional)</small></label><input class="st-f" id="stWhats" type="tel" data-s="store" data-k="whatsapp" maxlength="20" placeholder="+234 800 000 0000"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><h2 id="stH-addr">Business address</h2></div>
+              <p class="st-lead">Where your watches are sent from.</p>
+              <div class="st-grid">
+                <div class="st-fld full"><label class="st-lbl" for="stLine1">Street address <small>(optional)</small></label><input class="st-f" id="stLine1" type="text" data-s="store" data-k="address.line1" maxlength="100" autocomplete="address-line1"></div>
+                <div class="st-fld"><label class="st-lbl" for="stCity">City</label><input class="st-f" id="stCity" type="text" data-s="store" data-k="address.city" maxlength="50" autocomplete="address-level2"></div>
+                <div class="st-fld"><label class="st-lbl" for="stState">State</label>
+                  <select class="st-f st-sel" id="stState" data-s="store" data-k="address.state" autocomplete="address-level1">
+                    <option value="">Choose a state</option>
+                    <option>Abia</option><option>Adamawa</option><option>Akwa Ibom</option><option>Anambra</option><option>Bauchi</option><option>Bayelsa</option><option>Benue</option><option>Borno</option><option>Cross River</option><option>Delta</option><option>Ebonyi</option><option>Edo</option><option>Ekiti</option><option>Enugu</option><option>FCT</option><option>Gombe</option><option>Imo</option><option>Jigawa</option><option>Kaduna</option><option>Kano</option><option>Katsina</option><option>Kebbi</option><option>Kogi</option><option>Kwara</option><option>Lagos</option><option>Nasarawa</option><option>Niger</option><option>Ogun</option><option>Ondo</option><option>Osun</option><option>Oyo</option><option>Plateau</option><option>Rivers</option><option>Sokoto</option><option>Taraba</option><option>Yobe</option><option>Zamfara</option>
+                  </select>
+                </div>
+                <div class="st-fld"><label class="st-lbl" for="stCountry">Country</label><input class="st-f" id="stCountry" type="text" value="Nigeria" readonly></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><h2 id="stH-status">Store status</h2></div>
+              <div class="st-row">
+                <div class="st-row-t"><label for="stOnline"><b>Store is open</b></label><p class="st-hint">Turn this off to pause orders while you are away. The shop tells customers that the store is closed.</p></div>
+                <input type="checkbox" class="st-sw" id="stOnline" role="switch" data-s="store" data-k="online">
+              </div>
+              <dl class="st-facts">
+                <div><dt>Currency</dt><dd>Nigerian naira (₦)</dd></div>
+                <div><dt>Time zone</dt><dd>Africa/Lagos (WAT)</dd></div>
+              </dl>
+            </div>
+
+            <div class="card st-bar">
+              <p class="st-msg" id="stM-store" role="alert" hidden></p>
+              <span class="st-state" id="stS-store" aria-live="polite"></span>
+              <button type="button" class="os-btn" data-discard="store" disabled>Discard</button>
+              <button type="button" class="os-btn dark" data-save="store" disabled>Save changes</button>
+            </div>
+          </section>
+
+          <!-- ============ SHIPPING ============ -->
+          <section class="st-panel" id="stP-shipping" aria-labelledby="stH-shipping" hidden>
+            <div class="card">
+              <div class="card-h"><h2 id="stH-shipping">Delivery fees</h2></div>
+              <p class="st-lead">What customers pay for delivery at checkout. Amounts are in naira.</p>
+              <div class="st-grid">
+                <div class="st-fld"><label class="st-lbl" for="stFee">Delivery fee</label><div class="st-aff"><span class="st-pre" aria-hidden="true">₦</span><input class="st-f pre" id="stFee" type="number" inputmode="numeric" min="0" max="1000000" step="100" data-s="shipping" data-k="flatFee" aria-describedby="stFee-h"></div><p class="st-hint" id="stFee-h">Enter 0 for free delivery on every order.</p></div>
+                <div class="st-fld"><label class="st-lbl" for="stFree">Free delivery from</label><div class="st-aff"><span class="st-pre" aria-hidden="true">₦</span><input class="st-f pre" id="stFree" type="number" inputmode="numeric" min="0" max="10000000" step="1000" data-s="shipping" data-k="freeOver" aria-describedby="stFree-h"></div><p class="st-hint" id="stFree-h">Orders at or above this amount ship free. Enter 0 to always charge the fee.</p></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><h2 id="stH-eta">Delivery time</h2></div>
+              <p class="st-lead">The estimate customers see before they pay.</p>
+              <div class="st-grid">
+                <div class="st-fld"><label class="st-lbl" for="stMin">Fastest</label><div class="st-aff"><input class="st-f suf" id="stMin" type="number" inputmode="numeric" min="1" max="30" step="1" data-s="shipping" data-k="deliveryMin"><span class="st-suf" aria-hidden="true">business days</span></div></div>
+                <div class="st-fld"><label class="st-lbl" for="stMax">Slowest</label><div class="st-aff"><input class="st-f suf" id="stMax" type="number" inputmode="numeric" min="1" max="30" step="1" data-s="shipping" data-k="deliveryMax"><span class="st-suf" aria-hidden="true">business days</span></div></div>
+                <div class="st-fld full"><label class="st-lbl" for="stNote">Note at checkout <small>(optional)</small></label><input class="st-f" id="stNote" type="text" data-s="shipping" data-k="deliveryNote" maxlength="120" placeholder="e.g. Lagos orders arrive within 48 hours"></div>
+              </div>
+              <p class="st-sum" id="stShipSum" aria-live="polite"></p>
+            </div>
+
+            <div class="card st-bar">
+              <p class="st-msg" id="stM-shipping" role="alert" hidden></p>
+              <span class="st-state" id="stS-shipping" aria-live="polite"></span>
+              <button type="button" class="os-btn" data-discard="shipping" disabled>Discard</button>
+              <button type="button" class="os-btn dark" data-save="shipping" disabled>Save changes</button>
+            </div>
+          </section>
+
+          <!-- ============ PAYMENTS ============ -->
+          <section class="st-panel" id="stP-payments" aria-labelledby="stH-payments" hidden>
+            <div class="card">
+              <div class="card-h"><h2 id="stH-payments">Payment methods</h2></div>
+              <p class="st-lead">Choose how customers can pay. Keep at least one on.</p>
+              <div class="st-row">
+                <div class="st-row-t"><label for="stPaystack"><b>Paystack</b></label><p class="st-hint">Cards, bank and USSD. Payment is confirmed automatically.</p></div>
+                <input type="checkbox" class="st-sw" id="stPaystack" role="switch" data-s="payments" data-k="methods.paystack">
+              </div>
+              <div class="st-row">
+                <div class="st-row-t"><label for="stFlutter"><b>Flutterwave</b></label><p class="st-hint">Cards, bank and mobile money. Payment is confirmed automatically.</p></div>
+                <input type="checkbox" class="st-sw" id="stFlutter" role="switch" data-s="payments" data-k="methods.flutterwave">
+              </div>
+              <div class="st-row">
+                <div class="st-row-t"><label for="stBankOn"><b>Bank transfer</b></label><p class="st-hint">Customers send the money themselves and you confirm it by hand on the order page.</p></div>
+                <input type="checkbox" class="st-sw" id="stBankOn" role="switch" data-s="payments" data-k="methods.bankTransfer">
+              </div>
+              <p class="st-note">Paystack and Flutterwave secret keys are never typed into this dashboard. Your developer keeps them safe on the server.</p>
+            </div>
+
+            <div class="card" id="stBankCard">
+              <div class="card-h"><h2 id="stH-bank">Bank transfer details</h2></div>
+              <p class="st-lead">Customers who choose bank transfer see these details after they place an order.</p>
+              <div class="st-grid">
+                <div class="st-fld"><label class="st-lbl" for="stBankName">Bank name</label><input class="st-f" id="stBankName" type="text" data-s="payments" data-k="bank.bankName" maxlength="40" autocomplete="off"></div>
+                <div class="st-fld"><label class="st-lbl" for="stAcctName">Account name</label><input class="st-f" id="stAcctName" type="text" data-s="payments" data-k="bank.accountName" maxlength="60" autocomplete="off"></div>
+                <div class="st-fld"><label class="st-lbl" for="stAcctNo">Account number</label><input class="st-f" id="stAcctNo" type="text" inputmode="numeric" data-s="payments" data-k="bank.accountNumber" maxlength="10" autocomplete="off" aria-describedby="stAcctNo-h"><p class="st-hint" id="stAcctNo-h">10 digits.</p></div>
+              </div>
+            </div>
+
+            <div class="card st-bar">
+              <p class="st-msg" id="stM-payments" role="alert" hidden></p>
+              <span class="st-state" id="stS-payments" aria-live="polite"></span>
+              <button type="button" class="os-btn" data-discard="payments" disabled>Discard</button>
+              <button type="button" class="os-btn dark" data-save="payments" disabled>Save changes</button>
+            </div>
+          </section>
+
+          <!-- ============ NOTIFICATIONS ============ -->
+          <section class="st-panel" id="stP-notifications" aria-labelledby="stH-notifications" hidden>
+            <div class="card">
+              <div class="card-h"><h2 id="stH-notifications">Alerts</h2></div>
+              <p class="st-lead">Choose what you hear about, and where.</p>
+              <div class="st-al" role="table" aria-label="Alert preferences">
+                <div class="st-al-h" role="row"><span role="columnheader">Alert</span><span role="columnheader">In the dashboard</span><span role="columnheader">By email</span></div>
+                <div class="st-al-r" role="row"><div role="rowheader"><b>New order</b><small>Someone places an order.</small></div><span role="cell"><input type="checkbox" class="st-sw" role="switch" aria-label="New order, in the dashboard" data-s="notifications" data-k="types.order.app" id="stNo-a"></span><span role="cell"><input type="checkbox" class="st-sw" role="switch" aria-label="New order, by email" data-s="notifications" data-k="types.order.email" id="stNo-e"></span></div>
+                <div class="st-al-r" role="row"><div role="rowheader"><b>New chat message</b><small>A visitor writes in live chat.</small></div><span role="cell"><input type="checkbox" class="st-sw" role="switch" aria-label="New chat message, in the dashboard" data-s="notifications" data-k="types.chat.app" id="stNc-a"></span><span role="cell"><input type="checkbox" class="st-sw" role="switch" aria-label="New chat message, by email" data-s="notifications" data-k="types.chat.email" id="stNc-e"></span></div>
+                <div class="st-al-r" role="row"><div role="rowheader"><b>Low stock</b><small>A watch is running out.</small></div><span role="cell"><input type="checkbox" class="st-sw" role="switch" aria-label="Low stock, in the dashboard" data-s="notifications" data-k="types.stock.app" id="stNs-a"></span><span role="cell"><input type="checkbox" class="st-sw" role="switch" aria-label="Low stock, by email" data-s="notifications" data-k="types.stock.email" id="stNs-e"></span></div>
+                <div class="st-al-r" role="row"><div role="rowheader"><b>New review</b><small>A review is waiting for approval.</small></div><span role="cell"><input type="checkbox" class="st-sw" role="switch" aria-label="New review, in the dashboard" data-s="notifications" data-k="types.review.app" id="stNr-a"></span><span role="cell"><input type="checkbox" class="st-sw" role="switch" aria-label="New review, by email" data-s="notifications" data-k="types.review.email" id="stNr-e"></span></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><h2 id="stH-mail">Email address for alerts</h2></div>
+              <div class="st-grid">
+                <div class="st-fld full"><label class="st-lbl" for="stAlertMail">Send emails to</label><input class="st-f" id="stAlertMail" type="email" data-s="notifications" data-k="email" maxlength="120" autocapitalize="off" spellcheck="false" aria-describedby="stAlertMail-h"><p class="st-hint" id="stAlertMail-h">Needed only when at least one alert is sent by email.</p></div>
+              </div>
+            </div>
+
+            <div class="card st-bar">
+              <p class="st-msg" id="stM-notifications" role="alert" hidden></p>
+              <span class="st-state" id="stS-notifications" aria-live="polite"></span>
+              <button type="button" class="os-btn" data-discard="notifications" disabled>Discard</button>
+              <button type="button" class="os-btn dark" data-save="notifications" disabled>Save changes</button>
+            </div>
+          </section>
+
+          <!-- ============ SECURITY ============ -->
+          <section class="st-panel" id="stP-security" aria-labelledby="stH-security" hidden>
+            <div class="card">
+              <div class="card-h"><h2 id="stH-security">Change password</h2></div>
+              <p class="st-lead" id="stPwWhen"></p>
+              <div class="st-grid">
+                <div class="st-fld full"><label class="st-lbl" for="stPwCur">Current password</label><input class="st-f" id="stPwCur" type="password" maxlength="128" autocomplete="current-password"></div>
+                <div class="st-fld"><label class="st-lbl" for="stPwNew">New password</label><input class="st-f" id="stPwNew" type="password" maxlength="128" autocomplete="new-password" aria-describedby="stPwNew-h">
+                  <div class="st-meter" id="stMeter" data-lv="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                  <p class="st-hint" id="stPwNew-h">At least 8 characters, with a letter and a number. <b id="stMeterT" aria-live="polite"></b></p>
+                </div>
+                <div class="st-fld"><label class="st-lbl" for="stPwCon">Confirm new password</label><input class="st-f" id="stPwCon" type="password" maxlength="128" autocomplete="new-password"></div>
+              </div>
+              <label class="st-chk"><input type="checkbox" id="stPwShow"><span>Show passwords</span></label>
+              <p class="st-msg" id="stM-security" role="alert" hidden></p>
+              <div class="st-actions"><button type="button" class="os-btn dark" id="stPwSave">Update password</button></div>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><h2 id="stH-sess">Signed-in devices</h2></div>
+              <p class="st-lead">Lost a phone or used a shared computer? Sign out everywhere else. You stay signed in on this device.</p>
+              <div class="st-actions"><button type="button" class="os-btn st-danger" id="stOutBtn">Sign out of other devices</button></div>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- "Sign out of other devices" confirm popup -->
+<dialog class="os-dlg st-dlg" id="stOut" aria-labelledby="stOutT">
+  <div class="os-h">
+    <div><h2 id="stOutT">Sign out of other devices?</h2><p>Every other phone and computer signed in to this dashboard will have to log in again.</p></div>
+    <button type="button" class="os-x" id="stOutX" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="os-body"><p class="os-msg err" id="stOutM" role="status" aria-live="polite"></p></div>
+  <footer class="os-f"><button type="button" class="os-btn" id="stOutNo">Cancel</button><button type="button" class="os-btn st-danger" id="stOutYes">Sign out</button></footer>
+</dialog>
+
+<div class="adm-scrim" id="admScrim"></div>
+<div class="toast" id="admToast" role="status" aria-live="polite"></div>
+
+<!-- order matters: sample data -> data provider -> shared shell -> this page -->
+<script src="/admin/assets/js/admin-demo-data.js"></script>
+<script src="/admin/assets/js/admin-api.js"></script>
+<script src="/admin/assets/js/admin-shell.js"></script>
+<script src="/admin/assets/js/admin-settings.js"></script>
+</body>
+</html>

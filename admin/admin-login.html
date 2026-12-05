@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/images/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
+<meta name="theme-color" content="#0e0d0c">
+<style>
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/cormorant-garamond-latin.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/jost-latin.woff2) format('woff2')}
+</style>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/jost-latin.woff2" crossorigin>
+<link rel="stylesheet" href="/admin/assets/css/admin-auth.css">
+<title>Sign in | Velantis Admin</title>
+</head>
+<body class="au-body" data-page="login">
+<main class="au-wrap">
+  <a class="au-logo" href="/index.html" aria-label="Velantis store"><img src="/assets/images/velantis.webp" width="560" height="280" alt="Velantis"></a>
+
+  <!-- ============ SIGN IN ============ -->
+  <section class="au-card" id="auLogin" aria-labelledby="auH-login">
+    <h1 id="auH-login">Welcome back</h1>
+    <p class="au-sub">Sign in to the Velantis dashboard.</p>
+    <form id="auForm" novalidate>
+      <div class="au-fld"><label for="auEmail">Email</label><input id="auEmail" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="120" required></div>
+      <div class="au-fld"><label for="auPw">Password</label>
+        <div class="au-pw"><input id="auPw" type="password" autocomplete="current-password" maxlength="128" required><button type="button" class="au-eye" id="auEye" aria-label="Show password" aria-pressed="false">Show</button></div>
+      </div>
+      <p class="au-msg" id="auMsg" role="alert" hidden></p>
+      <button type="submit" class="au-btn" id="auGo">Sign in</button>
+    </form>
+    <button type="button" class="au-link" id="auForgotBtn">Forgot your password?</button>
+    <p class="au-demo" id="auDemo" hidden>Demo mode: use your own email or a team member&rsquo;s email with any password. Nothing is checked until the backend is connected.</p>
+  </section>
+
+  <!-- ============ FORGOT PASSWORD ============ -->
+  <section class="au-card" id="auForgot" aria-labelledby="auH-forgot" hidden>
+    <h1 id="auH-forgot">Reset your password</h1>
+    <p class="au-sub">Enter your email and we&rsquo;ll send you a link to choose a new password.</p>
+    <form id="auFForm" novalidate>
+      <div class="au-fld"><label for="auFEmail">Email</label><input id="auFEmail" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="120" required></div>
+      <p class="au-msg" id="auFMsg" role="alert" hidden></p>
+      <button type="submit" class="au-btn" id="auFGo">Send reset link</button>
+    </form>
+    <p class="au-ok" id="auFOk" role="status" hidden>If that email belongs to a Velantis account, a reset link is on its way. It works once and expires in about an hour.</p>
+    <button type="button" class="au-link" id="auBackBtn">Back to sign in</button>
+  </section>
+
+  <p class="au-foot"><a href="/index.html">Back to the store</a></p>
+</main>
+<script src="/admin/assets/js/admin-demo-data.js"></script>
+<script src="/admin/assets/js/admin-api.js"></script>
+<script src="/admin/assets/js/admin-auth.js"></script>
+</body>
+</html>

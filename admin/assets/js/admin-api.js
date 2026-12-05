@@ -208,10 +208,68 @@
     getNavBadges: () => get('/nav-badges', d => d.badges()),
     /* GET /api/admin/search?q=...  ->  [{ type, label, sub, href, img? }] */
     search: q => get('/search?q=' + encodeURIComponent(q), d => d.search(q)),
-    /* GET /api/admin/me  ->  { name, role, initial }   (will come from the admin login session) */
+    /* GET /api/admin/me  ->  { name, role, initial, avatar, access[] }   (comes from the admin login session)
+       access = the page ids this person may open (the ids in NAV in admin-shell.js).
+       The store owner gets ['*'] (everything, including Team and Settings). A team member gets only the ids the owner ticked for them on the Team page (never 'team' or 'settings').
+       The sidebar, search and bell are trimmed to this list and a blocked page redirects away, but that is only for looks:
+       the SERVER must refuse every endpoint the person has no access to (answer 403). */
     getAdmin: () => get('/me', d => d.admin),
+    /* GET /api/admin/team  ->  { members[{ id, name, email, role('owner'|'staff'), status('active'|'invited'), access[], added(ms|null), lastActive(ms|null) }], assignable[] }
+       Owner first (her access is ['*']). access = the page ids that member may open. assignable = the page ids the owner may tick for a member
+       (every page except 'team' and 'settings', which stay owner only). Owner only: answer 403 to anyone else. */
+    getTeam: () => get('/team', d => d.team()),
+    /* POST /api/admin/team  body { name(2-60), email, access[] }  ->  the new member (status 'invited')
+       access = the page ids to allow (1 or more, all from 'assignable'). Creates the account and emails an invite link where they choose their own password.
+       Never send or store a password from here. 422 = a value is not allowed (or access is empty / has an id that is not assignable), 409 = that email is already on the team, 403 = not the owner. */
+    inviteMember: body => send('POST', '/team', body, d => d.inviteMember(body)),
+    /* PATCH /api/admin/team/:id  body { access[] }  ->  the updated member
+       Changes which pages the person may open. Must take effect on their very next request (they may be signed in right now). 404 = missing, 422 = bad access, 403 = owner (cannot be edited) or not the owner. */
+    updateMember: (id, body) => send('PATCH', '/team/' + encodeURIComponent(id), body, d => d.updateMember(id, body)),
+    /* POST /api/admin/team/:id/resend  ->  { sent: true }   Sends a fresh invite link (the old one stops working). 404 = missing, 422 = already active. */
+    resendInvite: id => send('POST', '/team/' + encodeURIComponent(id) + '/resend', null, d => d.resendInvite(id)),
+    /* DELETE /api/admin/team/:id  ->  { deleted: 1 }
+       Removes the person. The server must end ALL their sessions on the spot and refuse their login from then on.
+       The owner cannot be removed (403). 404 = missing. */
+    removeMember: id => send('DELETE', '/team/' + encodeURIComponent(id), null, d => d.removeMember(id)),
     /* GET /api/admin/store-status  ->  { online, url } */
-    getStore: () => get('/store-status', d => d.store)
+    getStore: () => get('/store-status', d => d.store),
+    /* GET /api/admin/settings  ->  the Settings page (every section in one answer):
+       { profile{ name, email, phone, role, avatar },
+         store{ name, tagline, email, phone, whatsapp, address{ line1, city, state, country }, online },
+         shipping{ flatFee, freeOver, deliveryMin, deliveryMax, deliveryNote },
+         payments{ methods{ paystack, flutterwave, bankTransfer }, bank{ bankName, accountName, accountNumber } },
+         notifications{ email, types{ order, chat, stock, review } }   (each type is { app, email }: show it in the bell / send it by email),
+         security{ passwordChangedAt(ms | null) } }
+       profile comes from the admin's login session (the same person as GET /me). role is read-only. avatar = '' (none), an https link, or a small data:image/jpeg;base64 URL (the page shrinks it to 192 px).
+       Currency is always NGN and the time zone Africa/Lagos, and the country is always 'Nigeria': they are shown on the page but are not sent back. */
+    getSettings: () => get('/settings', d => d.settings()),
+    /* PUT /api/admin/settings/profile  body { name, email, phone, avatar }  ->  the saved profile (same shape as above, with role)
+       name 2 to 60 characters, email valid (max 120), phone '' or 7 to 20 characters (digits, spaces, + - ( )), avatar '' or an https link or a data:image png / jpeg / webp (max about 300 KB).
+       GET /me must return the new name and avatar straight away (the sidebar and the top bar show them). Answer 422 when a value is not allowed. */
+    updateProfile: body => send('PUT', '/settings/profile', body, d => d.updateProfile(body)),
+    /* PUT /api/admin/settings/store  body { name, tagline, email, phone, whatsapp, address{ line1, city, state, country }, online }  ->  the saved store settings
+       name 2 to 40, tagline max 80, email valid, phone / whatsapp '' or phone-like, line1 max 100, city 1 to 50, state one of Nigeria's 36 states or 'FCT'. country is always 'Nigeria'.
+       online = false closes the store: the shop must show that it is closed and refuse new orders, and GET /store-status must answer { online: false }. Answer 422 when a value is not allowed. */
+    updateStore: body => send('PUT', '/settings/store', body, d => d.updateStore(body)),
+    /* PUT /api/admin/settings/shipping  body { flatFee, freeOver, deliveryMin, deliveryMax, deliveryNote }  ->  the saved shipping settings
+       flatFee and freeOver are whole naira (0 to 1,000,000 and 0 to 10,000,000). flatFee 0 = free delivery on every order. freeOver 0 = no free-delivery threshold (the fee is always charged).
+       deliveryMin / deliveryMax are whole business days (1 to 30, max >= min). deliveryNote max 120 characters, shown at checkout.
+       The shop's checkout must read these (and the server must recompute the delivery fee on every order; never trust the browser). Answer 422 when a value is not allowed. */
+    updateShipping: body => send('PUT', '/settings/shipping', body, d => d.updateShipping(body)),
+    /* PUT /api/admin/settings/payments  body { methods{ paystack, flutterwave, bankTransfer }, bank{ bankName, accountName, accountNumber } }  ->  the saved payment settings
+       Each method is true / false and at least ONE must be true (422 otherwise). When bankTransfer is true, bankName (2 to 40), accountName (2 to 60) and accountNumber (exactly 10 digits) are required.
+       The shop only offers the methods that are on. Gateway secret keys are NEVER sent from or stored by this page: keep them in the server's environment. Payment status still comes only from verified gateway webhooks. */
+    updatePayments: body => send('PUT', '/settings/payments', body, d => d.updatePayments(body)),
+    /* PUT /api/admin/settings/notifications  body { email, types{ order{ app, email }, chat{ app, email }, stock{ app, email }, review{ app, email } } }  ->  the saved notification settings
+       app = the alert shows in the bell (GET /notifications should leave out the types that are switched off). email = also send it to 'email'.
+       email is required (and valid) when any type has email true, otherwise '' or valid. Answer 422 when a value is not allowed. */
+    updateNotifications: body => send('PUT', '/settings/notifications', body, d => d.updateNotifications(body)),
+    /* POST /api/admin/settings/password  body { current, next }  ->  { passwordChangedAt(ms) }
+       Check 'current' against the logged-in admin: answer 403 when it is wrong. 'next' must be 8 to 128 characters with at least one letter and one number and must differ from 'current' (422 otherwise).
+       Hash it on the server (bcrypt / argon2); never log or store it as text. Rate-limit this endpoint. */
+    changePassword: body => send('POST', '/settings/password', body, d => d.changePassword(body)),
+    /* POST /api/admin/settings/sessions/revoke  ->  { revoked(number of other sessions closed) }   Signs the admin out of every device EXCEPT the one making the request. */
+    revokeSessions: () => send('POST', '/settings/sessions/revoke', null, d => d.revokeSessions())
   };
 
   function get(path, demo) {
