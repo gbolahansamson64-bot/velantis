@@ -304,6 +304,7 @@
   }
   const fav=e.target.closest('.sh-fav');
   if(fav){
+   if(!window.VelantisGuestGate.signedIn()){window.VelantisGuestGate.open();return} /* guests cannot use the wishlist: show the sign in message instead */
    const id=+fav.closest('.sh-card').dataset.id.slice(1),on=!favs.has(id);
    on?favs.add(id):favs.delete(id);
    fav.setAttribute('aria-pressed',on);saveFavs();showFavs();
@@ -692,6 +693,7 @@
   if(!act)return;
   if(act.dataset.act==='add')return qvAdd(act);
   if(act.dataset.act==='fav'){
+   if(!window.VelantisGuestGate.signedIn()){window.VelantisGuestGate.open();return} /* guests cannot use the wishlist */
    const id=Q.p.id,on=!favs.has(id);on?favs.add(id):favs.delete(id);
    saveFavs();showFavs();qvFav();
    const g=grid.querySelector('.sh-card[data-id="s'+id+'"] .sh-fav');if(g)g.setAttribute('aria-pressed',on);

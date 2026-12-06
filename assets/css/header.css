@@ -591,3 +591,22 @@ html.ct-open,html.ct-open body{overflow:hidden}
 .acc-hello b>span{min-width:0;overflow-wrap:anywhere}
 .acc-ver{flex:none;display:inline-block;width:18px;height:18px;color:#1d8cf8;line-height:0}
 .acc-ver svg{width:100%;height:100%;display:block}
+/* ---------- WISHLIST GUEST MESSAGE (shown when a guest presses a heart; built by VelantisGuestGate in header.js) ---------- */
+.wg-dlg{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:20px;background:rgba(28,16,11,.55);animation:wgFade .25s ease}
+.wg-card{position:relative;box-sizing:border-box;width:min(420px,100%);padding:34px 28px 28px;border-radius:22px;background:#faf8f3;border:1px solid rgba(214,176,116,.7);text-align:center;box-shadow:0 24px 60px rgba(28,16,11,.35);animation:wgRise .3s cubic-bezier(.2,.8,.2,1)}
+.wg-ico{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 14px;border-radius:50%;background:#1c100b;border:2px solid #d6b074}
+.wg-ico svg{width:26px;height:26px;fill:none;stroke:#f6ead2;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.wg-dlg h3{margin:0;font:500 28px/1.1 var(--serif,'Cormorant Garamond',Georgia,serif);color:#1c1a17}
+.wg-dlg p{margin:12px 0 0;font-size:14px;line-height:1.6;color:#4b3f33}
+.wg-act{display:grid;gap:10px;margin-top:22px}
+.wg-btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 24px;border-radius:999px;border:1px solid #1c100b;background:#1c100b;color:#f6ead2;font:500 14px/1 var(--sans,'Jost',Arial,sans-serif);letter-spacing:.04em;text-decoration:none;cursor:pointer;transition:background .2s}
+.wg-btn:hover{background:#2a1a12}
+.wg-btn:focus-visible{outline:2px solid #a88655;outline-offset:3px}
+.wg-ghost{background:transparent;color:#1c100b;border-color:#c9a870}
+.wg-ghost:hover{background:#f6ecd9}
+.wg-x{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;background:none;color:#4b3f33;cursor:pointer}
+.wg-x:hover{background:#f1e7d3}
+.wg-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+@keyframes wgFade{from{opacity:0}to{opacity:1}}
+@keyframes wgRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.wg-dlg,.wg-card{animation:none}.wg-btn{transition:none}}

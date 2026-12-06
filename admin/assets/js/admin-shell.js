@@ -61,6 +61,7 @@
     check: '<path d="M20 6 9 17l-5-5"/>',
     arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    panel: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
     x: '<path d="M18 6 6 18M6 6l12 12"/>',
     box: '<path d="M21 8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
     user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
@@ -111,6 +112,21 @@
   document.addEventListener('click', () => menus.forEach(m => m.close()));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { menus.forEach(m => m.close()); setDrawer(false); } });
 
+  /* ---------- desktop sidebar: close / open ----------
+     The button in the top bar (#admSbToggle, desktop + tablet only) hides the sidebar completely and gives its space back to the page;
+     press it again to bring the sidebar back. The choice is remembered in localStorage ('velantis_admin_sb') and put on <html class="sb-collapsed">
+     as soon as this script runs, so the page does not jump on reload. The layout rules are at the end of admin.css ("SIDEBAR CLOSE / OPEN"). */
+  const SB_KEY = 'velantis_admin_sb';
+  const sbStored = () => { try { return localStorage.getItem(SB_KEY) === '1'; } catch (e) { return false; } };
+  function setSidebar(closed, save) {
+    document.documentElement.classList.toggle('sb-collapsed', closed);
+    const b = $('#admSbToggle');
+    if (b) { b.setAttribute('aria-expanded', closed ? 'false' : 'true'); b.setAttribute('aria-label', closed ? 'Open sidebar' : 'Close sidebar'); b.title = closed ? 'Open sidebar' : 'Close sidebar'; }
+    if (save) { try { localStorage.setItem(SB_KEY, closed ? '1' : '0'); } catch (e) {} }
+  }
+  setSidebar(sbStored(), false);
+  addEventListener('storage', e => { if (e.key === SB_KEY) setSidebar(e.newValue === '1', false); });   /* keep other open admin tabs in step */
+
   /* ---------- mobile drawer ---------- */
   function setDrawer(on) {
     document.body.classList.toggle('drawer-open', on);
@@ -159,6 +175,7 @@
 
     $('#admTop').innerHTML =
       '<button class="icon-btn menu-btn" id="admMenuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="admSidebar">' + icon('menu') + '</button>' +
+      '<button type="button" class="icon-btn sb-toggle" id="admSbToggle" aria-label="Close sidebar" title="Close sidebar" aria-expanded="true" aria-controls="admSidebar">' + icon('panel') + '</button>' +
       '<div class="search"><label class="sr" for="admSearch">Search the admin</label>' + icon('search') +
       '<input id="admSearch" type="search" placeholder="Search products, orders, pages…" autocomplete="off" aria-controls="admResults"><kbd aria-hidden="true">/</kbd>' +
       '<div class="pop results" id="admResults" role="listbox" hidden></div></div>' +
@@ -174,6 +191,14 @@
 
     $('#admMenuBtn').addEventListener('click', e => { e.stopPropagation(); setDrawer(!document.body.classList.contains('drawer-open')); });
     $('#admScrim').addEventListener('click', () => setDrawer(false));
+    /* desktop: the mouse wheel / trackpad over the sidebar only scrolls the sidebar, never the page behind it (when the sidebar has nothing to scroll, the wheel does nothing) */
+    $('#admSidebar').addEventListener('wheel', e => {
+      if (!matchMedia('(min-width:761px)').matches) return;
+      const sb = e.currentTarget, max = sb.scrollHeight - sb.clientHeight;
+      if (max <= 1 || (e.deltaY < 0 && sb.scrollTop <= 0) || (e.deltaY > 0 && sb.scrollTop >= max - 1)) e.preventDefault();
+    }, { passive: false });
+    $('#admSbToggle').addEventListener('click', () => setSidebar(!document.documentElement.classList.contains('sb-collapsed'), true));
+    setSidebar(sbStored(), false);   /* sets the button's label now that it exists */
     $('#admSidebar').addEventListener('click', e => { if (e.target.closest('a')) setDrawer(false); });
 
     dropdown($('#admMe'), $('#admMeMenu'));

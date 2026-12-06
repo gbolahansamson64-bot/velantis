@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-visual">
 <title>Sign In or Create Account | Velantis</title>
 <meta name="description" content="Sign in to your Velantis account or create a new one to save favourites and track your orders.">
 <meta name="robots" content="noindex, follow">
@@ -94,9 +94,21 @@
    </label>
    <label class="au-in" for="upPass">
     <svg class="au-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2.2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
-    <input type="password" id="upPass" name="password" placeholder="Password (at least 8 characters)" autocomplete="new-password" minlength="8" required>
+    <input type="password" id="upPass" name="password" placeholder="Password" autocomplete="new-password" minlength="8" aria-describedby="upRules" required>
     <button type="button" class="au-eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 20L20 4"/></svg></button>
    </label>
+   <!-- PASSWORD RULES (sign up only): each line gets a tick when the password meets it. Logic: "PASSWORD RULES" in auth.js, style: "PASSWORD RULES" in auth.css -->
+   <div class="au-rules" id="upRules" hidden>
+    <div class="au-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><b class="au-lvl"></b></div>
+    <p class="au-rules-t">Your password must have:</p>
+    <ul>
+     <li data-r="len"><span class="au-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>At least 8 characters</li>
+     <li data-r="up"><span class="au-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>One uppercase letter (A-Z)</li>
+     <li data-r="low"><span class="au-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>One lowercase letter (a-z)</li>
+     <li data-r="num"><span class="au-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>One number (0-9)</li>
+     <li data-r="sym"><span class="au-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>One symbol (! @ # $ % &amp; *)</li>
+    </ul>
+   </div>
    <button type="submit" class="au-go"><span>Create Account</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
    <p class="au-foot">Already a member? <button type="button" class="au-link" data-go="in">Sign in</button></p>
   </form>
@@ -224,7 +236,7 @@
  <a href="login.html" data-k="account" aria-current="page"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Account</span></a>
 </nav>
 
-<script src="/assets/js/auth.js"></script>
+<script src="/assets/js/auth.js?v=20261206"></script>
 <script src="/assets/js/loader.js"></script>
 <!-- LIVE CHAT: only added when someone is signed in, on phones and tablets (960px and under). -->
 <script>(function(){var u=null;try{u=JSON.parse(localStorage.getItem('velantis_user')||'null')}catch(e){}if(u&&(u.name||u.email)&&window.matchMedia('(max-width:960px)').matches)document.write('<script src="/assets/js/live-chat.js" data-logo="/assets/images/velantis-chat-profile.webp"><\/script>')})()</script>

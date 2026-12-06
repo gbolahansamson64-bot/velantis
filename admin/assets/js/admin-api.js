@@ -97,6 +97,14 @@
        Removing a value does NOT change watches that already use it: they keep it, it is just no longer offered for new choices.
        Answer 404 when the id is unknown and 422 when a value is not allowed. */
     updateProductOption: (id, values) => send('PUT', '/product-options/' + encodeURIComponent(id), { values }, d => d.updateProductOption(id, values)),
+    /* GET /api/admin/shop-filters  ->  { priceMin, priceMax, priceStep }
+       The Price Range slider on the shop page (edited from the Products page > Product organisation > Price range). All whole naira. Defaults 10000 / 100000 / 1000. */
+    getShopFilters: () => get('/shop-filters', d => d.shopFilters()),
+    /* PUT /api/admin/shop-filters  body { priceMin, priceMax, priceStep }  ->  the saved values { priceMin, priceMax, priceStep }
+       priceMin 0 to 10,000,000, priceMax 1 to 100,000,000 and more than priceMin, priceStep 100 to 1,000,000, and (priceMax - priceMin) must be a multiple of priceStep. Answer 422 when a value is not allowed.
+       At the lowest handle position the shop applies no lower limit and at the highest no upper limit (so a watch outside the range still shows until the customer moves a handle inward).
+       The shop reads them from the PUBLIC endpoint GET /api/shop-filters -> { priceMin, priceMax, priceStep } (no login; set SHOP_URL in shop.js). */
+    updateShopFilters: body => send('PUT', '/shop-filters', body, d => d.updateShopFilters(body)),
     /* GET /api/admin/products/:id  ->  the full product for the Edit product page: the same fields as the POST body above, plus
        { id, images[] (urls, main photo first), video (url or ''), updated(ms) }.  Answer 404 when the product does not exist. */
     getProduct: id => get('/products/' + encodeURIComponent(id), d => d.product(id)),

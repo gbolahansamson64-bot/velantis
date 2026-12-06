@@ -181,7 +181,7 @@
   const val=$('ppPhVal'),btn=$('ppPhBtn'),form=$('ppPhForm'),inp=$('ppPhIn'),err=$('ppPhErr'),ok=$('ppPhOk'),rm=$('ppPhRm');let t=0;
   const draw=()=>{const p=getPhone();val.textContent=p||'Add it once, checkout fills it in';val.classList.toggle('is-empty',!p);btn.textContent=p?'Edit':'Add';rm.hidden=!p};
   const toast=m=>{clearTimeout(t);ok.textContent=m;ok.hidden=false;t=setTimeout(()=>{ok.hidden=true},3500)};
-  const open=()=>{inp.value=getPhone();err.hidden=true;inp.classList.remove('is-bad');form.hidden=false;btn.setAttribute('aria-expanded','true');ok.hidden=true;inp.focus()};
+  const open=()=>{inp.value=getPhone();err.hidden=true;inp.classList.remove('is-bad');form.hidden=false;btn.setAttribute('aria-expanded','true');ok.hidden=true;if(!matchMedia('(pointer:coarse)').matches)inp.focus()}; /* touch screens: the keyboard only opens when the number box is tapped */
   const close=()=>{form.hidden=true;btn.setAttribute('aria-expanded','false');btn.focus()};
   btn.addEventListener('click',()=>form.hidden?open():close());
   $('ppPhCancel').addEventListener('click',close);
@@ -189,7 +189,7 @@
   form.addEventListener('keydown',e=>{if(e.key==='Escape'&&!form.hidden){e.stopPropagation();close()}});
   form.addEventListener('submit',e=>{
    e.preventDefault();const v=inp.value.trim().replace(/\s+/g,' ');
-   if(!phoneOk(v)){err.textContent=v?'Please enter a valid phone number (10 to 14 digits).':'Please enter your phone number.';err.hidden=false;inp.classList.add('is-bad');inp.focus();return}
+   if(!phoneOk(v)){err.textContent=v?'Please enter a valid phone number (10 to 14 digits).':'Please enter your phone number.';err.hidden=false;inp.classList.add('is-bad');if(!matchMedia('(pointer:coarse)').matches)inp.focus();return}
    try{localStorage.setItem(phoneKey(user),v)}catch(x){err.textContent='Your browser could not save the number (storage is full or blocked).';err.hidden=false;return}
    draw();close();toast('Saved. Checkout will use it from now on.');
   });

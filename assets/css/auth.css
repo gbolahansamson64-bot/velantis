@@ -391,3 +391,23 @@ body:has(main.is-account){
 .ac-ph-rm{margin-left:auto;color:#b8453a}
 .ac-ph-ok{margin-top:10px;font-size:13px;color:#4d7a3b}
 .ac-ph-btn:focus-visible,.ac-ph-save:focus-visible,.ac-ph-cancel:focus-visible,.ac-ph-rm:focus-visible{outline:2px solid var(--au-gold);outline-offset:3px}
+
+/* ---------- PASSWORD RULES (sign up form; logic in auth.js "PASSWORD RULES") ---------- */
+.au-rules{margin-top:12px;padding:14px 16px 12px;border-radius:14px;background:rgba(255,255,255,.55);border:1px solid var(--au-line);animation:auRulesIn .3s ease both}
+.au-rules[hidden]{display:none}
+.au-rules.done{border-color:rgba(46,125,79,.45);background:rgba(46,125,79,.06)}
+.au-meter{display:flex;align-items:center;gap:6px}
+.au-meter i{flex:1;height:5px;border-radius:99px;background:#e6dac6;transition:background .3s}
+.au-meter i.on.l1{background:#d64545}.au-meter i.on.l2{background:#e8892b}.au-meter i.on.l3{background:#d6a24f}.au-meter i.on.l4{background:#2e7d4f}
+.au-lvl{min-width:48px;margin-left:4px;text-align:right;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--au-mute)}
+.au-lvl.l1{color:#d64545}.au-lvl.l2{color:#e8892b}.au-lvl.l3{color:#a9761f}.au-lvl.l4{color:#2e7d4f}
+.au-rules-t{margin:10px 0 6px;font-size:12.5px;color:var(--au-mute)}
+.au-rules ul{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.au-rules li{display:flex;align-items:center;gap:10px;font-size:13.5px;line-height:1.3;color:var(--au-mute);transition:color .25s}
+.au-tick{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid #cdbfa5;background:transparent;transition:background .25s,border-color .25s,transform .25s}
+.au-tick svg{width:12px;height:12px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.4);transition:opacity .2s,transform .25s cubic-bezier(.2,.9,.3,1.4)}
+.au-rules li.ok{color:var(--au-ink)}
+.au-rules li.ok .au-tick{background:#2e7d4f;border-color:#2e7d4f;transform:scale(1.06)}
+.au-rules li.ok .au-tick svg{opacity:1;transform:none}
+@keyframes auRulesIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.au-rules,.au-tick,.au-tick svg,.au-meter i{animation:none;transition:none}}

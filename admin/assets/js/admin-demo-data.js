@@ -384,12 +384,13 @@
      Kept in the browser (key 'velantis_admin_demo_settings_v1') so the page remembers what you save while you click around.
      The sidebar and top bar read the profile and the store open / closed state from here too.
      A password is NEVER stored: changePassword only records the day it was changed (a demo cannot check the current one).
-     It never touches the shop, with one exception: until the backend is live the shop's checkout.js reads the saved delivery fees (shipping) from this same key. Disappears together with this file. */
+     It never touches the shop, with one exception: until the backend is live the shop's checkout.js reads the saved delivery fees (shipping) and, for the shop page's Price Range slider, the shop values (saved from the Products page > Product organisation > Price range) from this same key. Disappears together with this file. */
   const ST_KEY = 'velantis_admin_demo_settings_v1';
   const stSeed = () => ({
     profile: { name: 'Gbolly', email: 'owner@velantis.com', phone: '', role: 'Store owner', avatar: '' },
     store: { name: 'Velantis', tagline: 'Timeless luxury watches, delivered across Nigeria', email: 'support@velantis.com', phone: '', whatsapp: '', address: { line1: '', city: 'Lagos', state: 'Lagos', country: 'Nigeria' }, online: true },
     shipping: { freeOver: 0, stateFees: [], deliveryMin: 2, deliveryMax: 5, deliveryNote: '' },      /* stateFees = [{ state, fee }]: the states the owner added with their delivery fee (a state not listed has no fee yet) */
+    shop: { priceMin: 10000, priceMax: 100000, priceStep: 1000 },                                 /* the shop page's Price Range slider (whole naira). Edited on the Products page, not on Settings */
     payments: { methods: { paystack: true, flutterwave: true, bankTransfer: true }, bank: { bankName: '', accountName: '', accountNumber: '' } },
     notifications: { email: 'owner@velantis.com', types: { order: { app: true, email: true }, chat: { app: true, email: false }, stock: { app: true, email: true }, review: { app: true, email: false } } },
     security: { passwordChangedAt: null }
@@ -657,6 +658,16 @@
       OPTS[id] = list;
       try { localStorage.setItem(OPT_KEY, JSON.stringify(OPTS)); } catch (e) { }
       return { id, label: OPT_LABEL[id], values: list.slice() };
+    },
+
+    /* Shop page Price Range slider: GET /api/admin/shop-filters  ->  { priceMin, priceMax, priceStep } */
+    shopFilters() { return stOut(stGet().shop); },
+    /* PUT /api/admin/shop-filters  { priceMin, priceMax, priceStep }  ->  the saved values. The shop's shop.js reads them from the same browser key until the backend is live. */
+    updateShopFilters(b) {
+      b = b || {}; const s = stGet(), min = stInt(b.priceMin, 0, 10000000), max = stInt(b.priceMax, 1, 100000000), step = stInt(b.priceStep, 100, 1000000);
+      if (max <= min || (max - min) % step !== 0) throw stBad();
+      s.shop = { priceMin: min, priceMax: max, priceStep: step };
+      stSave(); return stOut(s.shop);
     },
 
     /* Edit product page: GET /api/admin/products/:id  (see admin-api.js for the shape).

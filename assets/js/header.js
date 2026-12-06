@@ -63,6 +63,38 @@ window.VelantisFavs=window.VelantisFavs||(()=>{
  return{BASE,key,read,write};
 })();
 
+/* ---------- WISHLIST: SIGNED-IN CUSTOMERS ONLY (shared by script.js on the home page and shop.js on the shop page) ----------
+   A guest who presses a heart gets this message with Sign In / Create Account buttons (same idea as the "Add review" message on the home page).
+   After signing in, login.html sends them back to the page they were on. Use:  if(!VelantisGuestGate.signedIn()){VelantisGuestGate.open();return}
+   Style: "WISHLIST GUEST MESSAGE" at the end of header.css (classes start with "wg-"). */
+window.VelantisGuestGate=window.VelantisGuestGate||(()=>{
+ const signedIn=()=>{try{const u=JSON.parse(localStorage.getItem('velantis_user')||'null');return !!(u&&typeof u==='object'&&(u.name||u.email))}catch(e){return false}};
+ let dlg=null,opener=null;
+ const close=()=>{if(!dlg)return;dlg.remove();dlg=null;document.documentElement.style.overflow='';if(opener&&opener.focus)opener.focus({preventScroll:true})};
+ const open=()=>{
+  if(dlg)return;
+  opener=document.activeElement;
+  const back=encodeURIComponent(location.pathname+location.search+location.hash);
+  dlg=document.createElement('div');dlg.className='wg-dlg';
+  dlg.innerHTML='<div class="wg-card" role="dialog" aria-modal="true" aria-labelledby="wgT">'
+   +'<button type="button" class="wg-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
+   +'<span class="wg-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.5A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/></svg></span>'
+   +'<h3 id="wgT">Registered customers only</h3>'
+   +'<p>The wishlist is only for signed-in customers. Sign in, or create a free account, to save the watches you love.</p>'
+   +'<div class="wg-act"><a class="wg-btn" href="login.html?redirect='+back+'">Sign In</a><a class="wg-btn wg-ghost" href="login.html?redirect='+back+'#signup">Create Account</a></div></div>';
+  document.body.appendChild(dlg);document.documentElement.style.overflow='hidden';
+  dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('.wg-x'))close()});
+  const first=dlg.querySelector('.wg-btn');if(first)first.focus({preventScroll:true});
+ };
+ document.addEventListener('keydown',e=>{
+  if(!dlg)return;
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close();return}
+  if(e.key==='Tab'){const f=[...dlg.querySelectorAll('a,button')];if(!f.length)return;const i=f.indexOf(document.activeElement);
+   if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}
+ },true);
+ return{signedIn,open,close};
+})();
+
 /* ---------- CART STORAGE (used by the cart panel below) ----------
    Same idea as the wishlist: each signed-in customer has their OWN cart, kept under "velantis_cart:<their email>", so a new account always starts
    with an empty cart and never sees the watches another account added. Visitors who are not signed in use the plain "velantis_cart" cart.
@@ -764,17 +796,22 @@ window.VelantisCart=window.VelantisCart||(()=>{
  const isField=el=>!!(el&&el.matches&&el.matches('textarea,select,[contenteditable="true"],input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=reset]):not([type=range]):not([type=file]):not([type=color]):not([type=image])'));
  const size=()=>Math.min(window.innerHeight,vv?vv.height:1e9);
  let base=0,pinned=false,shrunk=false,t,safety;
+ /* full = the screen height while the keyboard is closed. It is remembered all the time, so even if the keyboard has already started opening
+    (the screen is already shorter and the nav already sits above it) the nav is still pinned to its real place at the bottom, not where it was pushed to. */
+ let full=Math.max(window.innerHeight,vv?vv.height:0);
+ const track=()=>{if(!pinned&&!isField(document.activeElement))full=Math.max(window.innerHeight,vv?vv.height:0)};
  const pin=()=>{
   const n=document.querySelector('.mnav');if(!n||pinned)return;
   const r=n.getBoundingClientRect();if(!r.height)return;
-  n.style.top=r.top+'px';n.style.bottom='auto';
-  pinned=true;shrunk=false;base=Math.max(window.innerHeight,vv?vv.height:0);
+  const already=size()<full-120; /* the keyboard got here before the focus event did */
+  n.style.top=(already?full-r.height:r.top)+'px';n.style.bottom='auto';
+  pinned=true;shrunk=already;base=full;
  };
  const release=()=>{
   clearTimeout(safety);
   const n=document.querySelector('.mnav');
   if(n&&pinned){n.style.top='';n.style.bottom=''}
-  pinned=false;shrunk=false;
+  pinned=false;shrunk=false;full=Math.max(window.innerHeight,vv?vv.height:0);
  };
  const onField=e=>{
   if(!isField(e.target)||!mq.matches)return;
@@ -795,7 +832,7 @@ window.VelantisCart=window.VelantisCart||(()=>{
   if(cur<base-120)shrunk=true;
   else if(shrunk&&cur>=base-80)release(); /* screen is full height again (keyboard closed, even with the phone's own button) */
  };
- window.addEventListener('resize',check);if(vv)vv.addEventListener('resize',check);
+ window.addEventListener('resize',()=>{track();check()});if(vv)vv.addEventListener('resize',()=>{track();check()});
  window.addEventListener('orientationchange',release);
  window.addEventListener('pageshow',release);
 })();

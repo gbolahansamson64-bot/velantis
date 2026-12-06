@@ -81,6 +81,12 @@
  }
  const clearBad=()=>document.querySelectorAll('.au-in.is-bad').forEach(l=>l.classList.remove('is-bad'));
 
+ /* ---------- KEYBOARD: never opens by itself on phones / tablets ----------
+    softFocus() is used instead of .focus() whenever the PAGE (not the customer) moves to a field: switching tab, opening Forgot password, a failed check.
+    On a touch screen it does nothing, so the keyboard only comes up when the customer taps inside a field. On a computer it focuses the field as before. */
+ /* "touch" is true on any phone / tablet, however the browser reports its screen (coarse pointer, no hover, or a small touch screen) */
+ const touch={get matches(){try{return matchMedia('(pointer:coarse)').matches||matchMedia('(hover:none)').matches||(navigator.maxTouchPoints>0&&innerWidth<=960)}catch(e){return false}}};
+ const softFocus=el=>{if(el&&!touch.matches)el.focus({preventScroll:true})};
  /* ---------- tabs ---------- */
  function setTab(k,focus){
   tabs.dataset.tab=k;
@@ -90,7 +96,9 @@
   document.title=(k==='in'?'Sign In':'Create Account')+' | Velantis';
   say('');clearBad();
   try{history.replaceState(null,'',location.pathname+location.search+(k==='up'?'#signup':''))}catch(e){}
-  if(focus)panes[k].querySelector('input').focus({preventScroll:true});
+  if(focus)softFocus(panes[k].querySelector('input'));
+  else if(touch.matches){const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea'))a.blur()} /* phones: never leave a box focused (= keyboard open) after the page changed under the customer */
+  if(focus&&touch.matches){const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea'))a.blur()}
  }
  tabBtns.forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab,true)));
  document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.go,true)));
@@ -103,15 +111,17 @@
  document.querySelectorAll('.au-eye').forEach(b=>b.addEventListener('click',()=>{
   const i=b.parentElement.querySelector('input'),show=i.type==='password';
   i.type=show?'text':'password';b.classList.toggle('on',show);b.setAttribute('aria-pressed',show);b.setAttribute('aria-label',show?'Hide password':'Show password');
-  i.focus({preventScroll:true});
  }));
+ /* the eye keeps the focus where it is: if the customer is typing the keyboard stays, and if not, tapping the eye does not open the keyboard */
+ document.querySelectorAll('.au-eye').forEach(b=>b.addEventListener('mousedown',e=>e.preventDefault()));
 
  /* ---------- helpers ---------- */
  const API=()=>window.VelantisAuth||{};
  const okEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
  const nameFrom=email=>{const n=email.split('@')[0].replace(/[._-]+/g,' ').trim();return n?n.replace(/\b\w/g,c=>c.toUpperCase()):'Member'};
  function bad(input,text){
-  input.closest('.au-in').classList.add('is-bad');say(text,true);input.focus({preventScroll:true});
+  input.closest('.au-in').classList.add('is-bad');say(text,true);
+  if(touch.matches)input.scrollIntoView({block:'center',behavior:'smooth'});else input.focus({preventScroll:true}); /* phones: show the field, but do not open the keyboard */
  }
  /* remembers the name typed on the sign up form, per email, so signing in later shows that same name (not one made from the email address) */
  const NAMES='velantis_names';
@@ -143,12 +153,35 @@
  });
 
  /* ---------- create account ---------- */
+ /* ---------- PASSWORD RULES (sign up form) ----------
+    The password needs: 8+ characters, an uppercase letter, a lowercase letter, a number and a symbol. Every rule gets a tick while the customer types,
+    and the strength bar fills as more rules are met. The same check runs again on submit. To change a rule, edit RULES below and the matching <li data-r> in login.html. */
+ const RULES={len:v=>v.length>=8,up:v=>/[A-Z]/.test(v),low:v=>/[a-z]/.test(v),num:v=>/\d/.test(v),sym:v=>/[^A-Za-z0-9\s]/.test(v)};
+ const LEVELS=['','Weak','Fair','Good','Strong'];
+ const pwMet=v=>Object.keys(RULES).filter(k=>RULES[k](v));
+ const pwOk=v=>pwMet(v).length===Object.keys(RULES).length;
+ (()=>{
+  const inp=$('upPass'),box=$('upRules');if(!inp||!box)return;
+  const items=[...box.querySelectorAll('li[data-r]')],segs=[...box.querySelectorAll('.au-meter i')],lvl=box.querySelector('.au-lvl');
+  function paint(){
+   const v=inp.value,met=pwMet(v);
+   items.forEach(li=>li.classList.toggle('ok',met.includes(li.dataset.r)));
+   const level=!v?0:met.length>=5?4:met.length===4?3:met.length>=2?2:1;
+   segs.forEach((s,i)=>{s.className=i<level?'on l'+level:''});
+   if(lvl){lvl.textContent=LEVELS[level];lvl.className='au-lvl l'+level}
+   box.classList.toggle('done',met.length===5);
+  }
+  inp.addEventListener('focus',()=>{box.hidden=false;paint()});
+  inp.addEventListener('input',()=>{box.hidden=false;paint()});
+  inp._showRules=()=>{box.hidden=false;paint()};
+  paint();
+ })();
  panes.up.addEventListener('submit',e=>{
   e.preventDefault();clearBad();
   const name=$('upName'),email=$('upEmail'),pass=$('upPass'),v=email.value.trim();
   if(name.value.trim().length<2)return bad(name,'Please enter your full name.');
   if(!okEmail(v))return bad(email,'Please enter a valid email address.');
-  if(pass.value.length<8)return bad(pass,'Your password needs at least 8 characters.');
+  if(!pwOk(pass.value)){if(pass._showRules)pass._showRules();return bad(pass,'Your password must meet every requirement in the list below.')}
   run(panes.up,async()=>{
    const u=API().signUp?await API().signUp({name:name.value.trim(),email:v,password:pass.value}):{name:name.value.trim(),email:v}; /* demo: replace with your real sign up */
    if(u&&!u.name)u.name=name.value.trim();
@@ -185,7 +218,7 @@
   card.classList.add('is-forgot');pF.hidden=false;say('');clearBad();fpStop();fpStep(false);
   if(typed)fpEmail.value=typed; /* the email already typed on the sign in form is carried over */
   try{history.replaceState(null,'',location.pathname+location.search+'#forgot')}catch(e){}
-  if(focus)fpEmail.focus({preventScroll:true});
+  if(focus)softFocus(fpEmail);
  }
  function closeForgot(){
   if(!card.classList.contains('is-forgot'))return;
@@ -211,7 +244,7 @@
  $('fpBack').addEventListener('click',closeForgot);
  $('fpToSignIn').addEventListener('click',closeForgot);
  $('fpResend').addEventListener('click',()=>{const v=$('fpAddr').textContent;if(v)sendReset(v,true)});
- $('fpChange').addEventListener('click',()=>{fpStop();say('');fpStep(false);fpEmail.focus({preventScroll:true});fpEmail.select()});
+ $('fpChange').addEventListener('click',()=>{fpStop();say('');fpStep(false);if(!touch.matches){fpEmail.focus({preventScroll:true});fpEmail.select()}});
  /* the round back button: while this view is open it returns to Sign In instead of leaving the page (capture phase = runs before the page-back code above) */
  if($('auPrev'))$('auPrev').addEventListener('click',e=>{if(card.classList.contains('is-forgot')){e.preventDefault();e.stopImmediatePropagation();closeForgot()}},true);
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeForgot()});
@@ -265,7 +298,7 @@
   const form=$('acPhoneForm'),btn=$('acPhoneBtn'),inp=$('acPhoneIn'),err=$('acPhoneErr'),ok=$('acPhoneOk');if(!form||!btn||!inp)return;
   let t=0;
   const toast=m=>{clearTimeout(t);ok.textContent=m;ok.hidden=false;t=setTimeout(()=>{ok.hidden=true},3500)};
-  const open=()=>{const u=readUser();if(!u)return;inp.value=getPhone(u);err.hidden=true;inp.closest('.au-in').classList.remove('is-bad');form.hidden=false;btn.setAttribute('aria-expanded','true');ok.hidden=true;inp.focus()};
+  const open=()=>{const u=readUser();if(!u)return;inp.value=getPhone(u);err.hidden=true;inp.closest('.au-in').classList.remove('is-bad');form.hidden=false;btn.setAttribute('aria-expanded','true');ok.hidden=true}; /* the keyboard must NOT open by itself: it only opens when the customer taps inside the number box */
   const close=()=>{form.hidden=true;btn.setAttribute('aria-expanded','false');btn.focus()};
   btn.addEventListener('click',()=>form.hidden?open():close());
   $('acPhoneCancel').addEventListener('click',close);
@@ -430,17 +463,22 @@
  const isField=el=>!!(el&&el.matches&&el.matches('textarea,select,[contenteditable="true"],input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=reset]):not([type=range]):not([type=file]):not([type=color]):not([type=image])'));
  const size=()=>Math.min(window.innerHeight,vv?vv.height:1e9);
  let base=0,pinned=false,shrunk=false,t,safety;
+ /* full = the screen height while the keyboard is closed. It is remembered all the time, so even if the keyboard has already started opening
+    (the screen is already shorter and the nav already sits above it) the nav is still pinned to its real place at the bottom, not where it was pushed to. */
+ let full=Math.max(window.innerHeight,vv?vv.height:0);
+ const track=()=>{if(!pinned&&!isField(document.activeElement))full=Math.max(window.innerHeight,vv?vv.height:0)};
  const pin=()=>{
   const n=document.querySelector('.mnav');if(!n||pinned)return;
   const r=n.getBoundingClientRect();if(!r.height)return;
-  n.style.top=r.top+'px';n.style.bottom='auto';
-  pinned=true;shrunk=false;base=Math.max(window.innerHeight,vv?vv.height:0);
+  const already=size()<full-120; /* the keyboard got here before the focus event did */
+  n.style.top=(already?full-r.height:r.top)+'px';n.style.bottom='auto';
+  pinned=true;shrunk=already;base=full;
  };
  const release=()=>{
   clearTimeout(safety);
   const n=document.querySelector('.mnav');
   if(n&&pinned){n.style.top='';n.style.bottom=''}
-  pinned=false;shrunk=false;
+  pinned=false;shrunk=false;full=Math.max(window.innerHeight,vv?vv.height:0);
  };
  const onField=e=>{
   if(!isField(e.target)||!mq.matches)return;
@@ -461,7 +499,7 @@
   if(cur<base-120)shrunk=true;
   else if(shrunk&&cur>=base-80)release(); /* screen is full height again (keyboard closed, even with the phone's own button) */
  };
- window.addEventListener('resize',check);if(vv)vv.addEventListener('resize',check);
+ window.addEventListener('resize',()=>{track();check()});if(vv)vv.addEventListener('resize',()=>{track();check()});
  window.addEventListener('orientationchange',release);
  window.addEventListener('pageshow',release);
 })();

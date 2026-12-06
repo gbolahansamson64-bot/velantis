@@ -20,6 +20,7 @@ const CHECK='<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"
 track.addEventListener('click',e=>{
  const f=e.target.closest('.fav');
  if(f){
+  if(!window.VelantisGuestGate.signedIn()){window.VelantisGuestGate.open();return} /* guests cannot use the wishlist: show the sign in message instead */
   const on=f.getAttribute('aria-pressed')!=='true';f.setAttribute('aria-pressed',on);
   const card=f.closest('.card');
   if(card){const k=homeKey(card),list=readFavs().filter(x=>x!==k);if(on)list.push(k);writeFavs(list);showFavCount()}

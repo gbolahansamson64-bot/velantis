@@ -5,6 +5,7 @@
      AdminAPI.getProductsSummary() -> the 4 number cards, collections, product organisation
      AdminAPI.getProducts({ status, q, style, stock, sort, page, pageSize }) -> the list + tab counts
      AdminAPI.updateProductStatus(ids, status) -> row menu + bulk bar (Active / Draft / Archived)
+     AdminAPI.getShopFilters() / updateShopFilters(body) -> the "Price range" row of Product organisation: the shop page's Price Range slider (lowest price, highest price, step)
      AdminAPI.createCollection({ name }) -> the "Add collection" button (a collection is a style: it then appears in the Style lists)
      Edit product (row menu, or tapping a product name) -> opens admin-add-product.html?id=<id>, the Add product page in edit mode
      AdminAPI.deleteProducts(ids) -> row menu "Delete product" + bulk bar "Delete" (asks "Are you sure?" first)
@@ -83,11 +84,14 @@
       '<span class="col-t"><b>' + esc(c.name) + '</b><small>' + c.count + (c.count === 1 ? ' product' : ' products') + '</small></span></button>' +
       '<button type="button" class="col-btn" data-m="' + esc(c.id) + '">Manage collection ' + svg(IC.arrow, 'sm') + '</button></article>').join('');
   }
-  let orgList = [];
+  let orgList = [], price = null;
+  const naira = n => '\u20A6' + Math.round(n).toLocaleString('en-US');
+  const PRICE_IC = '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>';
   function organisation(list) {
     orgList = list;
-    /* Style is the collections, so it opens the Collections page; Gender / Strap type / Colour open the "edit the choices" pop-up */
-    $('#prdOrg').innerHTML = list.map(o => '<li><a ' + (o.id === 'style' ? 'href="admin-collections.html"' : 'href="#" role="button" aria-haspopup="dialog" data-o="' + esc(o.id) + '"') + '>' + (ORG_IC[o.id] ? ORG_IC[o.id]() : icon('tag')) + '<b>' + esc(o.label) + '</b><span>' + o.values.map(esc).join(', ') + '</span>' + svg(IC.chev, 'chev') + '</a></li>').join('');
+    /* Style is the collections, so it opens the Collections page; Gender / Strap type / Colour open the "edit the choices" pop-up; Price range opens the shop slider pop-up */
+    $('#prdOrg').innerHTML = list.map(o => '<li><a ' + (o.id === 'style' ? 'href="admin-collections.html"' : 'href="#" role="button" aria-haspopup="dialog" data-o="' + esc(o.id) + '"') + '>' + (ORG_IC[o.id] ? ORG_IC[o.id]() : icon('tag')) + '<b>' + esc(o.label) + '</b><span>' + o.values.map(esc).join(', ') + '</span>' + svg(IC.chev, 'chev') + '</a></li>').join('') +
+      (price ? '<li><a href="#" role="button" aria-haspopup="dialog" data-price>' + svg(PRICE_IC) + '<b>Price range</b><span>' + naira(price.priceMin) + ' to ' + naira(price.priceMax) + '+</span>' + svg(IC.chev, 'chev') + '</a></li>' : '');
   }
 
   /* ---------- Product organisation pop-up: add / remove the choices of Gender, Strap type or Colour ---------- */
@@ -138,6 +142,47 @@
         busy = false; save.textContent = 'Save changes'; draw();
         const m = String(err && err.message);
         say(/\b404\b/.test(m) ? 'This list could not be found.' : /\b422\b/.test(m) ? 'One of the values is not allowed. Check the list and try again.' : 'The changes could not be saved. Please try again.', true);
+      }
+    });
+  }
+
+  /* ---------- Price range pop-up: the lowest / highest price and step of the shop page's Price Range slider ---------- */
+  function priceDialog() {
+    const dlg = $('#prDlg'), fMin = $('#prMin'), fMax = $('#prMax'), fStep = $('#prStep'), msg = $('#prMsg'), save = $('#prSave'), sum = $('#prSum'); let busy = false;
+    const say = (t, err) => { msg.className = 'os-msg' + (err ? ' err' : ''); msg.textContent = t || ''; };
+    const num = el => el.value.trim() === '' ? NaN : Number(el.value);
+    const vals = () => ({ priceMin: num(fMin), priceMax: num(fMax), priceStep: num(fStep) });
+    const whole = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+    const problem = v => !whole(v.priceMin, 0, 10000000) ? 'Lowest price: enter a whole amount from 0 to 10,000,000.'
+      : !whole(v.priceMax, 1, 100000000) ? 'Highest price: enter a whole amount from 1 to 100,000,000.'
+      : !whole(v.priceStep, 100, 1000000) ? 'Slider step: enter a whole amount from 100 to 1,000,000.'
+      : v.priceMax <= v.priceMin ? 'The highest price must be more than the lowest price.'
+      : (v.priceMax - v.priceMin) % v.priceStep !== 0 ? 'The gap between the highest and lowest price must be a whole number of steps (' + naira(v.priceStep) + ' each).' : '';
+    const same = () => { const v = vals(); return price && v.priceMin === price.priceMin && v.priceMax === price.priceMax && v.priceStep === price.priceStep; };
+    const draw = () => {
+      const v = vals(); sum.textContent = problem(v) ? '' : 'The shop slider will run from ' + naira(v.priceMin) + ' to ' + naira(v.priceMax) + '+ in steps of ' + naira(v.priceStep) + '.';
+      save.disabled = busy || same();
+    };
+    const close = () => { if (!busy) dlg.close(); };
+    $('#prdOrg').addEventListener('click', e => {
+      const a = e.target.closest('a[data-price]'); if (!a || !price) return;
+      e.preventDefault(); busy = false; say('');
+      fMin.value = price.priceMin; fMax.value = price.priceMax; fStep.value = price.priceStep;
+      save.textContent = 'Save changes'; draw(); dlg.showModal();
+    });
+    [fMin, fMax, fStep].forEach(f => f.addEventListener('input', () => { say(''); draw(); }));
+    $('#prX').addEventListener('click', close); $('#prCancel').addEventListener('click', close);
+    dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
+    dlg.addEventListener('cancel', e => { if (busy) e.preventDefault(); });
+    $('#prForm').addEventListener('submit', async e => {
+      e.preventDefault(); if (busy || same()) return;
+      const v = vals(), bad = problem(v); if (bad) { say(bad, true); return; }
+      busy = true; draw(); save.textContent = 'Saving\u2026'; say('');
+      try {
+        price = await A.updateShopFilters(v); busy = false; dlg.close(); organisation(orgList); toast('Price range updated');
+      } catch (err) {
+        busy = false; save.textContent = 'Save changes'; draw();
+        say(/\b422\b/.test(String(err && err.message)) ? 'Some values were not accepted. Check the fields and try again.' : 'The changes could not be saved. Please try again.', true);
       }
     });
   }
@@ -247,8 +292,9 @@
   async function loadSummary() {
     const t = ++sumToken;
     try {
-      const d = await A.getProductsSummary();
+      const [d, pf] = await Promise.all([A.getProductsSummary(), A.getShopFilters().catch(() => null)]);
       if (t !== sumToken) return;
+      price = pf;
       kpis(d); collections(d.collections); organisation(d.organisation);
     } catch (e) { if (t === sumToken) $('#prdError').hidden = false; }
   }
@@ -354,7 +400,7 @@
   /* ---------- start ---------- */
   async function init() {
     await window.Admin.mount({ page: 'products' });
-    filterPanel(); sortPanel(); rowMenu(); collectionDialog(); orgDialog();
+    filterPanel(); sortPanel(); rowMenu(); collectionDialog(); orgDialog(); priceDialog();
     $('#prdSearch').value = q;
     /* admin-products.html?style=Classic (from the Collections page) opens the list already filtered to that style */
     try { const st = new URLSearchParams(location.search).get('style'); if (st) { style = st; filterPanel.redraw && filterPanel.redraw(); } } catch (e) { }

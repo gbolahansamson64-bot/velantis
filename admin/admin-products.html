@@ -196,6 +196,25 @@
   </form>
 </dialog>
 
+<!-- Price range pop-up: the lowest / highest price and step of the Price Range slider on the shop page -->
+<dialog class="os-dlg po-dlg" id="prDlg" aria-labelledby="prTitle">
+  <form id="prForm" novalidate>
+    <header class="os-h">
+      <div><h2 id="prTitle">Price range</h2><p>The Price Range slider customers use on the shop page.</p></div>
+      <button type="button" class="os-x" id="prX" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </header>
+    <div class="os-body">
+      <label class="os-note"><span>Lowest price (₦)</span><input class="po-in" id="prMin" type="number" inputmode="numeric" min="0" max="10000000" step="1000" placeholder="e.g. 10000"></label>
+      <label class="os-note"><span>Highest price (₦)</span><input class="po-in" id="prMax" type="number" inputmode="numeric" min="1" max="100000000" step="1000" placeholder="e.g. 100000"></label>
+      <label class="os-note"><span>Slider step (₦)</span><input class="po-in" id="prStep" type="number" inputmode="numeric" min="100" max="1000000" step="100" placeholder="e.g. 1000"></label>
+      <p class="po-hint">Set the lowest price just under your cheapest watch and the highest just above your most expensive one. The gap between them must be a whole number of steps. At the two ends the slider has no limit, so a watch outside the range still shows until a customer moves the slider inward.</p>
+      <p class="po-hint" id="prSum" aria-live="polite"></p>
+      <p class="os-msg" id="prMsg" role="status" aria-live="polite"></p>
+    </div>
+    <footer class="os-f"><button type="button" class="os-btn" id="prCancel">Cancel</button><button type="submit" class="os-btn dark" id="prSave">Save changes</button></footer>
+  </form>
+</dialog>
+
 <!-- "Are you sure?" pop-up for deleting -->
 <dialog class="prd-dlg" id="prdDel" aria-labelledby="prdDelT">
   <form method="dialog" onsubmit="return false">

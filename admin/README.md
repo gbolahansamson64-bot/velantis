@@ -48,6 +48,9 @@ Script order on every page: demo data → api → shell → page script.
 | POST | `/chats/:id/read` | → `{ id, unread:0 }`. Called when the admin opens a conversation. `404` if missing |
 | PATCH | `/chats/:id/status` | body `{ status:'open'\|'resolved' }` → the updated list item. A new message from the visitor should set it back to `open`. `404` / `422` |
 | DELETE | `/chats/:id` | Permanently deletes the conversation and its messages → `{ deleted:1 }`. `404` if missing |
+| GET | `/shop-filters` | `{ priceMin, priceMax, priceStep }`: the shop page's Price Range slider, edited on the Products page (Product organisation > Price range) |
+| PUT | `/shop-filters` | body `{ priceMin, priceMax, priceStep }` → the saved values. Whole naira: `priceMin` 0-10,000,000, `priceMax` 1-100,000,000 and more than `priceMin`, `priceStep` 100-1,000,000, and `priceMax - priceMin` must be a multiple of `priceStep`. Defaults 10000 / 100000 / 1000. `422` |
+| GET | `/api/shop-filters` (**public**, no login) | `{ priceMin, priceMax, priceStep }` for the shop page's Price Range slider (set `SHOP_URL` in `assets/js/shop.js`). At the lowest handle position the shop applies no lower limit and at the highest no upper limit, so a watch outside the range still shows until a customer moves a handle inward |
 | GET | `/notifications` | `[{ id, type:'order'\|'chat'\|'stock'\|'review', title, text, time(ms), unread }]` |
 | GET | `/nav-badges` | `{ orders, chat, reviews }` (`chat` = open conversations waiting for a reply, `reviews` = reviews waiting for approval, whatever the date range) |
 | GET | `/search?q=` | `[{ type, label, sub, href, img? }]` |
